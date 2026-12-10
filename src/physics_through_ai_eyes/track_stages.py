@@ -9,11 +9,12 @@ def estimate_motion(record):
         record["reference_length"],
         record["reference_pixels"],
     )
+    unit = record.get("reference_unit", "m")
     quantity = record.get("quantity", "speed")
     if quantity == "speed":
-        estimate = speed_from_track(*common)
+        estimate = speed_from_track(*common, reference_unit=unit)
     elif quantity == "acceleration":
-        estimate = acceleration_from_track(*common)
+        estimate = acceleration_from_track(*common, reference_unit=unit)
     else:
         raise ValueError("quantity must be 'speed' or 'acceleration'")
     return {"quantity": quantity, **estimate, "video_id": record.get("video_id")}
