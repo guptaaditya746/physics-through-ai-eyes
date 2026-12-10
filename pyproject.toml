@@ -20,6 +20,7 @@ video = [
 [project.scripts]
 quantiphy-predict = "physics_through_ai_eyes.inference_cli:main"
 quantiphy-train = "physics_through_ai_eyes.training_cli:main"
+quantiphy-score = "physics_through_ai_eyes.evaluation_cli:main"
 
 [tool.kedro]
 package_name = "physics_through_ai_eyes"
