@@ -11,6 +11,7 @@ dependencies = ["kedro>=0.19,<1.0"]
 [project.optional-dependencies]
 video = [
   "torch==2.10.0",
+  "torchvision",  # required by the Qwen3-VL video processor; pip picks the build matching torch
   "transformers==5.11.0",
   "peft==0.20.0",
   "qwen-vl-utils==0.0.14",

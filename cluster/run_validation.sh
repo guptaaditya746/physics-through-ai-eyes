@@ -38,6 +38,7 @@ python --version
 python -c "import torch" 2>/dev/null && ok "torch already installed" || { step "Installing torch"; pip install --progress-bar on torch; }
 step "Installing transformers, peft, qwen-vl-utils, decord, huggingface_hub"
 note "If decord starts compiling (gcc/cmake lines), it has no wheel for this Python; tell me the version above."
+python -c "import torchvision" 2>/dev/null && ok "torchvision already installed" || { step "Installing torchvision (the Qwen video processor requires it)"; pip install --progress-bar on torchvision; }
 pip install --progress-bar on transformers==5.11.0 peft==0.20.0 qwen-vl-utils==0.0.14 decord==0.6.0 huggingface_hub
 step "Installing the project from GitHub (latest main)"
 pip install --no-deps "git+https://github.com/guptaaditya746/physics-through-ai-eyes.git"
