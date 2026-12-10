@@ -78,7 +78,11 @@ def train_lora(
     try:
         import torch
         from peft import LoraConfig, PeftModel, get_peft_model
-        from transformers import AutoModelForImageTextToText, AutoProcessor
+        from transformers import (
+            AutoModelForImageTextToText,
+            AutoProcessor,
+            get_linear_schedule_with_warmup,
+        )
     except ImportError as error:
         raise ImportError("Install the optional video training dependencies first") from error
 
@@ -121,6 +125,7 @@ def train_lora(
                 task_type="CAUSAL_LM",
             ),
         )
+    model.config.use_cache = False
     model.enable_input_require_grads()
     model.gradient_checkpointing_enable(
         gradient_checkpointing_kwargs={"use_reentrant": False}
@@ -132,37 +137,50 @@ def train_lora(
            if parameter.requires_grad):
         raise ValueError("Only LoRA parameters may be trainable in this recipe")
 
-    optimizer = torch.optim.AdamW(
-        trainable,
-        lr=float(learning_rate or TRAINING["learning_rate"]),
-        weight_decay=0.0,
-    )
     accumulation = int(
         gradient_accumulation_steps or TRAINING["gradient_accumulation_steps"]
     )
     epoch_count = int(epochs or TRAINING["epochs"])
     if accumulation < 1 or epoch_count < 1:
         raise ValueError("epochs and gradient_accumulation_steps must be positive")
+    steps_per_epoch = (len(rows) + accumulation - 1) // accumulation
+    total_steps = steps_per_epoch * epoch_count
+    optimizer = torch.optim.AdamW(
+        trainable,
+        lr=float(learning_rate or TRAINING["learning_rate"]),
+        weight_decay=0.0,
+    )
+    scheduler = get_linear_schedule_with_warmup(
+        optimizer,
+        num_warmup_steps=int(total_steps * 0.03),
+        num_training_steps=total_steps,
+    )
 
     model.train()
     optimizer.zero_grad(set_to_none=True)
     step = 0
-    for _ in range(epoch_count):
+    optimizer_steps = 0
+    for epoch_index in range(epoch_count):
         order = list(range(len(rows)))
-        random.Random(seed).shuffle(order)
+        random.Random(seed + epoch_index).shuffle(order)
+        remainder = len(order) % accumulation
         for position, row_index in enumerate(order):
+            group_size = remainder if remainder and position >= len(order) - remainder else accumulation
             encoded = _encode_target_row(rows[row_index], processor)
             encoded = {
                 key: value.to(device) if isinstance(value, torch.Tensor) else value
                 for key, value in encoded.items()
             }
-            loss = model(**encoded).loss / accumulation
+            loss = model(**encoded).loss / group_size
             loss.backward()
             step += 1
-            if step % accumulation == 0 or position == len(order) - 1:
+            is_update = (position + 1) % accumulation == 0 or position == len(order) - 1
+            if is_update:
                 torch.nn.utils.clip_grad_norm_(trainable, 1.0)
                 optimizer.step()
+                scheduler.step()
                 optimizer.zero_grad(set_to_none=True)
+                optimizer_steps += 1
 
     target = Path(output_dir)
     target.mkdir(parents=True, exist_ok=True)
@@ -172,7 +190,7 @@ def train_lora(
         "adapter_dir": str(target),
         "training_rows": len(rows),
         "epochs": epoch_count,
-        "optimizer_steps": (step + accumulation - 1) // accumulation,
+        "optimizer_steps": optimizer_steps,
         "seed": seed,
         "supervision": "answer-only; verify labels are training-split supervision",
     }
