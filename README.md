@@ -4,21 +4,22 @@
 
 Can an AI watch a video and measure what is happening? For example, given the size of a boat as a reference, can it estimate how fast the boat is moving? The challenge is to calculate real numbers from visual evidence, not just make a plausible guess.
 
-The QuantiPhy Challenge asks systems to estimate physical quantities such as size, speed, and acceleration from videos. Answers are measured by their numerical accuracy.
+The QuantiPhy Challenge asks systems to estimate physical quantities such as size, speed, and acceleration from videos. Answers are measured by numerical accuracy.
 
 ## Example
 
 A video shows a ball moving across a table. If the table’s length is known, estimate how far the ball travels and how fast it moves.
 
-## Published solution
+## Model workflow
 
-[JX intelligence’s first-place Open-Weight Track solution](https://github.com/SuperCuteCC/ComTrackB) includes code, model adapters, and reproduction instructions. This is a link to the original team’s work; their code is not included here.
+This repository contains an independently written video inference and answer-only LoRA fine-tuning path based on the method described by [JX intelligence's ComTrackB solution](https://github.com/SuperCuteCC/ComTrackB). It also includes motion-from-tracks calculations, strict answer parsing, and an implementation of the benchmark's MRA metric.
+
+The original team reports first place in the Open-Weight Track. Their code, model adapter, training data, and scores are not copied or bundled here. This repository does not claim their result.
 
 ## Sources
 
 - [Official QuantiPhy competition](https://quantiphy.stanford.edu/competition/)
-- [Benchmark and starter code](https://github.com/Paulineli/QuantiPhy)
+- [QuantiPhy benchmark and official evaluator](https://github.com/PaulineLi/QuantiPhy)
+- [Published participant solution](https://github.com/SuperCuteCC/ComTrackB)
 
-## Status
-
-An initial learning baseline is included. See [implementation details](docs/implementation.md) for what it does and what remains unfinished.
+See [implementation details](docs/implementation.md) for setup and limits.
