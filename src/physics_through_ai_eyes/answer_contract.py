@@ -5,8 +5,8 @@ from decimal import Decimal, InvalidOperation
 
 _NUMBER = re.compile(r"^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)\s*$")
 _UNIT_PATTERN = re.compile(
-    r"\bin\s+(millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|"
-    r"mm|cm|m|seconds?|s)(?:\s*/\s*(?:seconds?|s)(?:\s*(?:\^\s*2|\*\*\s*2|²|2))?)?",
+    r"\bin\s+((?:millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|"
+    r"mm|cm|m|seconds?|s)(?:\s*/\s*(?:seconds?|s)(?:\s*(?:\^\s*2|\*\*\s*2|²|2))?)?)",
     re.IGNORECASE,
 )
 _ALIASES = {
