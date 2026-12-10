@@ -1,7 +1,7 @@
 """CSV helpers for running one model prediction per QuantiPhy item."""
 import csv
 from pathlib import Path
-from .answer_contract import requested_unit
+from .answer_contract import requested_unit, quantity_allows_negative
 
 TARGET_COLUMNS = {"ground_truth_posterior", "answer", "ground_truth", "gt"}
 
@@ -55,6 +55,7 @@ def load_questions(csv_path, video_dir):
             "video_path": str(video.resolve()),
             "question": question,
             "expected_unit": requested_unit(question),
+            "allow_negative": quantity_allows_negative(question),
             "category": category,
         })
     return output
