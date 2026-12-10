@@ -23,28 +23,29 @@ def row_mra(prediction, target):
     """Score one positive ground-truth scalar; return None for invalid submissions."""
     predicted = _number(prediction)
     actual = _number(target)
-    if predicted is None or actual is None or actual == 0 or predicted == 0:
+    if predicted is None or actual is None or actual <= 0 or predicted == 0:
         return None
-    predicted = abs(predicted)
-    relative_error = abs(predicted - actual) / actual
+    relative_error = abs(abs(predicted) - actual) / actual
     return sum(relative_error < (1.0 - theta) for theta in THRESHOLDS) / len(THRESHOLDS)
 
 
 def score_rows(rows):
-    """Return row scores, invalid rate, category means, and the equal-category MRA.
-
-    Each row needs parsed_value, ground_truth_posterior, and category. Prediction
-    zero and missing/malformed predictions count as invalid as in the benchmark scorer.
-    """
+    """Return row scores, invalid rate, category means, and the equal-category MRA."""
     rows = list(rows)
     if not rows:
-        raise ValueError("At least one prediction row is required")
-    per_row = []
+        return {
+            "n": 0,
+            "invalid_count": 0,
+            "invalid_fraction": None,
+            "mra_by_category": {category: None for category in CATEGORIES},
+            "mra_average": None,
+            "rows": [],
+            "warning": "Unscored: provide validation rows; do not score hidden labels.",
+        }
     grouped = {category: [] for category in CATEGORIES}
-    invalid = 0
+    per_row, invalid = [], 0
     for index, row in enumerate(rows):
-        value = row.get("parsed_value")
-        score = row_mra(value, row.get("ground_truth_posterior"))
+        score = row_mra(row.get("parsed_value"), row.get("ground_truth_posterior"))
         category = str(row.get("category", "")).upper()
         if score is None:
             invalid += 1
@@ -55,8 +56,8 @@ def score_rows(rows):
         category: (sum(scores) / len(scores) if scores else None)
         for category, scores in grouped.items()
     }
-    present = [value for value in by_category.values() if value is not None]
-    average = sum(present) / len(CATEGORIES) if len(present) == len(CATEGORIES) else None
+    complete = all(value is not None for value in by_category.values())
+    average = sum(by_category.values()) / len(CATEGORIES) if complete else None
     return {
         "n": len(rows),
         "invalid_count": invalid,
