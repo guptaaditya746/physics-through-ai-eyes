@@ -3,19 +3,22 @@ import csv
 from pathlib import Path
 from .answer_contract import requested_unit
 
+TARGET_COLUMNS = {"ground_truth_posterior", "answer", "ground_truth", "gt"}
+
 
 def load_questions(csv_path, video_dir):
-    """Load question rows and resolve each video file without reading ground truth."""
+    """Load question rows and resolve each video file without exposing target labels."""
     source = Path(csv_path)
     root = Path(video_dir)
     with source.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         if not reader.fieldnames:
             raise ValueError("Input CSV must have a header")
+        fieldnames = list(reader.fieldnames)
         rows = list(reader)
         if not rows:
             raise ValueError("Input CSV contains no questions")
-    id_column = reader.fieldnames[0]
+    id_column = fieldnames[0]
     output = []
     seen = set()
     for index, row in enumerate(rows):
@@ -28,12 +31,18 @@ def load_questions(csv_path, video_dir):
         if item_id in seen:
             raise ValueError(f"Duplicate item id {item_id!r}")
         seen.add(item_id)
-        video = Path(video_value) if video_value else root / f"{video_id}.mp4"
+        for column in TARGET_COLUMNS:
+            if (row.get(column) or "").strip():
+                raise ValueError(
+                    f"Input contains a non-empty target column {column!r}; "
+                    "use only the answer-free competition template"
+                )
+        video = Path(video_value) if video_value else Path(f"{video_id}.mp4")
         if not video.is_absolute():
             video = root / video
-        category = ""
         inference_type = (row.get("inference_type") or "").strip().upper()
         video_type = (row.get("video_type") or "").strip().upper()
+        category = ""
         if len(inference_type) >= 1 and len(video_type) >= 2:
             candidate = inference_type[0] + video_type[1]
             if candidate in {"S2", "D2", "S3", "D3"}:
@@ -50,28 +59,29 @@ def load_questions(csv_path, video_dir):
     return output
 
 
-def write_predictions_csv(predictions, output_path):
-    """Write the minimal official-style prediction table in stable input order."""
+def write_predictions_csv(predictions, output_path, model_name="learning-reproduction"):
+    """Write predictions with the source template's columns and official prediction fields."""
     rows = list(predictions)
     if not rows:
         raise ValueError("No predictions to write")
     ids = [str(row.get("item_id", "")) for row in rows]
     if any(not item_id for item_id in ids) or len(set(ids)) != len(ids):
         raise ValueError("Predictions need unique non-empty item_id values")
+    excluded = {"item_id", "video_path", "expected_unit", "allow_negative", "category"}
+    source_columns = [
+        key for key in rows[0]
+        if key not in excluded and key not in {"parsed_value", "raw_response", "model"}
+    ]
+    columns = list(dict.fromkeys(source_columns + ["parsed_value", "raw_response", "model"]))
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=["item_id", "parsed_value", "raw_response", "unit", "status"],
-        )
+        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()
         for row in rows:
-            writer.writerow({
-                "item_id": row["item_id"],
-                "parsed_value": row.get("parsed_value") if row.get("status") == "accepted" else "",
-                "raw_response": row.get("raw_response", ""),
-                "unit": row.get("unit", ""),
-                "status": row.get("status", ""),
-            })
+            output = dict(row)
+            if row.get("status") != "accepted":
+                output["parsed_value"] = ""
+            output["model"] = model_name
+            writer.writerow(output)
     return str(path)
