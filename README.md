@@ -21,4 +21,4 @@ A video shows a ball moving across a table. If the table’s length is known, es
 
 ## Status
 
-Problem overview and references. No independent implementation or results yet.
+An initial learning baseline is included. See [implementation details](docs/implementation.md) for what it does and what remains unfinished.
