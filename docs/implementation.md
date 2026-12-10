@@ -16,7 +16,7 @@
 
 **Differences from ComTrackB.** The prompt wording is our own, not theirs, and training here keeps their reported hyperparameters but not their data. An adapter trained by another team may behave differently under our prompt. Their reported leaderboard score (0.866 average MRA) is theirs; nothing here reproduces it.
 
-The code uses the documented ComTrackB recipe as a reference. It is an independent learning implementation and has not been run or compared against the participant's outputs. The base checkpoint, adapter, videos, and training labels are not included.
+The code uses the documented ComTrackB recipe as a reference. It is an independent learning implementation and has not been compared against the participant's outputs. Only base-model inference on the validation set has been run (see the README); training has not. The base checkpoint, adapter, videos, and training labels are not included.
 
 ## Setup and inference
 
@@ -56,7 +56,7 @@ quantiphy-score --predictions-csv path/to/predictions.csv \
   --labels-csv path/to/validation-labels.csv
 ```
 
-The pipeline is intentionally not described as an exact reproduction: model-specific video processing may need adjustment for the chosen checkpoint, and this code has not been run. The ComTrackB repository is linked as the published source of the high-level recipe; its code and artifacts are not included.
+The pipeline is intentionally not described as an exact reproduction: model-specific video processing may need adjustment for the chosen checkpoint, and only the inference path has been run (base model, validation set). The ComTrackB repository is linked as the published source of the high-level recipe; its code and artifacts are not included.
 
 ## Running validation inference on Kaggle
 
