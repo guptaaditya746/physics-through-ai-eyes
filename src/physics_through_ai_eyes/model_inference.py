@@ -3,7 +3,8 @@
 The recipe follows what the ComTrackB report describes (greedy decoding, 32 frames at
 2 fps, thinking disabled, whole-answer validation, at most one retry) but the code is
 written independently. Model weights and benchmark videos are not bundled.
-This module has not been run.
+The base-model path (no adapter) has been run on the public validation set; adapter
+loading has not been exercised.
 """
 import json
 from pathlib import Path
