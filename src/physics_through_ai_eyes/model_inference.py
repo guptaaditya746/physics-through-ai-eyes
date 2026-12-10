@@ -62,7 +62,7 @@ def _video_payload(video_path, *, fps=2.0, frame_count=32, max_pixels=262144):
         )
     except ValueError as error:
         match = __import__("re").search(
-            r"nframes should in interval \\[(\\d+), (\\d+)\\], but got (\\d+)",
+            r"nframes should in interval \[(\d+), (\d+)\], but got (\d+)",
             str(error),
         )
         if match is None:
