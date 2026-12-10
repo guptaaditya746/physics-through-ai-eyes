@@ -1,0 +1,178 @@
+"""Small-batch answer-only LoRA fine-tuning workflow for video question rows.
+
+Expected JSON input: a list of rows with video_path, question, and answer. Use
+training-split labels only. Pseudo-labels must be identified as pseudo-labels in
+reports and must never be treated as benchmark ground truth.
+"""
+import json
+import random
+from pathlib import Path
+
+from .model_inference import SYSTEM_PROMPT, _video_payload
+from .trackb_plan import LORA, TRAINING
+
+
+def _encode_target_row(row, processor):
+    import torch
+
+    video_path = row["video_path"]
+    question = str(row["question"]).strip()
+    answer = str(row["answer"]).strip()
+    if not question or not answer:
+        raise ValueError("Training rows need non-empty question and answer")
+    video, sampled_fps, metadata = _video_payload(video_path)
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": [{"type": "video"}, {"type": "text", "text": question}],
+        },
+    ]
+    prompt = processor.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True
+    )
+    marker = "<|im_start|>"
+    marker_ids = processor.tokenizer.encode(marker, add_special_tokens=False)
+    if len(marker_ids) != 1:
+        raise ValueError("Tokenizer does not encode the answer-boundary marker as one token")
+    full_text = prompt + marker + answer + "<|im_end|>"
+    inputs = processor(
+        text=[full_text],
+        videos=[video],
+        return_tensors="pt",
+        videos_kwargs={
+            "return_metadata": True,
+            "do_sample_frames": False,
+            "video_metadata": {**metadata, "fps": sampled_fps},
+        },
+    )
+    ids = inputs["input_ids"][0]
+    matches = (ids == marker_ids[0]).nonzero(as_tuple=True)[0]
+    if len(matches) == 0:
+        raise ValueError("Could not locate answer boundary in the encoded sequence")
+    boundary = int(matches[-1].item())
+    for key in ("input_ids", "attention_mask", "mm_token_type_ids"):
+        if key in inputs:
+            inputs[key] = torch.cat((inputs[key][:, :boundary],
+                                     inputs[key][:, boundary + 1:]), dim=1)
+    ids = inputs["input_ids"][0]
+    labels = torch.full_like(ids, -100)
+    labels[boundary:] = ids[boundary:]
+    if not torch.any(labels[boundary:] != -100):
+        raise ValueError("No answer tokens remain after the boundary")
+    inputs["labels"] = labels.unsqueeze(0)
+    return inputs
+
+
+def train_lora(
+    base_model,
+    train_json,
+    output_dir,
+    *,
+    initial_adapter=None,
+    learning_rate=None,
+    epochs=None,
+    gradient_accumulation_steps=None,
+):
+    """Fine-tune a LoRA adapter on answer-only targets and save adapter files."""
+    try:
+        import torch
+        from peft import LoraConfig, PeftModel, get_peft_model
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+    except ImportError as error:
+        raise ImportError("Install the optional video training dependencies first") from error
+
+    path = Path(train_json)
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Training JSON must contain a non-empty list of rows")
+    if len({str(row.get("item_id", i)) for i, row in enumerate(rows)}) != len(rows):
+        raise ValueError("Training item_id values must be unique")
+
+    seed = int(TRAINING["seed"])
+    random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+        device, dtype = "cuda", torch.bfloat16
+    else:
+        device, dtype = "cpu", torch.float32
+
+    model = AutoModelForImageTextToText.from_pretrained(
+        str(base_model),
+        trust_remote_code=True,
+        dtype=dtype,
+        attn_implementation="sdpa",
+    ).to(device)
+    processor = AutoProcessor.from_pretrained(str(base_model), trust_remote_code=True)
+    if initial_adapter:
+        model = PeftModel.from_pretrained(
+            model, str(initial_adapter), is_trainable=True
+        )
+    else:
+        model = get_peft_model(
+            model,
+            LoraConfig(
+                r=LORA["rank"],
+                lora_alpha=LORA["alpha"],
+                lora_dropout=LORA["dropout"],
+                bias=LORA["bias"],
+                target_modules=list(LORA["target_modules"]),
+                task_type="CAUSAL_LM",
+            ),
+        )
+    model.enable_input_require_grads()
+    model.gradient_checkpointing_enable(
+        gradient_checkpointing_kwargs={"use_reentrant": False}
+    )
+    trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
+    if not trainable:
+        raise ValueError("No trainable adapter parameters were created")
+    if any("lora_" not in name for name, parameter in model.named_parameters()
+           if parameter.requires_grad):
+        raise ValueError("Only LoRA parameters may be trainable in this recipe")
+
+    optimizer = torch.optim.AdamW(
+        trainable,
+        lr=float(learning_rate or TRAINING["learning_rate"]),
+        weight_decay=0.0,
+    )
+    accumulation = int(
+        gradient_accumulation_steps or TRAINING["gradient_accumulation_steps"]
+    )
+    epoch_count = int(epochs or TRAINING["epochs"])
+    if accumulation < 1 or epoch_count < 1:
+        raise ValueError("epochs and gradient_accumulation_steps must be positive")
+
+    model.train()
+    optimizer.zero_grad(set_to_none=True)
+    step = 0
+    for _ in range(epoch_count):
+        order = list(range(len(rows)))
+        random.Random(seed).shuffle(order)
+        for position, row_index in enumerate(order):
+            encoded = _encode_target_row(rows[row_index], processor)
+            encoded = {
+                key: value.to(device) if isinstance(value, torch.Tensor) else value
+                for key, value in encoded.items()
+            }
+            loss = model(**encoded).loss / accumulation
+            loss.backward()
+            step += 1
+            if step % accumulation == 0 or position == len(order) - 1:
+                torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
+
+    target = Path(output_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(target)
+    processor.save_pretrained(target)
+    return {
+        "adapter_dir": str(target),
+        "training_rows": len(rows),
+        "epochs": epoch_count,
+        "optimizer_steps": (step + accumulation - 1) // accumulation,
+        "seed": seed,
+        "supervision": "answer-only; verify labels are training-split supervision",
+    }
