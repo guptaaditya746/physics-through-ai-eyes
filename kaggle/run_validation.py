@@ -1,16 +1,19 @@
-"""Kaggle script: QuantiPhy validation inference and MRA scoring on a free GPU.
+"""QuantiPhy validation inference and MRA scoring (written for Kaggle, usable elsewhere).
 
 Runs the base model WITHOUT an adapter, so the result is a baseline for this repo's
-prompt, not a reproduction of any team's score. Needs GPU and Internet enabled.
-Outputs go to /kaggle/working: predictions.csv, predictions.journal.jsonl, score.json.
+prompt, not a reproduction of any team's score. Needs a GPU and Internet.
+Outputs go to the work directory (default /kaggle/working): predictions.csv, predictions.journal.jsonl, score.json.
 """
 import csv
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-WORK = Path("/kaggle/working")
+# Defaults suit Kaggle. Elsewhere set QUANTIPHY_WORK to an output directory and
+# QUANTIPHY_SKIP_INSTALL=1 once the dependencies are installed.
+WORK = Path(os.environ.get("QUANTIPHY_WORK", "/kaggle/working"))
 DATA = WORK / "quantiphy-validation"
 
 
@@ -20,13 +23,15 @@ def run(*command):
 
 
 def main():
+    WORK.mkdir(parents=True, exist_ok=True)
     run("nvidia-smi")
-    # Keep Kaggle's own torch; install only what the video path needs.
-    run(sys.executable, "-m", "pip", "install", "-q",
-        "transformers==5.11.0", "peft==0.20.0", "qwen-vl-utils==0.0.14", "decord==0.6.0",
-        "huggingface_hub")
-    run(sys.executable, "-m", "pip", "install", "-q", "--no-deps",
-        "git+https://github.com/guptaaditya746/physics-through-ai-eyes.git")
+    if not os.environ.get("QUANTIPHY_SKIP_INSTALL"):
+        # Keep the existing torch; install only what the video path needs.
+        run(sys.executable, "-m", "pip", "install", "-q",
+            "transformers==5.11.0", "peft==0.20.0", "qwen-vl-utils==0.0.14", "decord==0.6.0",
+            "huggingface_hub")
+        run(sys.executable, "-m", "pip", "install", "-q", "--no-deps",
+            "git+https://github.com/guptaaditya746/physics-through-ai-eyes.git")
 
     import torch
     import transformers
