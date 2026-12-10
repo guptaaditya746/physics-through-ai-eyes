@@ -22,6 +22,9 @@ def main():
                         help="auto: bf16 on GPUs with compute capability 8+, else fp16")
     parser.add_argument("--validation-data", action="store_true",
                         help="Input has label columns (validation split): drop them before inference")
+    parser.add_argument("--accept-bare-number", action="store_true",
+                        help="Read an answer with no unit as the unit the question asks for "
+                             "(looser than the published recipe; useful without an adapter)")
     args = parser.parse_args()
 
     output = Path(args.output_csv)
@@ -31,7 +34,8 @@ def main():
     header = [c for c in read_header(args.questions_csv)
               if not (args.validation_data and c.casefold() in {"ground_truth_posterior", "answer", "ground_truth", "gt"})]
     model, processor = load_model(args.base_model, args.adapter, device=args.device, dtype=args.dtype)
-    predictions = predict_rows(rows, model, processor, journal_path=journal)
+    predictions = predict_rows(rows, model, processor, journal_path=journal,
+                               require_unit=not args.accept_bare_number)
     written = write_predictions_csv(predictions, output, template_columns=header)
     print(f"Wrote {len(predictions)} rows to {written}; raw responses in {journal}")
 

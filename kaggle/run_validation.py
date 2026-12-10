@@ -1,6 +1,6 @@
 """QuantiPhy validation inference and MRA scoring (written for Kaggle, usable elsewhere).
 
-Runs the base model WITHOUT an adapter, so the result is a baseline for this repo's
+Runs the base model WITHOUT an adapter and accepts bare numbers as the requested unit, so the result is a baseline for this repo's
 prompt, not a reproduction of any team's score. Needs a GPU and Internet.
 Outputs go to the work directory (default /kaggle/working): predictions.csv, predictions.journal.jsonl, score.json.
 """
@@ -71,7 +71,7 @@ def main():
         "--questions-csv", str(prepared),
         "--video-dir", str(DATA / "validation_videos"),
         "--output-csv", str(WORK / "predictions.csv"),
-        "--validation-data")
+        "--validation-data", "--accept-bare-number")
     run(sys.executable, "-m", "physics_through_ai_eyes.evaluation_cli",
         "--predictions-csv", str(WORK / "predictions.csv"),
         "--labels-csv", str(prepared))

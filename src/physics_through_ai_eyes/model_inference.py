@@ -116,7 +116,7 @@ def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens
     }
 
 
-def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
+def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, require_unit=True):
     """Predict and validate one row. The model sees only this row's video and question."""
     from .answer_contract import parse_answer
 
@@ -153,6 +153,7 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
                 generation["raw"],
                 expected_unit,
                 allow_negative=record.get("allow_negative", True),
+                require_unit=require_unit,
             )
             return {
                 **public_fields,
@@ -174,7 +175,8 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
     }
 
 
-def predict_rows(records, model, processor, journal_path=None, progress_every=10):
+def predict_rows(records, model, processor, journal_path=None, progress_every=10,
+                 require_unit=True):
     """Run rows independently, keeping input order.
 
     With `journal_path`, each finished row is appended to a JSON-lines file and rows
@@ -204,7 +206,7 @@ def predict_rows(records, model, processor, journal_path=None, progress_every=10
         key = str(row["item_id"])
         if key not in done:
             try:
-                done[key] = predict_one(row, model, processor)
+                done[key] = predict_one(row, model, processor, require_unit=require_unit)
             except Exception as error:  # one bad video must not end a long run
                 hidden = {"video_path", "expected_unit", "allow_negative", "category"}
                 done[key] = {

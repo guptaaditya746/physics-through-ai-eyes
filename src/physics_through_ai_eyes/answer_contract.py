@@ -56,14 +56,20 @@ def significant_digits(number):
     return max(1, len(digits))
 
 
-def parse_answer(text, expected_unit, allow_negative=True, max_significant_digits=6):
-    """Parse a complete numeric answer, rejecting prose, non-finite values and unit mismatch."""
+def parse_answer(text, expected_unit, allow_negative=True, max_significant_digits=6,
+                 require_unit=True):
+    """Parse a complete numeric answer, rejecting prose, non-finite values and unit mismatch.
+
+    With `require_unit=False` a bare number is read as being in the expected unit. That is
+    reasonable because the question states the unit, but it is looser than the published
+    recipe; a wrong unit is still rejected.
+    """
     match = _NUMBER.fullmatch(str(text))
     if not match:
         raise ValueError("Answer must be one finite number followed by a unit")
     number, unit_text = match.groups()
-    unit = canonical_unit(unit_text)
     expected = canonical_unit(expected_unit)
+    unit = expected if (not unit_text.strip() and not require_unit) else canonical_unit(unit_text)
     if unit is None or expected is None:
         raise ValueError("Unit is missing or unsupported")
     if unit != expected:

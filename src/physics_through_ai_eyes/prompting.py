@@ -48,10 +48,15 @@ def build_messages(question, extra=""):
 
 def render_prompt(processor, question, extra=""):
     """Render the full prompt text, ending where the model's answer begins."""
+    options = {}
+    # Only pass enable_thinking when the template declares it; otherwise transformers
+    # warns that it is an unknown processor argument.
+    if "enable_thinking" in str(getattr(processor, "chat_template", "") or ""):
+        options["enable_thinking"] = False
     text = processor.apply_chat_template(
         build_messages(question, extra),
         tokenize=False,
         add_generation_prompt=True,
-        enable_thinking=False,
+        **options,
     )
     return close_thinking(text)

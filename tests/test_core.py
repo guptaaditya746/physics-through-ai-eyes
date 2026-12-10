@@ -37,3 +37,11 @@ def test_close_thinking():
 def test_speed():
     result = speed_from_track([[0, 0], [10, 0], [20, 0]], [0, 1, 2], 1.0, 100.0)
     assert abs(result["value"] - 0.1) < 1e-9
+
+
+def test_bare_number_only_when_allowed():
+    with pytest.raises(ValueError):
+        parse_answer("3.12", "m")
+    assert parse_answer("3.12", "m", require_unit=False)["value"] == 3.12
+    with pytest.raises(ValueError):
+        parse_answer("3.12 cm", "m", require_unit=False)  # a wrong unit is still rejected
