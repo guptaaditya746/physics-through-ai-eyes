@@ -1,0 +1,181 @@
+"""Single-item video inference path for a supplied vision-language model and LoRA adapter.
+
+The implementation follows the general recipe described in ComTrackB but is written
+independently. Large model weights and benchmark videos are not bundled.
+"""
+from pathlib import Path
+
+SYSTEM_PROMPT = (
+    "You are an expert video analyst specializing in physics measurements. "
+    "Estimate the requested quantity from the video. Return only one number followed "
+    "by the requested unit, for example: 2.5 m. Do not include an explanation."
+)
+
+
+def load_model(base_model, adapter_path, device="cuda"):
+    """Load a local vision-language checkpoint and an optional PEFT adapter."""
+    try:
+        import torch
+        from peft import PeftModel
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+    except ImportError as error:
+        raise ImportError(
+            "Install the optional video dependencies listed in pyproject.toml"
+        ) from error
+
+    dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+    model = AutoModelForImageTextToText.from_pretrained(
+        str(base_model),
+        trust_remote_code=True,
+        dtype=dtype,
+        attn_implementation="sdpa",
+    ).to(device)
+    processor = AutoProcessor.from_pretrained(
+        str(base_model),
+        trust_remote_code=True,
+    )
+    if adapter_path:
+        model = PeftModel.from_pretrained(model, str(adapter_path))
+    model.eval()
+    return model, processor
+
+
+def _video_payload(video_path, *, fps=2.0, frame_count=32, max_pixels=262144):
+    """Decode a bounded set of frames with the upstream Qwen video utility."""
+    try:
+        from qwen_vl_utils.vision_process import fetch_video
+    except ImportError as error:
+        raise ImportError("Install qwen-vl-utils to decode video inputs") from error
+    source = str(Path(video_path).expanduser().resolve())
+    video, sampled_fps, metadata = fetch_video(
+        {
+            "video": source,
+            "min_pixels": 0,
+            "max_pixels": int(max_pixels),
+            "video_fps": float(fps),
+            "nframes": int(frame_count),
+        },
+        return_video_sample_fps=True,
+        return_video_metadata=True,
+    )
+    return video, float(sampled_fps), dict(metadata or {})
+
+
+def _generate_once(model, processor, video_path, question, *, max_new_tokens=64):
+    import torch
+
+    video, sampled_fps, metadata = _video_payload(video_path)
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": [
+                {"type": "video"},
+                {"type": "text", "text": question},
+            ],
+        },
+    ]
+    text = processor.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+    inputs = processor(
+        text=[text],
+        videos=[video],
+        return_tensors="pt",
+        videos_kwargs={
+            "return_metadata": True,
+            "do_sample_frames": False,
+            "video_metadata": {
+                **metadata,
+                "fps": sampled_fps,
+            },
+        },
+    )
+    device = next(model.parameters()).device
+    inputs = {
+        key: value.to(device) if isinstance(value, torch.Tensor) else value
+        for key, value in inputs.items()
+    }
+    with torch.inference_mode():
+        generated = model.generate(
+            **inputs,
+            do_sample=False,
+            max_new_tokens=int(max_new_tokens),
+        )
+    prompt_length = inputs["input_ids"].shape[1]
+    continuation = generated[:, prompt_length:]
+    return processor.batch_decode(
+        continuation,
+        skip_special_tokens=True,
+        clean_up_tokenization_spaces=False,
+    )[0].strip()
+
+
+def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
+    """Predict and validate one row. The model sees only this row's video and question."""
+    from .answer_contract import parse_answer
+
+    video_path = record.get("video_path")
+    question = str(record.get("question", "")).strip()
+    expected_unit = record.get("expected_unit")
+    if not video_path or not question or not expected_unit:
+        raise ValueError("Each row needs video_path, question, and expected_unit")
+
+    attempts = []
+    prompts = [question]
+    if retry:
+        prompts.append(
+            question
+            + "\nReturn exactly one finite number followed by "
+            + str(expected_unit)
+            + ". Do not add any other text."
+        )
+    for prompt in prompts:
+        raw = _generate_once(
+            model,
+            processor,
+            video_path,
+            prompt,
+            max_new_tokens=max_new_tokens,
+        )
+        attempts.append(raw)
+        try:
+            parsed = parse_answer(
+                raw,
+                expected_unit,
+                allow_negative=record.get("allow_negative", True),
+            )
+            return {
+                "item_id": record.get("item_id"),
+                "raw_response": raw,
+                "parsed_value": parsed["value"],
+                "unit": parsed["unit"],
+                "attempts": len(attempts),
+                "status": "accepted",
+            }
+        except ValueError:
+            continue
+    return {
+        "item_id": record.get("item_id"),
+        "raw_response": attempts[-1] if attempts else "",
+        "parsed_value": None,
+        "unit": None,
+        "attempts": len(attempts),
+        "status": "invalid answer; leave prediction blank",
+    }
+
+
+def predict_rows(records, model, processor):
+    """Run rows independently and retain input order."""
+    rows = list(records)
+    seen = set()
+    outputs = []
+    for row in rows:
+        item_id = row.get("item_id")
+        if item_id is None or str(item_id) in seen:
+            raise ValueError("Every row needs a unique item_id")
+        seen.add(str(item_id))
+        outputs.append(predict_one(row, model, processor))
+    return outputs
