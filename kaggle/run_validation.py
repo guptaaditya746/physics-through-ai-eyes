@@ -27,10 +27,10 @@ def main():
     run("nvidia-smi")
     if not os.environ.get("QUANTIPHY_SKIP_INSTALL"):
         # Keep the existing torch; install only what the video path needs.
-        run(sys.executable, "-m", "pip", "install", "-q",
+        run(sys.executable, "-m", "pip", "install",
             "transformers==5.11.0", "peft==0.20.0", "qwen-vl-utils==0.0.14", "decord==0.6.0",
             "huggingface_hub")
-        run(sys.executable, "-m", "pip", "install", "-q", "--no-deps",
+        run(sys.executable, "-m", "pip", "install", "--no-deps",
             "git+https://github.com/guptaaditya746/physics-through-ai-eyes.git")
 
     import torch
