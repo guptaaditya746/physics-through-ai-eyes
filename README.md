@@ -14,7 +14,7 @@ A video shows a ball moving across a table. If the table’s length is known, es
 
 This repository contains an independently written video inference and answer-only LoRA fine-tuning path based on the method described by [JX intelligence's ComTrackB solution](https://github.com/SuperCuteCC/ComTrackB). It also includes motion-from-tracks calculations, strict answer parsing, and an implementation of the benchmark's MRA metric.
 
-The original team reports first place in the Open-Weight Track. Their code, model adapter, training data, and scores are not copied or bundled here. This repository does not claim their result.
+The base model is the public Code-as-World-VL-4B checkpoint that team reports using. The original team reports first place in the Open-Weight Track. Their code, model adapter, training data, and scores are not copied or bundled here. This repository does not claim their result.
 
 ## Sources
 
@@ -22,4 +22,4 @@ The original team reports first place in the Open-Weight Track. Their code, mode
 - [QuantiPhy benchmark and official evaluator](https://github.com/PaulineLi/QuantiPhy)
 - [Published participant solution](https://github.com/SuperCuteCC/ComTrackB)
 
-See [implementation details](docs/implementation.md) for setup and limits.
+Attribution and licenses are in [NOTICE.md](NOTICE.md). Nothing here has been run, so no score is claimed. See [implementation details](docs/implementation.md) for setup and limits.

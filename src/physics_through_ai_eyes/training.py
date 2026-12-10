@@ -8,42 +8,57 @@ import json
 import random
 from pathlib import Path
 
-from .model_inference import SYSTEM_PROMPT, _video_payload
-from .trackb_plan import LORA, TRAINING
+from .answer_contract import parse_answer, quantity_allows_negative, requested_unit
+from .prompting import render_prompt
+from .trackb_plan import BASE_MODEL_ID, BASE_MODEL_REVISION, LORA, TRAINING, TRAINING_VIDEO
+from .video_input import load_video
+
+
+def validate_training_row(row):
+    """Check one row against the same answer contract used at inference time.
+
+    The answer must be one number in the unit the question asks for, so the model is
+    trained on exactly the output format that inference will accept.
+    """
+    for key in ("video_path", "question", "answer"):
+        if not str(row.get(key, "")).strip():
+            raise ValueError(f"Training rows need a non-empty {key}")
+    question = str(row["question"]).strip()
+    parse_answer(
+        str(row["answer"]).strip(),
+        requested_unit(question),
+        allow_negative=quantity_allows_negative(question),
+    )
 
 
 def _encode_target_row(row, processor):
     import torch
 
-    video_path = row["video_path"]
+    validate_training_row(row)
     question = str(row["question"]).strip()
     answer = str(row["answer"]).strip()
-    if not question or not answer:
-        raise ValueError("Training rows need non-empty question and answer")
-    video, sampled_fps, metadata = _video_payload(video_path)
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {
-            "role": "user",
-            "content": [{"type": "video"}, {"type": "text", "text": question}],
-        },
-    ]
-    prompt = processor.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=True
+    clip = load_video(
+        row["video_path"],
+        frame_count=TRAINING_VIDEO["frames"],
+        max_pixels=TRAINING_VIDEO["max_pixels"],
+        native_fps=row.get("fps"),
     )
+    prompt = render_prompt(processor, question)
     marker = "<|im_start|>"
     marker_ids = processor.tokenizer.encode(marker, add_special_tokens=False)
     if len(marker_ids) != 1:
         raise ValueError("Tokenizer does not encode the answer-boundary marker as one token")
+    # The marker is a temporary sentinel that locates where the answer starts; it is
+    # removed again below so the answer follows the prompt directly.
     full_text = prompt + marker + answer + "<|im_end|>"
     inputs = processor(
         text=[full_text],
-        videos=[video],
+        videos=[clip["frames"]],
         return_tensors="pt",
         videos_kwargs={
             "return_metadata": True,
             "do_sample_frames": False,
-            "video_metadata": {**metadata, "fps": sampled_fps},
+            "video_metadata": clip["metadata"],
         },
     )
     ids = inputs["input_ids"][0]
@@ -93,6 +108,9 @@ def train_lora(
     if len({str(row.get("item_id", i)) for i, row in enumerate(rows)}) != len(rows):
         raise ValueError("Training item_id values must be unique")
 
+    for row in rows:
+        validate_training_row(row)  # fail before loading a large model
+
     seed = int(TRAINING["seed"])
     random.seed(seed)
     torch.manual_seed(seed)
@@ -102,13 +120,17 @@ def train_lora(
     else:
         device, dtype = "cpu", torch.float32
 
+    revision = BASE_MODEL_REVISION if str(base_model) == BASE_MODEL_ID else None
     model = AutoModelForImageTextToText.from_pretrained(
         str(base_model),
+        revision=revision,
         trust_remote_code=True,
         dtype=dtype,
         attn_implementation="sdpa",
     ).to(device)
-    processor = AutoProcessor.from_pretrained(str(base_model), trust_remote_code=True)
+    processor = AutoProcessor.from_pretrained(
+        str(base_model), revision=revision, trust_remote_code=True
+    )
     if initial_adapter:
         model = PeftModel.from_pretrained(
             model, str(initial_adapter), is_trainable=True
@@ -152,7 +174,7 @@ def train_lora(
     )
     scheduler = get_linear_schedule_with_warmup(
         optimizer,
-        num_warmup_steps=int(total_steps * 0.03),
+        num_warmup_steps=max(1, int(total_steps * 0.03)),
         num_training_steps=total_steps,
     )
 
@@ -168,7 +190,8 @@ def train_lora(
             group_size = remainder if remainder and position >= len(order) - remainder else accumulation
             encoded = _encode_target_row(rows[row_index], processor)
             encoded = {
-                key: value.to(device) if isinstance(value, torch.Tensor) else value
+                key: (value.to(device=device, dtype=dtype if key == "pixel_values_videos" else value.dtype)
+                      if isinstance(value, torch.Tensor) else value)
                 for key, value in encoded.items()
             }
             loss = model(**encoded).loss / group_size

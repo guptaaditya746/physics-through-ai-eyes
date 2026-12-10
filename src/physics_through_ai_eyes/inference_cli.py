@@ -1,29 +1,37 @@
 """Command line for answer-free QuantiPhy video inference."""
 import argparse
+from pathlib import Path
+
 from .model_inference import load_model, predict_rows
-from .submission import load_questions, write_predictions_csv
+from .submission import load_questions, read_header, write_predictions_csv
+from .trackb_plan import BASE_MODEL_ID
 
 
 def main():
     parser = argparse.ArgumentParser(description="Predict QuantiPhy quantities from videos.")
     parser.add_argument("--questions-csv", required=True, help="Answer-free input template")
     parser.add_argument("--video-dir", required=True, help="Directory containing benchmark videos")
-    parser.add_argument("--base-model", required=True, help="Local model directory or model identifier")
+    parser.add_argument("--base-model", default=BASE_MODEL_ID,
+                        help="Local model directory or Hugging Face id (default: %(default)s)")
     parser.add_argument("--adapter", help="Optional local PEFT adapter directory")
     parser.add_argument("--output-csv", required=True, help="Where to write predictions")
-    parser.add_argument("--model-name", default="learning-reproduction")
+    parser.add_argument("--journal-jsonl",
+                        help="Per-row journal; an existing file is resumed (default: next to the CSV)")
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--validation-data", action="store_true",
+                        help="Input has label columns (validation split): drop them before inference")
     args = parser.parse_args()
 
-    rows = load_questions(args.questions_csv, args.video_dir)
+    output = Path(args.output_csv)
+    journal = Path(args.journal_jsonl) if args.journal_jsonl else output.with_suffix(".journal.jsonl")
+    rows = load_questions(args.questions_csv, args.video_dir,
+                          drop_label_columns=args.validation_data)
+    header = [c for c in read_header(args.questions_csv)
+              if not (args.validation_data and c.casefold() in {"ground_truth_posterior", "answer", "ground_truth", "gt"})]
     model, processor = load_model(args.base_model, args.adapter, device=args.device)
-    predictions = predict_rows(rows, model, processor)
-    output = write_predictions_csv(
-        predictions,
-        args.output_csv,
-        model_name=args.model_name,
-    )
-    print(f"Wrote {len(predictions)} rows to {output}")
+    predictions = predict_rows(rows, model, processor, journal_path=journal)
+    written = write_predictions_csv(predictions, output, template_columns=header)
+    print(f"Wrote {len(predictions)} rows to {written}; raw responses in {journal}")
 
 
 if __name__ == "__main__":

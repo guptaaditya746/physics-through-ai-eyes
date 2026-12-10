@@ -4,6 +4,9 @@ This file records method choices from the linked ComTrackB report. It does not
 contain their implementation, trained weights, data, or claimed submission result.
 """
 
+# Public base checkpoint named in the ComTrackB report (its card declares Apache-2.0
+# and names Qwen/Qwen3.5-4B as the upstream model).
+BASE_MODEL_ID = "MirroS-Lab/Code-as-World-VL-4B"
 BASE_MODEL_REVISION = "104afb28b4f1eee1d1131a50281be590e930babb"
 LORA = {
     "rank": 16,
@@ -24,12 +27,15 @@ TRAINING = {
     "answer_only_loss": True,
     "teacher_labels_are_pseudo_labels": True,
 }
+# The report states that training read each item as 16 decoded frames.
+TRAINING_VIDEO = {"frames": 16, "max_pixels": 262144}
 INFERENCE = {
     "frames": 32,
     "frames_per_second": 2,
     "max_pixels": 262144,
     "greedy": True,
     "max_new_tokens": 64,
+    "thinking_disabled_with_empty_think_block": True,
     "per_item_independent": True,
     "retry_limit": 1,
 }

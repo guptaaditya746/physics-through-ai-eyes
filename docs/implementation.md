@@ -2,13 +2,19 @@
 
 ## Included flows
 
-- `model_inference.py` loads a local vision-language model with an optional PEFT adapter, samples frames, predicts one item at a time, checks the requested unit, rejects malformed or truncated answers, and allows one retry.
+- `prompting.py` builds the one prompt used by both training and inference, with thinking disabled and an empty think block appended (the base checkpoint's chat template ignores `enable_thinking`).
+- `video_input.py` decodes up to 32 frames (16 for training) and builds the timing metadata. The metadata `fps` is the video's native frame rate from the CSV `fps` column, because frame timestamps are computed from it.
+- `model_inference.py` loads the model with an optional PEFT adapter, predicts one item at a time, checks the requested unit, rejects malformed or truncated answers, allows one retry, and can resume from a per-row journal.
 - `training.py` provides answer-only LoRA fine-tuning for rows containing a video path, question, and training answer.
 - `submission.py` loads an answer-free CSV template and writes predictions in its row order.
 - `answer_contract.py` parses one numeric value and checks its unit.
 - `tracking.py` estimates speed or acceleration from tracked pixel positions and a known reference length.
 - `mra.py` calculates the benchmark's Mean Relative Accuracy and the equal-weight mean across S2, D2, S3, and D3.
 - Kedro pipelines expose answer validation, motion estimation, and validation-set scoring.
+
+**Base model.** The default is the public `MirroS-Lab/Code-as-World-VL-4B` checkpoint at the revision pinned in `trackb_plan.py`, the one ComTrackB reports using. Its card declares Apache-2.0 and names Qwen/Qwen3.5-4B as upstream. Passing another path or id disables the revision pin.
+
+**Differences from ComTrackB.** The prompt wording is our own, not theirs, and training here keeps their reported hyperparameters but not their data. An adapter trained by another team may behave differently under our prompt. Their reported leaderboard score (0.866 average MRA) is theirs; nothing here reproduces it.
 
 The code uses the documented ComTrackB recipe as a reference. It is an independent learning implementation and has not been run or compared against the participant's outputs. The base checkpoint, adapter, videos, and training labels are not included.
 
@@ -25,7 +31,7 @@ quantiphy-predict --questions-csv path/to/answer-free-template.csv \
   --output-csv data/07_model_output/predictions.csv
 ```
 
-The CSV needs an identifier in its first column, plus `video_id` and `question`. The question must specify one supported unit. Videos default to `<video_id>.mp4` under `--video-dir`; provide a `video` or `video_path` column to select another relative path. Inputs containing non-empty ground-truth columns are rejected.
+The CSV needs an identifier in its first column, plus `video_id`, `fps` and `question`. The question must state one supported unit; some published validation questions do not, so add a `unit` column for those rows. The output keeps the template columns and fills `parsed_value` (blank when the answer was invalid); raw responses go to a `.journal.jsonl` file beside it, which also lets an interrupted run resume. For validation data with label columns add `--validation-data`. Videos default to `<video_id>.mp4` under `--video-dir`; provide a `video` or `video_path` column to select another relative path. Inputs containing non-empty ground-truth columns are rejected unless `--validation-data` is given.
 
 ## Training
 
@@ -37,13 +43,13 @@ quantiphy-train --base-model path/to/vision-language-model \
   --output-dir data/06_models/lora-adapter
 ```
 
-The hyperparameter record in `trackb_plan.py` summarizes the published method settings. The training module defaults to that recorded recipe; it does not recreate the original team's prepared data or weights.
+The hyperparameter record in `trackb_plan.py` summarizes the published method settings. Training rows are checked with the same answer contract as inference. The training module defaults to that recorded recipe; it does not recreate the original team's prepared data or weights.
 
 ## Scoring and limits
 
 Use the `evaluation` Kedro pipeline only with a validation split containing `parsed_value`, `ground_truth_posterior`, and category labels. The hidden test labels must never be used for tuning. For leaderboard submission, match the official template and use the [official evaluator](https://github.com/PaulineLi/QuantiPhy/blob/main/evaluator.py).
 
-To score local predictions on validation data:
+Invalid, blank or zero predictions count as 0 in the category means, as in the official evaluator (an earlier version of `mra.py` dropped them and overstated MRA). To score local predictions on validation data (159 rows, from `PaulineLi/QuantiPhy-validation`):
 
 ```bash
 quantiphy-score --predictions-csv path/to/predictions.csv \

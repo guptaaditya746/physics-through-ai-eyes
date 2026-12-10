@@ -21,11 +21,9 @@ The official benchmark schema wins if it differs from this suggested record.
 
 ## Basic calculation
 
-If a reference object of known length (L) spans (p) pixels, the approximate scale is (L/p) real-world units per pixel. If an object moves (Delta p) pixels over (Delta t) seconds, a first speed estimate is:
+If a reference object of known length $L$ spans $p$ pixels, the scale is $L/p$ real-world units per pixel. If an object moves $\Delta p$ pixels over $\Delta t$ seconds, a first speed estimate is:
 
-[
-v approx rac{Delta p}{Delta t}rac{L}{p}.
-]
+$$v \approx \frac{\Delta p}{\Delta t}\cdot\frac{L}{p}$$
 
 This estimate assumes the object and reference are at comparable depth, the camera geometry is suitable, and the chosen positions are measured consistently. Perspective, camera motion, occlusion, and uncertain timestamps can make it wrong.
 
@@ -40,4 +38,4 @@ This estimate assumes the object and reference are at comparable depth, the came
 
 ## Current scope and attribution
 
-The current starter code checks unit labels and prepares a measurement report. It does not decode videos, detect objects, estimate camera motion, or calculate challenge scores. The [QuantiPhy benchmark and starter code](https://github.com/Paulineli/QuantiPhy) define the official task interface. [ComTrackB](https://github.com/SuperCuteCC/ComTrackB) is the published first-place Open-Weight Track solution linked for study; its code is not included in this repository.
+`tracking.py` turns supplied pixel tracks into speed or acceleration. It does not detect objects or estimate camera motion; the video-model path (`model_inference.py`) is separate and answers directly from frames. The [QuantiPhy benchmark and starter code](https://github.com/PaulineLi/QuantiPhy) define the official task interface. [ComTrackB](https://github.com/SuperCuteCC/ComTrackB) is the published first-place Open-Weight Track solution linked for study; its code is not included in this repository.

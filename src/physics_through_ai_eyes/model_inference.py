@@ -1,19 +1,27 @@
-"""Single-item video inference path for a supplied vision-language model and LoRA adapter.
+"""Single-item video inference for a vision-language model with an optional LoRA adapter.
 
-The implementation follows the general recipe described in ComTrackB but is written
-independently. Large model weights and benchmark videos are not bundled.
+The recipe follows what the ComTrackB report describes (greedy decoding, 32 frames at
+2 fps, thinking disabled, whole-answer validation, at most one retry) but the code is
+written independently. Model weights and benchmark videos are not bundled.
+This module has not been run.
 """
+import json
 from pathlib import Path
 
-SYSTEM_PROMPT = (
-    "You are an expert video analyst specializing in physics measurements. "
-    "Estimate the requested quantity from the video. Return only one number followed "
-    "by the requested unit, for example: 2.5 m. Do not include an explanation."
-)
+from .prompting import clarification, render_prompt
+from .trackb_plan import BASE_MODEL_ID, BASE_MODEL_REVISION, INFERENCE
+from .video_input import load_video
+
+MAX_CONTEXT_TOKENS = 16384
+
+
+def _revision_for(base_model):
+    """Pin the published revision only when the public repository id is used."""
+    return BASE_MODEL_REVISION if str(base_model) == BASE_MODEL_ID else None
 
 
 def load_model(base_model, adapter_path, device="cuda"):
-    """Load a local vision-language checkpoint and an optional PEFT adapter."""
+    """Load a vision-language checkpoint and an optional PEFT adapter."""
     try:
         import torch
         from peft import PeftModel
@@ -23,120 +31,75 @@ def load_model(base_model, adapter_path, device="cuda"):
             "Install the optional video dependencies listed in pyproject.toml"
         ) from error
 
+    torch.manual_seed(1)
     dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+    revision = _revision_for(base_model)
     model = AutoModelForImageTextToText.from_pretrained(
         str(base_model),
+        revision=revision,
         trust_remote_code=True,
         dtype=dtype,
         attn_implementation="sdpa",
     ).to(device)
     processor = AutoProcessor.from_pretrained(
-        str(base_model),
-        trust_remote_code=True,
+        str(base_model), revision=revision, trust_remote_code=True
     )
     if adapter_path:
         model = PeftModel.from_pretrained(model, str(adapter_path))
     model.eval()
+    model.config.use_cache = True
     return model, processor
 
 
-def _video_payload(video_path, *, fps=2.0, frame_count=32, max_pixels=262144):
-    """Decode a bounded set of frames with the upstream Qwen video utility."""
-    try:
-        from qwen_vl_utils.vision_process import fetch_video
-    except ImportError as error:
-        raise ImportError("Install qwen-vl-utils to decode video inputs") from error
-    source = str(Path(video_path).expanduser().resolve())
-    request = {
-        "video": source,
-        "min_pixels": 0,
-        "max_pixels": int(max_pixels),
-        "video_fps": float(fps),
-        "nframes": int(frame_count),
-    }
-    try:
-        video, sampled_fps, metadata = fetch_video(
-            request,
-            return_video_sample_fps=True,
-            return_video_metadata=True,
-        )
-    except ValueError as error:
-        match = __import__("re").search(
-            r"nframes should in interval \[(\d+), (\d+)\], but got (\d+)",
-            str(error),
-        )
-        if match is None:
-            raise
-        minimum, maximum, requested = map(int, match.groups())
-        if requested <= maximum or maximum < minimum:
-            raise
-        request["nframes"] = maximum
-        video, sampled_fps, metadata = fetch_video(
-            request,
-            return_video_sample_fps=True,
-            return_video_metadata=True,
-        )
-    return video, float(sampled_fps), dict(metadata or {})
+def _eos_ids(model, processor):
+    eos = getattr(model.generation_config, "eos_token_id", None)
+    ids = [eos] if isinstance(eos, int) else list(eos or [])
+    if not ids and processor.tokenizer.eos_token_id is not None:
+        ids = [processor.tokenizer.eos_token_id]
+    return ids
 
 
-def _generate_once(model, processor, video_path, question, *, max_new_tokens=64):
+def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens=64):
     import torch
 
-    video, sampled_fps, metadata = _video_payload(video_path)
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {
-            "role": "user",
-            "content": [
-                {"type": "video"},
-                {"type": "text", "text": question},
-            ],
-        },
-    ]
-    text = processor.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True,
-    )
+    prompt = render_prompt(processor, question, extra)
     inputs = processor(
-        text=[text],
-        videos=[video],
+        text=[prompt],
+        videos=[clip["frames"]],
         return_tensors="pt",
         videos_kwargs={
             "return_metadata": True,
             "do_sample_frames": False,
-            "video_metadata": {
-                **metadata,
-                "fps": sampled_fps,
-            },
+            "video_metadata": clip["metadata"],
         },
     )
-    device = next(model.parameters()).device
+    parameter = next(model.parameters())
     inputs = {
-        key: value.to(device) if isinstance(value, torch.Tensor) else value
+        key: (value.to(device=parameter.device,
+                       dtype=parameter.dtype if key == "pixel_values_videos" else value.dtype)
+              if isinstance(value, torch.Tensor) else value)
         for key, value in inputs.items()
     }
+    prompt_length = int(inputs["input_ids"].shape[1])
+    if prompt_length + int(max_new_tokens) > MAX_CONTEXT_TOKENS:
+        raise ValueError(f"Prompt is too long for this recipe: {prompt_length} tokens")
     with torch.inference_mode():
-        generated = model.generate(
+        output = model.generate(
             **inputs,
             do_sample=False,
             max_new_tokens=int(max_new_tokens),
-            return_dict_in_generate=True,
+            use_cache=True,
         )
-    prompt_length = inputs["input_ids"].shape[1]
-    continuation = generated.sequences[:, prompt_length:]
-    token_ids = continuation[0].tolist()
-    eos_id = processor.tokenizer.eos_token_id
-    ended_with_eos = eos_id is not None and eos_id in token_ids
+    token_ids = output[0, prompt_length:].tolist()
     raw = processor.batch_decode(
-        continuation,
+        output[:, prompt_length:],
         skip_special_tokens=True,
         clean_up_tokenization_spaces=False,
     )[0].strip()
     return {
         "raw": raw,
         "new_tokens": len(token_ids),
-        "ended_with_eos": ended_with_eos,
+        "ended_with_eos": bool(token_ids and token_ids[-1] in _eos_ids(model, processor)),
     }
 
 
@@ -150,43 +113,37 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
     if not video_path or not question or not expected_unit:
         raise ValueError("Each row needs video_path, question, and expected_unit")
 
-    attempts = []
-    public_fields = {
-        key: value for key, value in record.items()
-        if key not in {"item_id", "video_path", "expected_unit", "allow_negative", "category"}
-    }
-    prompts = [question]
+    hidden = {"video_path", "expected_unit", "allow_negative", "category"}
+    public_fields = {key: value for key, value in record.items() if key not in hidden}
+    clip = load_video(
+        video_path,
+        frame_count=INFERENCE["frames"],
+        max_pixels=INFERENCE["max_pixels"],
+        native_fps=record.get("fps"),
+    )
+    extras = [""]
     if retry:
-        prompts.append(
-            question
-            + "\nReturn exactly one finite number followed by "
-            + str(expected_unit)
-            + ". Do not add any other text."
-        )
-    for prompt in prompts:
+        extras.append(clarification(expected_unit))
+
+    attempts = []
+    for extra in extras:
         generation = _generate_once(
-            model,
-            processor,
-            video_path,
-            prompt,
-            max_new_tokens=max_new_tokens,
+            model, processor, clip, question, extra=extra, max_new_tokens=max_new_tokens
         )
-        raw = generation["raw"]
-        attempts.append(raw)
+        attempts.append(generation["raw"])
         try:
             if generation["new_tokens"] >= int(max_new_tokens):
                 raise ValueError("Generation reached the token limit")
             if not generation["ended_with_eos"]:
                 raise ValueError("Generation did not stop with the model's EOS token")
             parsed = parse_answer(
-                raw,
+                generation["raw"],
                 expected_unit,
                 allow_negative=record.get("allow_negative", True),
             )
             return {
                 **public_fields,
-                "item_id": record.get("item_id"),
-                "raw_response": raw,
+                "raw_response": generation["raw"],
                 "parsed_value": parsed["value"],
                 "unit": parsed["unit"],
                 "attempts": len(attempts),
@@ -196,7 +153,6 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
             continue
     return {
         **public_fields,
-        "item_id": record.get("item_id"),
         "raw_response": attempts[-1] if attempts else "",
         "parsed_value": None,
         "unit": None,
@@ -205,15 +161,40 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
     }
 
 
-def predict_rows(records, model, processor):
-    """Run rows independently and retain input order."""
+def predict_rows(records, model, processor, journal_path=None, progress_every=10):
+    """Run rows independently, keeping input order.
+
+    With `journal_path`, each finished row is appended to a JSON-lines file and rows
+    already in that file are skipped, so an interrupted run can be resumed. Resuming
+    assumes the same model, adapter, and settings as the interrupted run.
+    """
     rows = list(records)
     seen = set()
-    outputs = []
     for row in rows:
         item_id = row.get("item_id")
         if item_id is None or str(item_id) in seen:
             raise ValueError("Every row needs a unique item_id")
         seen.add(str(item_id))
-        outputs.append(predict_one(row, model, processor))
+
+    done = {}
+    journal = Path(journal_path) if journal_path else None
+    if journal and journal.exists():
+        for line in journal.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                entry = json.loads(line)
+                done[str(entry["item_id"])] = entry
+    elif journal:
+        journal.parent.mkdir(parents=True, exist_ok=True)
+
+    outputs = []
+    for index, row in enumerate(rows, start=1):
+        key = str(row["item_id"])
+        if key not in done:
+            done[key] = predict_one(row, model, processor)
+            if journal:
+                with journal.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(done[key], ensure_ascii=False) + "\n")
+        outputs.append(done[key])
+        if progress_every and index % progress_every == 0:
+            print(f"{index}/{len(rows)} rows", flush=True)
     return outputs

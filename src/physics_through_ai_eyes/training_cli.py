@@ -1,11 +1,12 @@
 """Command line for answer-only video-model fine-tuning."""
 import argparse
+from .trackb_plan import BASE_MODEL_ID
 from .training import train_lora
 
 
 def main():
     parser = argparse.ArgumentParser(description="Fine-tune a video model with answer-only LoRA.")
-    parser.add_argument("--base-model", required=True)
+    parser.add_argument("--base-model", default=BASE_MODEL_ID)
     parser.add_argument("--training-json", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--initial-adapter")

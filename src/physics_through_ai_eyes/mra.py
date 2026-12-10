@@ -20,7 +20,10 @@ def _number(value):
 
 
 def row_mra(prediction, target):
-    """Score one positive ground-truth scalar; return None for invalid submissions."""
+    """Score one positive ground-truth scalar; return None if either value is unusable.
+
+    `score_rows` turns a missing or zero prediction into a score of 0, as the official
+    evaluator does."""
     predicted = _number(prediction)
     actual = _number(target)
     if predicted is None or actual is None or actual <= 0 or predicted == 0:
@@ -46,11 +49,19 @@ def score_rows(rows):
     per_row, invalid = [], 0
     for index, row in enumerate(rows):
         prediction = _number(row.get("parsed_value"))
-        score = row_mra(prediction, row.get("ground_truth_posterior"))
         category = str(row.get("category", "")).upper()
-        if prediction is None or prediction == 0:
+        is_invalid = prediction is None or prediction == 0
+        if is_invalid:
             invalid += 1
-        elif score is not None and category in grouped:
+        # The official evaluator keeps blank, non-numeric and zero predictions in the
+        # category mean with a score of 0, so they must not be dropped here. Rows whose
+        # ground truth is missing or not positive are skipped, as in the official code.
+        target = _number(row.get("ground_truth_posterior"))
+        if target is None or target <= 0:
+            score = None
+        else:
+            score = 0.0 if is_invalid else row_mra(prediction, target)
+        if score is not None and category in grouped:
             grouped[category].append(score)
         per_row.append({"row_index": index, "category": category, "mra": score})
     by_category = {

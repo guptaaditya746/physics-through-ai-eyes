@@ -1,0 +1,39 @@
+"""Pure-Python checks. Written without being run; run them with `pytest` when ready."""
+import pytest
+
+from physics_through_ai_eyes.answer_contract import parse_answer, requested_unit
+from physics_through_ai_eyes.mra import row_mra, score_rows
+from physics_through_ai_eyes.prompting import close_thinking
+from physics_through_ai_eyes.tracking import speed_from_track
+
+
+def test_unit_and_answer():
+    assert requested_unit("What is the speed in m/s?") == "m/s"
+    assert parse_answer("2.5 m/s", "m/s")["value"] == 2.5
+    with pytest.raises(ValueError):
+        parse_answer("2.5 cm/s", "m/s")
+
+
+def test_row_mra():
+    assert row_mra(10, 10) == 1.0
+    assert row_mra(100, 10) == 0.0
+
+
+def test_invalid_predictions_count_as_zero():
+    rows = [
+        {"parsed_value": "10", "ground_truth_posterior": "10", "category": "S2"},
+        {"parsed_value": "", "ground_truth_posterior": "10", "category": "S2"},
+    ]
+    assert score_rows(rows)["mra_by_category"]["S2"] == 0.5
+
+
+def test_close_thinking():
+    done = "x<think>\n\n</think>\n\n"
+    assert close_thinking(done) == done
+    assert close_thinking("x<think>\n") == done
+    assert close_thinking("x") == done
+
+
+def test_speed():
+    result = speed_from_track([[0, 0], [10, 0], [20, 0]], [0, 1, 2], 1.0, 100.0)
+    assert abs(result["value"] - 0.1) < 1e-9
