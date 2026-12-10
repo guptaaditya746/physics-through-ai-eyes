@@ -12,3 +12,6 @@ track_example:
   timestamps_s: [0, 1, 2]
   reference_length: 1.0
   reference_pixels: 100.0
+
+# Add validation-split predictions and labels here to compute the official-style MRA.
+scored_rows: []
