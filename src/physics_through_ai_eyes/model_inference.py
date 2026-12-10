@@ -124,6 +124,10 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
         raise ValueError("Each row needs video_path, question, and expected_unit")
 
     attempts = []
+    public_fields = {
+        key: value for key, value in record.items()
+        if key not in {"item_id", "video_path", "expected_unit", "allow_negative", "category"}
+    }
     prompts = [question]
     if retry:
         prompts.append(
@@ -148,6 +152,7 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
                 allow_negative=record.get("allow_negative", True),
             )
             return {
+                **public_fields,
                 "item_id": record.get("item_id"),
                 "raw_response": raw,
                 "parsed_value": parsed["value"],
@@ -158,6 +163,7 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
         except ValueError:
             continue
     return {
+        **public_fields,
         "item_id": record.get("item_id"),
         "raw_response": attempts[-1] if attempts else "",
         "parsed_value": None,
