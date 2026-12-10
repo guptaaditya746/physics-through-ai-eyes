@@ -8,6 +8,19 @@ version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = ["kedro>=0.19,<1.0"]
 
+[project.optional-dependencies]
+video = [
+  "torch==2.10.0",
+  "transformers==5.11.0",
+  "peft==0.20.0",
+  "qwen-vl-utils==0.0.14",
+  "decord==0.6.0",
+]
+
+[project.scripts]
+quantiphy-predict = "physics_through_ai_eyes.inference_cli:main"
+quantiphy-train = "physics_through_ai_eyes.training_cli:main"
+
 [tool.kedro]
 package_name = "physics_through_ai_eyes"
 project_name = "Physics Through AI's Eyes"
