@@ -20,7 +20,20 @@ def _revision_for(base_model):
     return BASE_MODEL_REVISION if str(base_model) == BASE_MODEL_ID else None
 
 
-def load_model(base_model, adapter_path, device="cuda"):
+def pick_dtype(torch, device, requested="auto"):
+    """bf16 on GPUs that support it natively (compute capability 8+), else fp16; fp32 on CPU.
+
+    fp16 can overflow on a model trained in bf16, so check outputs from fp16 runs.
+    """
+    names = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}
+    if requested != "auto":
+        return names[requested]
+    if not str(device).startswith("cuda"):
+        return torch.float32
+    return torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16
+
+
+def load_model(base_model, adapter_path, device="cuda", dtype="auto"):
     """Load a vision-language checkpoint and an optional PEFT adapter."""
     try:
         import torch
@@ -32,7 +45,7 @@ def load_model(base_model, adapter_path, device="cuda"):
         ) from error
 
     torch.manual_seed(1)
-    dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+    dtype = pick_dtype(torch, device, dtype)
     revision = _revision_for(base_model)
     model = AutoModelForImageTextToText.from_pretrained(
         str(base_model),
@@ -190,7 +203,18 @@ def predict_rows(records, model, processor, journal_path=None, progress_every=10
     for index, row in enumerate(rows, start=1):
         key = str(row["item_id"])
         if key not in done:
-            done[key] = predict_one(row, model, processor)
+            try:
+                done[key] = predict_one(row, model, processor)
+            except Exception as error:  # one bad video must not end a long run
+                hidden = {"video_path", "expected_unit", "allow_negative", "category"}
+                done[key] = {
+                    **{k: v for k, v in row.items() if k not in hidden},
+                    "raw_response": "",
+                    "parsed_value": None,
+                    "unit": None,
+                    "attempts": 0,
+                    "status": f"error: {type(error).__name__}: {error}",
+                }
             if journal:
                 with journal.open("a", encoding="utf-8") as handle:
                     handle.write(json.dumps(done[key], ensure_ascii=False) + "\n")

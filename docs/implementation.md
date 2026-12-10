@@ -57,3 +57,7 @@ quantiphy-score --predictions-csv path/to/predictions.csv \
 ```
 
 The pipeline is intentionally not described as an exact reproduction: model-specific video processing may need adjustment for the chosen checkpoint, and this code has not been run. The ComTrackB repository is linked as the published source of the high-level recipe; its code and artifacts are not included.
+
+## Running validation inference on Kaggle
+
+`kaggle/run_validation.py` is a script for a Kaggle notebook with GPU and Internet on. It installs the pinned video dependencies, downloads `PaulineLi/QuantiPhy-validation`, runs the base model without an adapter, and scores it. A free T4 has no native bf16, so `--dtype auto` picks fp16 there; fp16 can overflow on a bf16-trained model, so inspect `status` values in the journal. Unit-less validation questions that mention a diameter are given metres; other unit-less rows are dropped and printed. With `kaggle kernels push -p kaggle` the metadata file is used as is.

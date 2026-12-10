@@ -18,6 +18,8 @@ def main():
     parser.add_argument("--journal-jsonl",
                         help="Per-row journal; an existing file is resumed (default: next to the CSV)")
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--dtype", default="auto", choices=["auto", "bf16", "fp16", "fp32"],
+                        help="auto: bf16 on GPUs with compute capability 8+, else fp16")
     parser.add_argument("--validation-data", action="store_true",
                         help="Input has label columns (validation split): drop them before inference")
     args = parser.parse_args()
@@ -28,7 +30,7 @@ def main():
                           drop_label_columns=args.validation_data)
     header = [c for c in read_header(args.questions_csv)
               if not (args.validation_data and c.casefold() in {"ground_truth_posterior", "answer", "ground_truth", "gt"})]
-    model, processor = load_model(args.base_model, args.adapter, device=args.device)
+    model, processor = load_model(args.base_model, args.adapter, device=args.device, dtype=args.dtype)
     predictions = predict_rows(rows, model, processor, journal_path=journal)
     written = write_predictions_csv(predictions, output, template_columns=header)
     print(f"Wrote {len(predictions)} rows to {written}; raw responses in {journal}")

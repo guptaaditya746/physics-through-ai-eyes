@@ -36,6 +36,19 @@ def _unit_for(row, question, row_number):
         ) from None
 
 
+def _match_ignoring_whitespace(path):
+    """Find a file whose name equals `path`'s name apart from stray surrounding spaces.
+
+    The published validation set contains a file named " captured_0041x.mp4" with a
+    leading space, which an exact `<video_id>.mp4` lookup would miss.
+    """
+    if path.parent.is_dir():
+        for candidate in path.parent.iterdir():
+            if candidate.name.strip() == path.name.strip():
+                return candidate
+    return path
+
+
 def load_questions(csv_path, video_dir, drop_label_columns=False):
     """Load question rows and resolve each video file.
 
@@ -80,6 +93,8 @@ def load_questions(csv_path, video_dir, drop_label_columns=False):
         video = Path(video_value) if video_value else Path(f"{video_id}.mp4")
         if not video.is_absolute():
             video = root / video
+        if not video.exists():
+            video = _match_ignoring_whitespace(video)
         inference_type = (row.get("inference_type") or "").strip().upper()
         video_type = (row.get("video_type") or "").strip().upper()
         category = ""

@@ -1,0 +1,13 @@
+{
+  "id": "adi4r86/quantiphy-validation-inference",
+  "title": "QuantiPhy validation inference",
+  "code_file": "run_validation.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
