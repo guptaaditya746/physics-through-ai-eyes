@@ -47,17 +47,35 @@ def _video_payload(video_path, *, fps=2.0, frame_count=32, max_pixels=262144):
     except ImportError as error:
         raise ImportError("Install qwen-vl-utils to decode video inputs") from error
     source = str(Path(video_path).expanduser().resolve())
-    video, sampled_fps, metadata = fetch_video(
-        {
-            "video": source,
-            "min_pixels": 0,
-            "max_pixels": int(max_pixels),
-            "video_fps": float(fps),
-            "nframes": int(frame_count),
-        },
-        return_video_sample_fps=True,
-        return_video_metadata=True,
-    )
+    request = {
+        "video": source,
+        "min_pixels": 0,
+        "max_pixels": int(max_pixels),
+        "video_fps": float(fps),
+        "nframes": int(frame_count),
+    }
+    try:
+        video, sampled_fps, metadata = fetch_video(
+            request,
+            return_video_sample_fps=True,
+            return_video_metadata=True,
+        )
+    except ValueError as error:
+        match = __import__("re").search(
+            r"nframes should in interval \\[(\\d+), (\\d+)\\], but got (\\d+)",
+            str(error),
+        )
+        if match is None:
+            raise
+        minimum, maximum, requested = map(int, match.groups())
+        if requested <= maximum or maximum < minimum:
+            raise
+        request["nframes"] = maximum
+        video, sampled_fps, metadata = fetch_video(
+            request,
+            return_video_sample_fps=True,
+            return_video_metadata=True,
+        )
     return video, float(sampled_fps), dict(metadata or {})
 
 
@@ -103,14 +121,23 @@ def _generate_once(model, processor, video_path, question, *, max_new_tokens=64)
             **inputs,
             do_sample=False,
             max_new_tokens=int(max_new_tokens),
+            return_dict_in_generate=True,
         )
     prompt_length = inputs["input_ids"].shape[1]
-    continuation = generated[:, prompt_length:]
-    return processor.batch_decode(
+    continuation = generated.sequences[:, prompt_length:]
+    token_ids = continuation[0].tolist()
+    eos_id = processor.tokenizer.eos_token_id
+    ended_with_eos = eos_id is not None and eos_id in token_ids
+    raw = processor.batch_decode(
         continuation,
         skip_special_tokens=True,
         clean_up_tokenization_spaces=False,
     )[0].strip()
+    return {
+        "raw": raw,
+        "new_tokens": len(token_ids),
+        "ended_with_eos": ended_with_eos,
+    }
 
 
 def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
@@ -137,15 +164,20 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True):
             + ". Do not add any other text."
         )
     for prompt in prompts:
-        raw = _generate_once(
+        generation = _generate_once(
             model,
             processor,
             video_path,
             prompt,
             max_new_tokens=max_new_tokens,
         )
+        raw = generation["raw"]
         attempts.append(raw)
         try:
+            if generation["new_tokens"] >= int(max_new_tokens):
+                raise ValueError("Generation reached the token limit")
+            if not generation["ended_with_eos"]:
+                raise ValueError("Generation did not stop with the model's EOS token")
             parsed = parse_answer(
                 raw,
                 expected_unit,
