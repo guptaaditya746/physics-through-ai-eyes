@@ -43,4 +43,11 @@ The hyperparameter record in `trackb_plan.py` summarizes the published method se
 
 Use the `evaluation` Kedro pipeline only with a validation split containing `parsed_value`, `ground_truth_posterior`, and category labels. The hidden test labels must never be used for tuning. For leaderboard submission, match the official template and use the [official evaluator](https://github.com/PaulineLi/QuantiPhy/blob/main/evaluator.py).
 
+To score local predictions on validation data:
+
+```bash
+quantiphy-score --predictions-csv path/to/predictions.csv \
+  --labels-csv path/to/validation-labels.csv
+```
+
 The pipeline is intentionally not described as an exact reproduction: model-specific video processing may need adjustment for the chosen checkpoint, and this code has not been run. The ComTrackB repository is linked as the published source of the high-level recipe; its code and artifacts are not included.
