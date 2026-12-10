@@ -50,7 +50,7 @@ def score_rows(rows):
         category = str(row.get("category", "")).upper()
         if prediction is None or prediction == 0:
             invalid += 1
-        elif category in grouped:
+        elif score is not None and category in grouped:
             grouped[category].append(score)
         per_row.append({"row_index": index, "category": category, "mra": score})
     by_category = {
