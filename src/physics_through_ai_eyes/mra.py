@@ -45,9 +45,10 @@ def score_rows(rows):
     grouped = {category: [] for category in CATEGORIES}
     per_row, invalid = [], 0
     for index, row in enumerate(rows):
-        score = row_mra(row.get("parsed_value"), row.get("ground_truth_posterior"))
+        prediction = _number(row.get("parsed_value"))
+        score = row_mra(prediction, row.get("ground_truth_posterior"))
         category = str(row.get("category", "")).upper()
-        if score is None:
+        if prediction is None or prediction == 0:
             invalid += 1
         elif category in grouped:
             grouped[category].append(score)
@@ -67,3 +68,41 @@ def score_rows(rows):
         "rows": per_row,
         "warning": "Use the official evaluator for leaderboard submissions; this module is a readable learning implementation.",
     }
+
+
+def score_csvs(predictions_path, labels_path):
+    """Join prediction and validation CSVs by their first-column item identifier."""
+    import csv
+    from pathlib import Path
+
+    def read(path):
+        with Path(path).open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if not reader.fieldnames:
+                raise ValueError(f"CSV has no header: {path}")
+            id_column = reader.fieldnames[0]
+            rows = list(reader)
+        mapping = {}
+        for row in rows:
+            key = str(row.get(id_column, "")).strip()
+            if not key or key in mapping:
+                raise ValueError(f"Missing or duplicate identifier in {path}")
+            mapping[key] = row
+        return mapping
+
+    predictions = read(predictions_path)
+    labels = read(labels_path)
+    if set(predictions) != set(labels):
+        raise ValueError("Prediction and validation CSVs must contain the same item identifiers")
+    rows = []
+    for key, prediction in predictions.items():
+        label = labels[key]
+        inference_type = str(prediction.get("inference_type", "")).strip().upper()
+        video_type = str(prediction.get("video_type", "")).strip().upper()
+        category = (inference_type[:1] + video_type[1:2]) if len(inference_type) >= 1 and len(video_type) >= 2 else ""
+        rows.append({
+            "parsed_value": prediction.get("parsed_value"),
+            "ground_truth_posterior": label.get("ground_truth_posterior"),
+            "category": category,
+        })
+    return score_rows(rows)
