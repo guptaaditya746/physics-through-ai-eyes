@@ -14,7 +14,7 @@ from pathlib import Path
 # Defaults suit Kaggle. Elsewhere set QUANTIPHY_WORK to an output directory and
 # QUANTIPHY_SKIP_INSTALL=1 once the dependencies are installed.
 WORK = Path(os.environ.get("QUANTIPHY_WORK", "/kaggle/working"))
-DATA = WORK / "quantiphy-validation"
+DATA = Path(os.environ.get("QUANTIPHY_DATA", str(WORK / "quantiphy-validation")))
 
 
 def run(*command):
@@ -67,14 +67,23 @@ def main():
         writer.writerows(rows)
     print(len(rows), "rows prepared", flush=True)
 
-    run(sys.executable, "-m", "physics_through_ai_eyes.inference_cli",
-        "--questions-csv", str(prepared),
-        "--video-dir", str(DATA / "validation_videos"),
-        "--output-csv", str(WORK / "predictions.csv"),
-        "--validation-data", "--accept-bare-number")
-    run(sys.executable, "-m", "physics_through_ai_eyes.evaluation_cli",
-        "--predictions-csv", str(WORK / "predictions.csv"),
-        "--labels-csv", str(prepared))
+    command = [sys.executable, "-m", "physics_through_ai_eyes.inference_cli",
+               "--questions-csv", str(prepared),
+               "--video-dir", str(DATA / "validation_videos"),
+               "--output-csv", str(WORK / "predictions.csv"),
+               "--validation-data", "--dtype", os.environ.get("QUANTIPHY_DTYPE", "auto")]
+    if not os.environ.get("QUANTIPHY_STRICT"):
+        command.append("--accept-bare-number")
+    if os.environ.get("QUANTIPHY_ADAPTER"):
+        command += ["--adapter", os.environ["QUANTIPHY_ADAPTER"]]
+    run(*command)
+    print("+ scoring", flush=True)
+    scored = subprocess.run(
+        [sys.executable, "-m", "physics_through_ai_eyes.evaluation_cli",
+         "--predictions-csv", str(WORK / "predictions.csv"), "--labels-csv", str(prepared)],
+        check=True, capture_output=True, text=True)
+    print(scored.stdout)
+    (WORK / "score.json").write_text(scored.stdout, encoding="utf-8")
 
 
 if __name__ == "__main__":
