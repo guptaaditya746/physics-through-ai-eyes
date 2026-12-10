@@ -1,3 +1,14 @@
+# Illustrative format-validation record. It is not a benchmark prediction.
 example:
   answer: "2.5 m/s"
   expected_unit: "m/s"
+  allow_negative: false
+
+# Synthetic coordinates for demonstrating the tracked-motion calculation.
+track_example:
+  video_id: "illustrative-linear-motion"
+  quantity: speed
+  positions_px: [[0, 0], [10, 0], [20, 0]]
+  timestamps_s: [0, 1, 2]
+  reference_length: 1.0
+  reference_pixels: 100.0
