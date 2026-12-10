@@ -40,14 +40,13 @@ def requested_unit(question):
 def quantity_allows_negative(question):
     """Keep vector quantities signed and reject negative scalar magnitudes."""
     q = str(question).casefold()
-    if re.search(r"\bmagnitude\b, q):
+    if re.search(r"\bmagnitude\b", q):
         return False
-    if re.search(r"\b(velocity|acceleration|displacement|coordinate|position)\b, q):
+    if re.search(r"\b(velocity|acceleration|displacement|coordinate|position)\b", q):
         return True
-    if re.search(r"\b(speed|distance|length|width|height|diameter|radius|circumference|thickness|perimeter)\b, q):
+    if re.search(r"\b(speed|distance|length|width|height|diameter|radius|circumference|thickness|perimeter)\b", q):
         return False
     return True
-
 
 def significant_digits(number):
     mantissa = re.split("[eE]", number.lstrip("+-"))[0]
