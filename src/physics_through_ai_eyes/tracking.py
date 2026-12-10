@@ -17,7 +17,7 @@ def scale_from_reference(reference_length, reference_pixels):
     return float(reference_length) / _positive(reference_pixels, "reference_pixels")
 
 
-def speed_from_track(positions_px, timestamps_s, reference_length, reference_pixels):
+def speed_from_track(positions_px, timestamps_s, reference_length, reference_pixels, reference_unit="m"):
     """Estimate average speed from a sequence of (x, y) positions and timestamps."""
     positions = [tuple(map(float, xy)) for xy in positions_px]
     times = [float(t) for t in timestamps_s]
@@ -31,17 +31,19 @@ def speed_from_track(positions_px, timestamps_s, reference_length, reference_pix
     dy = positions[-1][1] - positions[0][1]
     elapsed = times[-1] - times[0]
     pixel_distance = (dx * dx + dy * dy) ** 0.5
+    if reference_unit not in {"m", "cm", "mm"}:
+        raise ValueError("reference_unit must be m, cm, or mm")
     scale = scale_from_reference(reference_length, reference_pixels)
     return {
         "value": pixel_distance * scale / elapsed,
-        "unit": "real-world-units/s",
+        "unit": f"{reference_unit}/s",
         "pixel_displacement": pixel_distance,
         "elapsed_seconds": elapsed,
         "assumption": "Fixed camera and comparable depth for object and reference.",
     }
 
 
-def acceleration_from_track(positions_px, timestamps_s, reference_length, reference_pixels):
+def acceleration_from_track(positions_px, timestamps_s, reference_length, reference_pixels, reference_unit="m"):
     """Estimate average acceleration from endpoint finite-difference velocities."""
     positions = [tuple(map(float, xy)) for xy in positions_px]
     times = [float(t) for t in timestamps_s]
@@ -51,6 +53,8 @@ def acceleration_from_track(positions_px, timestamps_s, reference_length, refere
         raise ValueError("Each image position must contain x and y")
     if any(t2 <= t1 for t1, t2 in zip(times, times[1:])):
         raise ValueError("Timestamps must be strictly increasing")
+    if reference_unit not in {"m", "cm", "mm"}:
+        raise ValueError("reference_unit must be m, cm, or mm")
     scale = scale_from_reference(reference_length, reference_pixels)
     dt_first = times[1] - times[0]
     dt_last = times[-1] - times[-2]
@@ -62,7 +66,7 @@ def acceleration_from_track(positions_px, timestamps_s, reference_length, refere
     elapsed = times[-1] - times[0]
     return {
         "value": change / elapsed,
-        "unit": "real-world-units/s^2",
+        "unit": f"{reference_unit}/s^2",
         "elapsed_seconds": elapsed,
         "assumption": "Fixed camera, constant scale, and endpoint finite-difference velocities.",
     }
