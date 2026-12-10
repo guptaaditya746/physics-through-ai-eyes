@@ -31,8 +31,8 @@ def load_questions(csv_path, video_dir):
         if item_id in seen:
             raise ValueError(f"Duplicate item id {item_id!r}")
         seen.add(item_id)
-        for column in TARGET_COLUMNS:
-            if (row.get(column) or "").strip():
+        for column, value in row.items():
+            if column and column.casefold() in TARGET_COLUMNS and (value or "").strip():
                 raise ValueError(
                     f"Input contains a non-empty target column {column!r}; "
                     "use only the answer-free competition template"
@@ -49,6 +49,7 @@ def load_questions(csv_path, video_dir):
                 category = candidate
         output.append({
             **row,
+            id_column: item_id,
             "item_id": item_id,
             "video_id": video_id,
             "video_path": str(video.resolve()),
