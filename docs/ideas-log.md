@@ -23,3 +23,15 @@ otherwise. None is an official score.
 - Prompt / frame-count / resolution sweeps on the base model (cheap, measurable).
 - Deterministic geometry (tracking + scale from a reference object) for speed/length rows,
   fused with the VLM only where calibration is reliable.
+
+## Research notes (checked 2026-12-11)
+- Our overlap finding agrees with an outside report: Code42's repo reportedly says its test
+  file held 277 rows over 45 videos from validation-overlap families that the organisers did
+  not score. Reported, not checked by us. The organisers do not state the overlap.
+- No labelled training split is published; only the 158-row validation set has answers.
+- ComTrackB has no licence for its own code or adapter that we could find (the Apache-2.0
+  mention refers to the base model). Keep using it for local comparison only.
+- Several top teams used explicit measurement tools (segmentation + geometry, repeated
+  sessions). That is stronger public evidence than more prompt tuning.
+- Numeric final scores are not on the organiser page; 0.866 (JX) and 0.8285 (Code42) are the
+  teams' own reports.
