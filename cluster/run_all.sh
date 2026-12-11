@@ -55,6 +55,8 @@ note "results: $OUT"
 # stage <name> <max-hours> <function>: run in a subshell, log, time, record status.
 stage() {
   local name="$1" hours="$2" fn="$3" start end code
+  # ONLY="clone,honest_small" runs just those stages (a re-run after a fix).
+  if [ -n "${ONLY:-}" ] && [[ ",$ONLY," != *",$name,"* ]]; then note "skipping $name (ONLY=$ONLY)"; return 0; fi
   step "STAGE $name (limit ${hours}h)"
   start=$(date +%s)
   timeout --foreground "${hours}h" bash -c "$fn" > "$OUT/$name.log" 2>&1
@@ -173,6 +175,11 @@ PY
 
 honest_run() {  # honest_run <tag> <model>
   . "$HONEST_ENV/bin/activate" || exit 1
+  # transformers auto-loads a downloaded Liger kernel when the `kernels` package is present;
+  # that needs Triton to compile a C helper with gcc, which failed on the cluster node
+  # (2026-12-11). Remove the package and switch the feature off; plain PyTorch is enough.
+  pip uninstall -y kernels >/dev/null 2>&1 && note "removed the 'kernels' package" || true
+  export USE_HUB_KERNELS=0 DISABLE_KERNEL_MAPPING=1
   ( cd "$REPOS/honest-ai" && python scripts/run_paired.py --model "$2" --out "$OUT/honest-ai/$1" --limit "${HONEST_LIMIT:-200}" )
 }
 s_honest_main()  { honest_run main  "${HONEST_MODEL:-Qwen/Qwen2.5-7B-Instruct}"; }
