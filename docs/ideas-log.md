@@ -1,0 +1,25 @@
+# Ideas log (QuantiPhy)
+
+Three buckets: **To try**, **Tried: worked**, **Tried: did not work (and why)**.
+Every number is from our own scorer on the 158-row public validation set unless said
+otherwise. None is an official score.
+
+## Tried: worked
+| Idea | Result | Note |
+| --- | --- | --- |
+| Run base model (no adapter), our prompt | avg MRA 0.42 on T4 fp16, A100 bf16 and H100 bf16 | Stable across 3 GPUs / 2 precisions. |
+| Accept a bare number, read in the unit the question states (`--accept-bare-number`) | 0.265 -> 0.424 (invalid 66 -> 0) | Base model often omits the unit. Opt-in; strict mode stays default. |
+
+## Tried: did not work (and why)
+| Idea | Result | Why |
+| --- | --- | --- |
+| Strict unit checking on the base model | 0.27, 65 of 158 rejected | Model writes `3.12`, not `3.12 m`; retry does not fix it. |
+| Judge ComTrackB's adapter on our validation set | 0.737, **not trustworthy** | All 24 validation videos are in the adapter's training pool (see `overlap-audit.md`). |
+
+## To try
+- Clean pseudo-label distillation that we run ourselves (own teacher, own LoRA), evaluated
+  on videos the student never saw. Needs a held-out split by *video*, not by row.
+- Inspect the adapter's 11 invalid rows; check whether the model answers a bare `0`.
+- Prompt / frame-count / resolution sweeps on the base model (cheap, measurable).
+- Deterministic geometry (tracking + scale from a reference object) for speed/length rows,
+  fused with the VLM only where calibration is reliable.
