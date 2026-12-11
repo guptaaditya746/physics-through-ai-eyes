@@ -165,7 +165,7 @@ s_env_honest() {
       "inspect-ai>=0.3.262,<0.4.0" "inspect-evals>=0.18.0,<1.0.0" pytest || exit 1
   pip install --no-deps -e "$REPOS/honest-ai" || exit 1
   python - <<'PY'
-import importlib
+import importlib.util
 for m in ("steerability", "inspect_ai", "inspect_evals", "honest_ai"):
     print(m, "OK" if importlib.util.find_spec(m) else "MISSING")
 PY
