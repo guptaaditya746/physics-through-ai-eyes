@@ -30,8 +30,16 @@ otherwise. None is an official score.
   not score. Reported, not checked by us. The organisers do not state the overlap.
 - No labelled training split is published; only the 158-row validation set has answers.
 - ComTrackB has no licence for its own code or adapter that we could find (the Apache-2.0
-  mention refers to the base model). Keep using it for local comparison only.
+  mention refers to the base model). Used for local comparison only; not committed to the public repo.
 - Several top teams used explicit measurement tools (segmentation + geometry, repeated
   sessions). That is stronger public evidence than more prompt tuning.
 - Numeric final scores are not on the organiser page; 0.866 (JX) and 0.8285 (Code42) are the
   teams' own reports.
+
+## Working rules (decided 2026-12-11)
+- These repos are for private learning, so licences do not block *local* experiments:
+  third-party adapters, datasets and published methods may be used on the user's machine.
+- Attribution is still kept for anything reused.
+- The repos are public, so third-party code, weights and data are **not committed**; scripts
+  download them at run time. Results built on borrowed or contaminated parts are labelled
+  as learning experiments, never as leaderboard-style numbers.
