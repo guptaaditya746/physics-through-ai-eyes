@@ -10,11 +10,14 @@ otherwise. None is an official score.
 | Run base model (no adapter), our prompt | avg MRA 0.42 on T4 fp16, A100 bf16 and H100 bf16 | Stable across 3 GPUs / 2 precisions. |
 | Accept a bare number, read in the unit the question states (`--accept-bare-number`) | 0.265 -> 0.424 (invalid 66 -> 0) | Base model often omits the unit. Opt-in; strict mode stays default. |
 
+| bf16 vs fp16 on the base model | 0.425 vs 0.424 | Precision does not matter here (H100, 2026-12-11). |
+| Same base-model score on three GPUs (T4, A100 slice, H100) | 0.424 / 0.422 / 0.425 | The pipeline is stable. |
+
 ## Tried: did not work (and why)
 | Idea | Result | Why |
 | --- | --- | --- |
 | Strict unit checking on the base model | 0.27, 65 of 158 rejected | Model writes `3.12`, not `3.12 m`; retry does not fix it. |
-| Judge ComTrackB's adapter on our validation set | 0.737, **not trustworthy** | All 24 validation videos are in the adapter's training pool (see `overlap-audit.md`). |
+| Judge ComTrackB's adapter on our validation set | 0.737 (S2 .744, D2 .757, S3 .733, D3 .715), **not trustworthy** | All 24 validation videos are in the adapter's training pool (see `overlap-audit.md`). Strict and bare-number modes give the identical 0.737 / 11 invalid, so the adapter writes units itself; the 11 invalid rows are still uninspected. |
 
 ## To try
 - Clean pseudo-label distillation that we run ourselves (own teacher, own LoRA), evaluated
