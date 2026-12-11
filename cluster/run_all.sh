@@ -132,7 +132,7 @@ s_env_qp() {
   activate_env "$QP_ENV" || exit 1
   python -c "import torch" 2>/dev/null && ok "torch present" || pip install --progress-bar on torch
   python -c "import torchvision" 2>/dev/null && ok "torchvision present" || pip install --progress-bar on torchvision
-  pip install --progress-bar on transformers==5.11.0 peft==0.20.0 qwen-vl-utils==0.0.14 decord==0.6.0 huggingface_hub pytest pyarrow
+  pip install --progress-bar on transformers==5.11.0 peft==0.20.0 qwen-vl-utils==0.0.14 decord==0.6.0 huggingface_hub pytest pyarrow matplotlib
   for r in physics-through-ai-eyes math-reasoning-detective ai-score-predictor; do
     pip install --no-deps --force-reinstall -e "$REPOS/$r" || exit 1
   done
@@ -477,6 +477,15 @@ stage physics_invalid_rows_new 1 s_physics_invalid_rows_new
 
 step "Summary"
 summarize | tee "$OUT/summary_stdout.txt" > /dev/null
+step "Figures"
+( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/plot_results.py" all --out "$OUT" ) \
+  || warn "figures failed; the summary is still complete"
+if [ -f "$OUT/plot_data.json" ]; then  # so pasting SUMMARY.md back is enough to re-draw the figures
+  { echo; echo "## Plot data (paste back together with this summary)"; echo
+    echo "<details><summary>plot_data.json ($(du -k "$OUT/plot_data.json" | cut -f1) KB)</summary>"; echo
+    echo '```json'; cat "$OUT/plot_data.json"; echo; echo '```'; echo "</details>"; } >> "$OUT/SUMMARY.md"
+  note "figures: $OUT/plots/"
+fi
 cat "$OUT/SUMMARY.md"
 tar czf "$ROOT/results-$STAMP.tgz" --exclude='*.npz' -C "$(dirname "$OUT")" "$(basename "$OUT")" 2>/dev/null && ok "archive: $ROOT/results-$STAMP.tgz"
 ok "All stages attempted. Read $OUT/SUMMARY.md and paste it back."

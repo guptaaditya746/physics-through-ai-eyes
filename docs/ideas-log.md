@@ -27,6 +27,9 @@ otherwise. None is an official score.
 | ComTrackB's ids 1..3289 are the row order of the official test parquet. | All 3289 (video_id, question) pairs agree (PaulineLi/QuantiPhy @ 072ede1). | The join is safe; the builder still re-checks video_id per row. |
 | ComTrackB's official result record shows `matched: 3010` of 3289 test rows. | `provenance/OFFICIAL_RESULT_FROM0863.json` | 279 rows unscored, consistent with the reported Code42 claim (277 overlap rows). Still a report, not our check. |
 
+## Figures
+- `cluster/plot_results.py` draws the README figures for all four repos from a results folder: QuantiPhy sweep (MRA vs frames, per category, 95% bootstrap bands), distillation loss, math probe per layer, honesty dose-response, score sweep. The run embeds `plot_data.json` in `SUMMARY.md`, so pasting the summary back is enough to redraw and commit them.
+
 ## To try
 - **Next run:** context x frames x pixels sweep; inspect lost points; video-disjoint distillation
   (teacher = ComTrackB predictions, a learning experiment), compared with base + context at equal settings.
