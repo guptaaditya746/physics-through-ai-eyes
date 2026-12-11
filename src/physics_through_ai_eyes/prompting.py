@@ -38,15 +38,55 @@ def clarification(unit):
     )
 
 
-def build_messages(question, extra=""):
-    text = str(question).strip() + ANSWER_SUFFIX + extra
+def _present(value):
+    if value is None:
+        return ""
+    text = str(value).strip()
+    return "" if text.lower() in {"", "nan", "none"} else text
+
+
+def context_prefix(prior=None, depth_info=None):
+    """Scale reference and camera-distance text that QuantiPhy rows carry next to the question.
+
+    Every QuantiPhy question comes with a `ground_truth_prior` (for example "length of boat =
+    3.62m"), the one real-world scale the answer depends on, and 3D rows also carry
+    `depth_info`. Both are public inputs, not labels. The wording follows the official
+    benchmark's `build_context_prefix` (PaulineLi/QuantiPhy, model_run_example/
+    run_API_results.py, MIT licence, Copyright (c) 2025 Puyin Li).
+    """
+    parts = []
+    prior_text = _present(prior)
+    if prior_text:
+        parts.append(f"Given that {prior_text}.")
+    depth_text = _present(depth_info)
+    if depth_text:
+        parts.append("Additionally, you have the following information about the distance between "
+                     f"the objects in the video and the shooting camera: {depth_text}")
+    if not parts:
+        return ""
+    context = " ".join(parts).strip()
+    if context[-1] not in ".!?":
+        context += "."
+    return context + " "
+
+
+def record_context(record):
+    """Context prefix for a CSV/parquet row (`ground_truth_prior` or `prior`, plus `depth_info`)."""
+    prior = record.get("ground_truth_prior")
+    if not _present(prior):
+        prior = record.get("prior")
+    return context_prefix(prior, record.get("depth_info"))
+
+
+def build_messages(question, extra="", context=""):
+    text = str(context or "") + str(question).strip() + ANSWER_SUFFIX + extra
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": [{"type": "video"}, {"type": "text", "text": text}]},
     ]
 
 
-def render_prompt(processor, question, extra=""):
+def render_prompt(processor, question, extra="", context=""):
     """Render the full prompt text, ending where the model's answer begins."""
     options = {}
     # Only pass enable_thinking when the template declares it; otherwise transformers
@@ -54,7 +94,7 @@ def render_prompt(processor, question, extra=""):
     if "enable_thinking" in str(getattr(processor, "chat_template", "") or ""):
         options["enable_thinking"] = False
     text = processor.apply_chat_template(
-        build_messages(question, extra),
+        build_messages(question, extra, context),
         tokenize=False,
         add_generation_prompt=True,
         **options,

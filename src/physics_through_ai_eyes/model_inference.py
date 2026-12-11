@@ -9,7 +9,7 @@ loading has not been exercised.
 import json
 from pathlib import Path
 
-from .prompting import clarification, render_prompt
+from .prompting import clarification, record_context, render_prompt
 from .trackb_plan import BASE_MODEL_ID, BASE_MODEL_REVISION, INFERENCE
 from .video_input import load_video
 
@@ -73,10 +73,10 @@ def _eos_ids(model, processor):
     return ids
 
 
-def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens=64):
+def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens=64, context=""):
     import torch
 
-    prompt = render_prompt(processor, question, extra)
+    prompt = render_prompt(processor, question, extra, context)
     inputs = processor(
         text=[prompt],
         videos=[clip["frames"]],
@@ -117,8 +117,14 @@ def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens
     }
 
 
-def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, require_unit=True):
-    """Predict and validate one row. The model sees only this row's video and question."""
+def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, require_unit=True,
+                frames=None, max_pixels=None, with_context=False):
+    """Predict and validate one row. The model sees only this row's video and question.
+
+    `frames` and `max_pixels` default to the recipe values in `trackb_plan.INFERENCE`.
+    `with_context=True` puts the row's prior and depth info in front of the question
+    (see `prompting.context_prefix`); off by default so earlier runs stay reproducible.
+    """
     from .answer_contract import parse_answer
 
     video_path = record.get("video_path")
@@ -131,10 +137,11 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, requ
     public_fields = {key: value for key, value in record.items() if key not in hidden}
     clip = load_video(
         video_path,
-        frame_count=INFERENCE["frames"],
-        max_pixels=INFERENCE["max_pixels"],
+        frame_count=int(frames or INFERENCE["frames"]),
+        max_pixels=int(max_pixels or INFERENCE["max_pixels"]),
         native_fps=record.get("fps"),
     )
+    context = record_context(record) if with_context else ""
     extras = [""]
     if retry:
         extras.append(clarification(expected_unit))
@@ -142,7 +149,8 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, requ
     attempts = []
     for extra in extras:
         generation = _generate_once(
-            model, processor, clip, question, extra=extra, max_new_tokens=max_new_tokens
+            model, processor, clip, question, extra=extra, max_new_tokens=max_new_tokens,
+            context=context,
         )
         attempts.append(generation["raw"])
         try:
@@ -177,7 +185,7 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, requ
 
 
 def predict_rows(records, model, processor, journal_path=None, progress_every=10,
-                 require_unit=True):
+                 require_unit=True, frames=None, max_pixels=None, with_context=False):
     """Run rows independently, keeping input order.
 
     With `journal_path`, each finished row is appended to a JSON-lines file and rows
@@ -207,7 +215,9 @@ def predict_rows(records, model, processor, journal_path=None, progress_every=10
         key = str(row["item_id"])
         if key not in done:
             try:
-                done[key] = predict_one(row, model, processor, require_unit=require_unit)
+                done[key] = predict_one(row, model, processor, require_unit=require_unit,
+                                        frames=frames, max_pixels=max_pixels,
+                                        with_context=with_context)
             except Exception as error:  # one bad video must not end a long run
                 hidden = {"video_path", "expected_unit", "allow_negative", "category"}
                 done[key] = {

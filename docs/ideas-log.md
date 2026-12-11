@@ -19,7 +19,17 @@ otherwise. None is an official score.
 | Strict unit checking on the base model | 0.27, 65 of 158 rejected | Model writes `3.12`, not `3.12 m`; retry does not fix it. |
 | Judge ComTrackB's adapter on our validation set | 0.737 (S2 .744, D2 .757, S3 .733, D3 .715), **not trustworthy** | All 24 validation videos are in the adapter's training pool (see `overlap-audit.md`). Strict and bare-number modes give the identical 0.737 / 11 invalid, so the adapter writes units itself; the 11 invalid rows are still uninspected. |
 
+## Found 2026-12-11 (code reading, no GPU run yet)
+| Finding | Evidence | Consequence |
+| --- | --- | --- |
+| **Our prompt never contained the prior or depth info.** Every row's `ground_truth_prior` (the one real-world scale, e.g. "length of boat = 3.62m") and 3D `depth_info` were dropped; only `question` reached the model. | `load_questions` keeps the columns but `predict_one` renders only the question. The official benchmark code (`build_context_prefix`, MIT) and ComTrackB both prepend them. | The 0.42 base score was measured on an under-specified task. New opt-in `--with-context` (`QUANTIPHY_CONTEXT=1`); the next sweep measures ctx vs question-only. Old numbers stay valid for what they measured. |
+| Validation videos have **variants** in the test pool (`captured_0013` vs `captured_0013s`/`x`, `simulation_0034` vs `..._segmented`). | Family key = `<source>_<number>`; 24 families -> 48 test videos, 298 rows (exact-id match: 24 videos, 152 rows). | Distillation excludes by family (2991 rows, 520 videos kept). Exact-id exclusion would leak 15 families. |
+| ComTrackB's ids 1..3289 are the row order of the official test parquet. | All 3289 (video_id, question) pairs agree (PaulineLi/QuantiPhy @ 072ede1). | The join is safe; the builder still re-checks video_id per row. |
+| ComTrackB's official result record shows `matched: 3010` of 3289 test rows. | `provenance/OFFICIAL_RESULT_FROM0863.json` | 279 rows unscored, consistent with the reported Code42 claim (277 overlap rows). Still a report, not our check. |
+
 ## To try
+- **Next run:** context x frames x pixels sweep; inspect lost points; video-disjoint distillation
+  (teacher = ComTrackB predictions, a learning experiment), compared with base + context at equal settings.
 - Clean pseudo-label distillation that we run ourselves (own teacher, own LoRA), evaluated
   on videos the student never saw. Needs a held-out split by *video*, not by row.
 - Inspect the adapter's 11 invalid rows; check whether the model answers a bare `0`.

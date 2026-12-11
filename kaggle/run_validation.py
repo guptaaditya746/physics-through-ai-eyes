@@ -2,7 +2,13 @@
 
 Runs the base model WITHOUT an adapter and accepts bare numbers as the requested unit, so the result is a baseline for this repo's
 prompt, not a reproduction of any team's score. Needs a GPU and Internet.
-Outputs go to the work directory (default /kaggle/working): predictions.csv, predictions.journal.jsonl, score.json.
+Outputs go to the work directory (default /kaggle/working): predictions.csv, predictions.journal.jsonl,
+score.json and settings.json.
+
+Optional environment variables: QUANTIPHY_DTYPE (auto/bf16/fp16), QUANTIPHY_STRICT=1 (reject bare
+numbers), QUANTIPHY_ADAPTER (PEFT adapter directory), QUANTIPHY_FRAMES (even frame count, default 32),
+QUANTIPHY_MAX_PIXELS (per-frame pixel budget, default 262144), QUANTIPHY_CONTEXT=1 (show the model each
+row's prior and depth info; runs before 2026-12-12 did not).
 """
 import csv
 import json
@@ -76,6 +82,16 @@ def main():
         command.append("--accept-bare-number")
     if os.environ.get("QUANTIPHY_ADAPTER"):
         command += ["--adapter", os.environ["QUANTIPHY_ADAPTER"]]
+    if os.environ.get("QUANTIPHY_FRAMES"):
+        command += ["--frames", os.environ["QUANTIPHY_FRAMES"]]
+    if os.environ.get("QUANTIPHY_MAX_PIXELS"):
+        command += ["--max-pixels", os.environ["QUANTIPHY_MAX_PIXELS"]]
+    if os.environ.get("QUANTIPHY_CONTEXT"):
+        command.append("--with-context")
+    settings = {key: os.environ.get(key) for key in (
+        "QUANTIPHY_DTYPE", "QUANTIPHY_STRICT", "QUANTIPHY_ADAPTER", "QUANTIPHY_FRAMES", "QUANTIPHY_MAX_PIXELS",
+        "QUANTIPHY_CONTEXT")}
+    (WORK / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     run(*command)
     print("+ scoring", flush=True)
     scored = subprocess.run(
