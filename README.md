@@ -41,3 +41,5 @@ How to read this:
 To repeat the measurement: [`kaggle/run_validation.py`](kaggle/run_validation.py) for a Kaggle notebook, or [`cluster/run_validation.sh`](cluster/run_validation.sh) for a Slurm or plain GPU shell.
 
 Attribution and licenses are in [NOTICE.md](NOTICE.md). See [implementation details](docs/implementation.md) for setup and limits.
+
+> **Caveat on adapters:** all 24 validation videos also occur in ComTrackB's training pool, so any score measured with their adapter on this validation set is not a clean generalisation estimate. See [docs/overlap-audit.md](docs/overlap-audit.md).
