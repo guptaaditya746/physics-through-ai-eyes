@@ -1,0 +1,242 @@
+{
+  "run": "sweep_ctx_f16_p262144",
+  "rows": 158,
+  "require_unit": false,
+  "outcomes": {
+    "scored": 153,
+    "zero": 5
+  },
+  "reasons": {
+    "model answered 0": 5
+  },
+  "bias": {
+    "S2": {
+      "n": 32,
+      "median_log10_ratio": -0.11419289723113545,
+      "over": 13,
+      "under": 19
+    },
+    "D2": {
+      "n": 37,
+      "median_log10_ratio": -0.04490357317037971,
+      "over": 15,
+      "under": 22
+    },
+    "S3": {
+      "n": 37,
+      "median_log10_ratio": -0.22184874961635637,
+      "over": 10,
+      "under": 26
+    },
+    "D3": {
+      "n": 47,
+      "median_log10_ratio": -0.025110720583031137,
+      "over": 20,
+      "under": 26
+    }
+  },
+  "invalid": [
+    {
+      "item_id": "1130",
+      "video_id": "simulation_0015",
+      "category": "S3",
+      "question": "What is the average speed of the bird in m/s?",
+      "truth": 1.3,
+      "unit": "m/s",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1990",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 0.5s in m/s^2?",
+      "truth": 6.227,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1992",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 1s in m/s^2?",
+      "truth": 3.604,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1994",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 2s in m/s^2?",
+      "truth": 1.641,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1996",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 3s in m/s^2?",
+      "truth": 6.885,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    }
+  ],
+  "worst": [
+    {
+      "item_id": "498",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Callisto in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.001",
+      "prediction": 0.001,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -2.1367205671564067
+    },
+    {
+      "item_id": "1831",
+      "video_id": "simulation_0034_segmented",
+      "category": "S3",
+      "question": "What is the average speed of the person in m/s?",
+      "truth": 1.3,
+      "unit": "m/s",
+      "raw": "0.01",
+      "prediction": 0.01,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -2.113943352306837
+    },
+    {
+      "item_id": "2606",
+      "video_id": "captured_0027s",
+      "category": "S3",
+      "question": "What is the acceleration of the red ball at 0.2s in cm/s^2?",
+      "truth": 1086.09,
+      "unit": "cm/s^2",
+      "raw": "-11.25",
+      "prediction": -11.25,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.9847132925695852
+    },
+    {
+      "item_id": "2349",
+      "video_id": "captured_0013",
+      "category": "D3",
+      "question": "What is the width of the desk in cm? ",
+      "truth": 857.9,
+      "unit": "cm",
+      "raw": "17.7",
+      "prediction": 17.7,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.6854634014644738
+    },
+    {
+      "item_id": "403",
+      "video_id": "simulation_0163",
+      "category": "S2",
+      "question": "What is the height of the ball return opening in meters?",
+      "truth": 10.0,
+      "unit": "m",
+      "raw": "0.21",
+      "prediction": 0.21,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.6777807052660807
+    },
+    {
+      "item_id": "507",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the orbital diameter of the Europa model?",
+      "truth": 4.24,
+      "unit": "m",
+      "raw": "0.18",
+      "prediction": 0.18,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.3720933514894267
+    },
+    {
+      "item_id": "515",
+      "video_id": "simulation_0196",
+      "category": "D2",
+      "question": "What is the horizontal width of the “skynova” text on the bottle in meters?",
+      "truth": 0.00188,
+      "unit": "m",
+      "raw": "0.042",
+      "prediction": 0.042,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 1.3490914411342207
+    },
+    {
+      "item_id": "2164",
+      "video_id": "internet_0004",
+      "category": "S2",
+      "question": "What is the average velocity of the saw cutting the block in cm/s?",
+      "truth": 1.2,
+      "unit": "cm/s",
+      "raw": "26.8 cm/s",
+      "prediction": 26.8,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 1.348953547981164
+    },
+    {
+      "item_id": "2604",
+      "video_id": "captured_0027s",
+      "category": "S3",
+      "question": "What is the velocity of the red ball at 0.2s in cm/s?",
+      "truth": 201.73,
+      "unit": "cm/s",
+      "raw": "11.5 cm/s",
+      "prediction": 11.5,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.2440726481696467
+    },
+    {
+      "item_id": "143",
+      "video_id": "simulation_0089",
+      "category": "S2",
+      "question": "What is the average speed of the big bird in m/s?",
+      "truth": 17.98,
+      "unit": "m/s",
+      "raw": "1.2",
+      "prediction": 1.2,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.175608441349585
+    }
+  ]
+}

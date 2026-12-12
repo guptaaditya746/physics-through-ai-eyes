@@ -1,0 +1,49 @@
+# Row inspection: sweep_q_f32_p524288
+
+158 rows; bare numbers accepted. Our scorer, not the official evaluator.
+
+| outcome | rows |
+| --- | --- |
+| scored | 152 |
+| zero | 6 |
+
+## Why rows were lost
+
+| reason | rows |
+| --- | --- |
+| model answered 0 | 6 |
+
+## Bias of scored rows (median log10 prediction/truth; 0 = unbiased, +0.3 = 2x too big)
+
+| category | n | median log10 ratio | over | under |
+| --- | --- | --- | --- | --- |
+| S2 | 32 | -0.13 | 9 | 23 |
+| D2 | 37 | +0.06 | 24 | 13 |
+| S3 | 36 | -0.21 | 9 | 26 |
+| D3 | 47 | -0.05 | 18 | 28 |
+
+## Invalid rows
+
+| id | cat | video | outcome | raw answer | reason | question |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1130 | S3 | simulation_0015 | zero | `0` | model answered 0 | What is the average speed of the bird in m/s? |
+| 1990 | S3 | simulation_0170_segmented | zero | `0` | model answered 0 | What is the acceleration of the astronaut at time 0.5s in m/s^2? |
+| 1992 | S3 | simulation_0170_segmented | zero | `0` | model answered 0 | What is the acceleration of the astronaut at time 1s in m/s^2? |
+| 1994 | S3 | simulation_0170_segmented | zero | `0` | model answered 0 | What is the acceleration of the astronaut at time 2s in m/s^2? |
+| 1996 | S3 | simulation_0170_segmented | zero | `0` | model answered 0 | What is the acceleration of the astronaut at time 3s in m/s^2? |
+| 1828 | S3 | simulation_0034_segmented | zero | `0` | model answered 0 | What is the average speed of the boat in m/s? |
+
+## Most-wrong scored rows
+
+| id | cat | prediction | truth | unit | MRA | question |
+| --- | --- | --- | --- | --- | --- | --- |
+| 509 | D2 | 1.88e+09 | 8.53 | m | 0.0 | What is the orbital diameter of the Callisto model? |
+| 508 | D2 | 1.0893e+09 | 5.55 | m | 0.0 | What is the orbital diameter of the Ganymede model? |
+| 507 | D2 | 2.3e+08 | 4.24 | m | 0.0 | What is the orbital diameter of the Europa model? |
+| 506 | D2 | 421720 | 3.31 | m | 0.0 | What is the orbital diameter of the Io model? |
+| 499 | D2 | 142960 | 1.76 | m | 0.0 | What is the diameter of the model of Jupiter (the one at the center) … |
+| 505 | D2 | 5262 | 0.137 | m | 0.0 | What is the diameter of the model of Ganymede in meters? |
+| 498 | D2 | 4.8 | 0.137 | m | 0.0 | What is the diameter of the model of Callisto in meters? |
+| 503 | D2 | 3.64 | 0.137 | m | 0.0 | What is the diameter of the model of Io in meters? |
+| 504 | D2 | 3.12 | 0.137 | m | 0.0 | What is the diameter of the model of Europa in meters? |
+| 515 | D2 | 0.04 | 0.00188 | m | 0.0 | What is the horizontal width of the “skynova” text on the bottle in m… |

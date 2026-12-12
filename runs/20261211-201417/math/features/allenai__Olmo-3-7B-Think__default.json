@@ -1,0 +1,12 @@
+{
+  "model": "allenai/Olmo-3-7B-Think",
+  "effort": "default",
+  "problems": 36,
+  "layers_plus_embeddings": 33,
+  "hidden_size": 4096,
+  "load_seconds": 103.5,
+  "seconds_per_prompt": 0.0686,
+  "first_prompt_seconds": 1.1,
+  "projected_prompts_in_cap": 50972,
+  "cap_seconds": 3600
+}

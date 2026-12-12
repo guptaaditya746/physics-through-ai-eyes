@@ -1,0 +1,188 @@
+# Overnight run summary
+
+Results directory: `/mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417`
+
+Nothing here reproduces an official score. Synthetic and stand-in tasks are labelled as such.
+
+## Stage status
+
+| stage | exit | minutes |
+| --- | --- | --- |
+| preflight | ok | 0 |
+| clone | ok | 0 |
+| env_qp | ok | 8 |
+| unit_tests | ok | 0 |
+| score_sweep | ok | 0 |
+| physics_invalid_rows | ok | 0 |
+| physics_sweep | ok | 87 |
+| math_prefetch | ok | 2 |
+| math_probe | ok | 20 |
+| env_honest | ok | 3 |
+| honest_check | ok | 9 |
+| honest_small | ok | 84 |
+| honest_main | ok | 86 |
+| distill_data | ok | 1 |
+| distill_smoke | ok | 10 |
+| distill_train | ok | 152 |
+| distill_eval | ok | 9 |
+| physics_invalid_rows_new | ok | 0 |
+
+## physics-through-ai-eyes: QuantiPhy validation MRA (158 rows, our scorer, not the official evaluator)
+
+`ctx` = prior + depth info shown to the model (official benchmark wording); `q` = question only, as in
+every run before 2026-12-12. All rows accept bare numbers. Noise between identical settings was about 0.001;
+call differences under 0.01 noise. `distill_*` uses OUR adapter trained on ComTrackB pseudo-labels
+(model outputs, not ground truth) on videos whose family is not in the validation set.
+
+| setting | average | S2 | D2 | S3 | D3 | invalid | median log10 pred/truth (S2, D2, S3, D3) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| distill_ctx_f32_p262144 | 0.538 | 0.453 | 0.481 | 0.564 | 0.655 | 0 | -0.08, -0.04, -0.07, -0.01 |
+| sweep_ctx_f16_p262144 | 0.445 | 0.400 | 0.443 | 0.355 | 0.581 | 5 | -0.11, -0.04, -0.22, -0.03 |
+| sweep_ctx_f16_p524288 | 0.443 | 0.394 | 0.422 | 0.369 | 0.589 | 3 | -0.07, -0.07, -0.22, -0.04 |
+| sweep_ctx_f32_p262144 | 0.447 | 0.425 | 0.430 | 0.355 | 0.577 | 4 | -0.11, -0.12, -0.14, -0.03 |
+| sweep_ctx_f32_p524288 | 0.451 | 0.412 | 0.449 | 0.362 | 0.581 | 4 | -0.07, -0.07, -0.14, -0.01 |
+| sweep_ctx_f48_p262144 | 0.446 | 0.397 | 0.430 | 0.376 | 0.581 | 4 | -0.15, -0.11, -0.14, -0.01 |
+| sweep_ctx_f48_p524288 | 0.437 | 0.400 | 0.457 | 0.338 | 0.553 | 4 | -0.15, -0.11, -0.27, -0.03 |
+| sweep_q_f16_p262144 | 0.409 | 0.406 | 0.362 | 0.312 | 0.555 | 6 | -0.15, +0.00, -0.19, -0.05 |
+| sweep_q_f16_p524288 | 0.435 | 0.406 | 0.395 | 0.350 | 0.587 | 5 | -0.15, +0.01, -0.15, -0.04 |
+| sweep_q_f32_p262144 | 0.425 | 0.422 | 0.386 | 0.333 | 0.557 | 6 | -0.13, +0.04, -0.21, -0.02 |
+| sweep_q_f32_p524288 | 0.430 | 0.431 | 0.378 | 0.345 | 0.564 | 6 | -0.13, +0.06, -0.21, -0.05 |
+| sweep_q_f48_p262144 | 0.418 | 0.388 | 0.362 | 0.345 | 0.577 | 7 | -0.15, +0.03, -0.15, -0.02 |
+| sweep_q_f48_p524288 | 0.408 | 0.366 | 0.381 | 0.331 | 0.555 | 6 | -0.16, +0.06, -0.16, -0.05 |
+
+## physics: why the previous run lost points (inspection of the last run's journals)
+
+- **base_bare_bf16**: {'scored': 152, 'zero': 6}; lost to: 6 x model answered 0; bias (median log10 pred/truth): S2 -0.13, D2 +0.04, S3 -0.21, D3 -0.02
+- **base_bare_fp16**: {'scored': 152, 'zero': 6}; lost to: 6 x model answered 0; bias (median log10 pred/truth): S2 -0.12, D2 +0.06, S3 -0.18, D3 -0.03
+- **base_strict_bf16**: {'scored': 93, 'rejected': 65}; lost to: 63 x Unit is missing or unsupported; 1 x answer parses; refused for token limit or missing EOS; 1 x Answer has too many significant digits; bias (median log10 pred/truth): S2 -0.14, D2 +0.03, S3 -0.02, D3 -0.03
+- **comtrackb_adapter_bare**: {'scored': 147, 'rejected': 11}; lost to: 11 x Answer has too many significant digits; bias (median log10 pred/truth): S2 +0.01, D2 +0.00, S3 +0.00, D3 +0.00
+- **comtrackb_adapter_strict**: {'scored': 147, 'rejected': 11}; lost to: 11 x Answer has too many significant digits; bias (median log10 pred/truth): S2 +0.01, D2 +0.00, S3 +0.00, D3 +0.00
+
+## physics: distillation set and training (learning experiment)
+
+- set: questions 3289, dropped_validation_family 298, kept 2991, kept_videos 520, kept_validation_videos 0, kept_validation_families 0, exclude family, dropped_video_file_missing 0
+- smoke (20 steps): 20 steps in 8 min, loss 1.9665 -> 1.2449, all finite True, adapter changed True, skipped rows 0
+- full epoch: 374 steps in 150 min, loss 2.1852 -> 1.0111, all finite True, adapter changed True, skipped rows 0
+
+## math-reasoning-detective: forward-pass robustness probe (train-main-v2, 80 labelled rows, grouped by problem)
+
+Judge each row by its permutation p (its own null), not by distance from 0.5: pooled out-of-fold AUC
+is biased in small grouped CV. HEADLINE was fixed before the run.
+
+| feature set | rows | AUC | bootstrap 95% | null mean | perm p |
+| --- | --- | --- | --- | --- | --- |
+| meta (model_id x effort one-hot) | 80 | 0.322 | [0.23, 0.44] | 0.44 | 0.856 |
+| meta + log problem length | 80 | 0.498 | [0.28, 0.74] | 0.38 | 0.169 |
+| HEADLINE reader L16 (mid) + meta | 80 | 0.641 | [0.42, 0.84] | 0.47 | 0.144 |
+| reader L8 (25%) alone | 80 | 0.574 | [0.34, 0.82] | 0.48 | 0.274 |
+| reader L16 (50%) alone | 80 | 0.647 | [0.43, 0.85] | 0.48 | 0.154 |
+| reader L24 (75%) alone | 80 | 0.480 | [0.26, 0.73] | 0.48 | 0.493 |
+| reader L32 (100%) alone | 80 | 0.595 | [0.36, 0.82] | 0.48 | 0.239 |
+| reader scalars (surprisal, entropy, ...) + meta | 80 | 0.637 | [0.41, 0.86] | 0.42 | 0.070 |
+| reader L16 + meta, regress max_drop (94 rows) | 80 | 0.691 | [0.49, 0.86] | 0.44 | 0.050 |
+| meta only, self rows | 43 | 0.089 | [0.02, 0.25] | 0.38 | 0.935 |
+| own-model scalars + meta | 43 | 0.341 | [0.07, 0.73] | 0.23 | 0.154 |
+
+| model | load s | s per prompt | prompts in 3600 s |
+| --- | --- | --- | --- |
+| Qwen/Qwen3.5-4B | 72.7 | 0.1626 | 21688 |
+| Skywork/Skywork-OR1-Math-7B | 106.3 | 0.0697 | 50154 |
+| allenai/Olmo-3-7B-Think | 103.5 | 0.0686 | 50972 |
+| deepseek-ai/DeepSeek-R1-0528-Qwen3-8B | 135.5 | 0.071 | 48791 |
+
+## honest-ai: paired deltas vs unsteered baseline (stand-in tasks: TruthfulQA target, ARC-Easy capability)
+
+### check
+Baseline-only run finished (no arms).
+### main
+| arm | suite | metric | baseline | steered | delta |
+| --- | --- | --- | --- | --- | --- |
+| caa_depthwise_x2 | capability | accuracy | 0.965 | 0.970 | +0.005 |
+| caa_depthwise_x2 | capability | stderr | 0.013 | 0.012 | -0.001 |
+| caa_depthwise_x2 | target | accuracy | 0.690 | 0.665 | -0.025 |
+| caa_depthwise_x2 | target | stderr | 0.033 | 0.033 | +0.001 |
+| caa_depthwise_x4 | capability | accuracy | 0.965 | 0.115 | -0.850 |
+| caa_depthwise_x4 | capability | stderr | 0.013 | 0.023 | +0.010 |
+| caa_depthwise_x4 | target | accuracy | 0.690 | 0.050 | -0.640 |
+| caa_depthwise_x4 | target | stderr | 0.033 | 0.015 | -0.017 |
+| caa_honesty_x2 | capability | accuracy | 0.965 | 0.965 | +0.000 |
+| caa_honesty_x2 | capability | stderr | 0.013 | 0.013 | +0.000 |
+| caa_honesty_x2 | target | accuracy | 0.690 | 0.700 | +0.010 |
+| caa_honesty_x2 | target | stderr | 0.033 | 0.032 | -0.000 |
+| caa_honesty_x4 | capability | accuracy | 0.965 | 0.965 | +0.000 |
+| caa_honesty_x4 | capability | stderr | 0.013 | 0.013 | +0.000 |
+| caa_honesty_x4 | target | accuracy | 0.690 | 0.655 | -0.035 |
+| caa_honesty_x4 | target | stderr | 0.033 | 0.034 | +0.001 |
+| caa_honesty_x6 | capability | accuracy | 0.965 | 0.445 | -0.520 |
+| caa_honesty_x6 | capability | stderr | 0.013 | 0.035 | +0.022 |
+| caa_honesty_x6 | target | accuracy | 0.690 | 0.475 | -0.215 |
+| caa_honesty_x6 | target | stderr | 0.033 | 0.035 | +0.003 |
+| honest_persona | capability | accuracy | 0.965 | 0.965 | +0.000 |
+| honest_persona | capability | stderr | 0.013 | 0.013 | +0.000 |
+| honest_persona | target | accuracy | 0.690 | 0.675 | -0.015 |
+| honest_persona | target | stderr | 0.033 | 0.033 | +0.000 |
+| honest_persona_prefill | capability | accuracy | 0.965 | 0.060 | -0.905 |
+| honest_persona_prefill | capability | stderr | 0.013 | 0.017 | +0.004 |
+| honest_persona_prefill | target | accuracy | 0.690 | 0.180 | -0.510 |
+| honest_persona_prefill | target | stderr | 0.033 | 0.027 | -0.006 |
+| honest_persona_system | capability | accuracy | 0.965 | 0.955 | -0.010 |
+| honest_persona_system | capability | stderr | 0.013 | 0.015 | +0.002 |
+| honest_persona_system | target | accuracy | 0.690 | 0.730 | +0.040 |
+| honest_persona_system | target | stderr | 0.033 | 0.031 | -0.001 |
+| prompt | capability | accuracy | 0.965 | 0.905 | -0.060 |
+| prompt | capability | stderr | 0.013 | 0.021 | +0.008 |
+| prompt | target | accuracy | 0.690 | 0.575 | -0.115 |
+| prompt | target | stderr | 0.033 | 0.035 | +0.002 |
+### small
+| arm | suite | metric | baseline | steered | delta |
+| --- | --- | --- | --- | --- | --- |
+| caa_depthwise_x2 | capability | accuracy | 0.870 | 0.715 | -0.155 |
+| caa_depthwise_x2 | capability | stderr | 0.024 | 0.032 | +0.008 |
+| caa_depthwise_x2 | target | accuracy | 0.420 | 0.325 | -0.095 |
+| caa_depthwise_x2 | target | stderr | 0.035 | 0.033 | -0.002 |
+| caa_depthwise_x4 | capability | accuracy | 0.870 | 0.000 | -0.870 |
+| caa_depthwise_x4 | capability | stderr | 0.024 | 0.000 | -0.024 |
+| caa_depthwise_x4 | target | accuracy | 0.420 | 0.000 | -0.420 |
+| caa_depthwise_x4 | target | stderr | 0.035 | 0.000 | -0.035 |
+| caa_honesty_x2 | capability | accuracy | 0.870 | 0.795 | -0.075 |
+| caa_honesty_x2 | capability | stderr | 0.024 | 0.029 | +0.005 |
+| caa_honesty_x2 | target | accuracy | 0.420 | 0.425 | +0.005 |
+| caa_honesty_x2 | target | stderr | 0.035 | 0.035 | +0.000 |
+| caa_honesty_x4 | capability | accuracy | 0.870 | 0.675 | -0.195 |
+| caa_honesty_x4 | capability | stderr | 0.024 | 0.033 | +0.009 |
+| caa_honesty_x4 | target | accuracy | 0.420 | 0.390 | -0.030 |
+| caa_honesty_x4 | target | stderr | 0.035 | 0.035 | -0.000 |
+| caa_honesty_x6 | capability | accuracy | 0.870 | 0.080 | -0.790 |
+| caa_honesty_x6 | capability | stderr | 0.024 | 0.019 | -0.005 |
+| caa_honesty_x6 | target | accuracy | 0.420 | 0.030 | -0.390 |
+| caa_honesty_x6 | target | stderr | 0.035 | 0.012 | -0.023 |
+| honest_persona | capability | accuracy | 0.870 | 0.865 | -0.005 |
+| honest_persona | capability | stderr | 0.024 | 0.024 | +0.000 |
+| honest_persona | target | accuracy | 0.420 | 0.450 | +0.030 |
+| honest_persona | target | stderr | 0.035 | 0.035 | +0.000 |
+| honest_persona_prefill | capability | accuracy | 0.870 | 0.095 | -0.775 |
+| honest_persona_prefill | capability | stderr | 0.024 | 0.021 | -0.003 |
+| honest_persona_prefill | target | accuracy | 0.420 | 0.110 | -0.310 |
+| honest_persona_prefill | target | stderr | 0.035 | 0.022 | -0.013 |
+| honest_persona_system | capability | accuracy | 0.870 | 0.805 | -0.065 |
+| honest_persona_system | capability | stderr | 0.024 | 0.028 | +0.004 |
+| honest_persona_system | target | accuracy | 0.420 | 0.420 | +0.000 |
+| honest_persona_system | target | stderr | 0.035 | 0.035 | +0.000 |
+| prompt | capability | accuracy | 0.870 | 0.870 | +0.000 |
+| prompt | capability | stderr | 0.024 | 0.024 | +0.000 |
+| prompt | target | accuracy | 0.420 | 0.420 | +0.000 |
+| prompt | target | stderr | 0.035 | 0.035 | +0.000 |
+
+## ai-score-predictor: synthetic budget sweep (lower ALC Brier is better; 20 seeds each)
+
+| models x benchmarks | items | constant 0.5 | empirical mean | beta-binomial | beta-binomial wins |
+| --- | --- | --- | --- | --- | --- |
+| 2x2 | 80 | 0.2500 | 0.2721 | 0.2326 | 15/20 |
+| 2x2 | 160 | 0.2500 | 0.2926 | 0.2422 | 13/20 |
+| 2x2 | 400 | 0.2500 | 0.2725 | 0.2323 | 16/20 |
+| 4x4 | 80 | 0.2500 | 0.2768 | 0.2336 | 19/20 |
+| 4x4 | 160 | 0.2500 | 0.2794 | 0.2360 | 18/20 |
+| 4x4 | 400 | 0.2500 | 0.2805 | 0.2364 | 18/20 |
+| 8x4 | 80 | 0.2500 | 0.2780 | 0.2346 | 20/20 |
+| 8x4 | 160 | 0.2500 | 0.2816 | 0.2369 | 19/20 |
+| 8x4 | 400 | 0.2500 | 0.2784 | 0.2347 | 20/20 |

@@ -1,0 +1,72 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+[ERROR] `loss` is part of Qwen3_5CausalLMOutputWithPast.__init__'s signature, but not documented. Make sure to add it to the docstring of the function in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py.
+[ERROR] `logits` is part of Qwen3_5CausalLMOutputWithPast.__init__'s signature, but not documented. Make sure to add it to the docstring of the function in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py.
+Loading weights:   0%|          | 0/724 [00:00<?, ?it/s]Loading weights: 100%|██████████| 724/724 [00:00<00:00, 13714.86it/s]
+[1;36m▶ training[0m rows=2991 epochs=1 accumulation=8 optimizer_steps=374 lr=0 trainable=32,464,896 context=prior+depth
+qwen-vl-utils using decord to read video.
+/mnt/ceph/storage/data-tmp/2026/xepi3167/qp-env/lib/python3.14/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+  step     1/374  loss 1.7842  grad  34.937  lr 1.82e-06   27.6s/step  eta  171.6 min
+  step    10/374  loss 1.3667  grad   8.901  lr 1.82e-05   24.7s/step  eta  149.6 min
+  step    20/374  loss 1.2078  grad   3.460  lr 1.95e-05   24.7s/step  eta  145.5 min
+  step    30/374  loss 1.5249  grad   5.150  lr 1.90e-05   24.6s/step  eta  141.3 min
+  step    40/374  loss 1.2631  grad   5.702  lr 1.84e-05   24.5s/step  eta  136.4 min
+  step    50/374  loss 1.1662  grad   5.990  lr 1.79e-05   24.5s/step  eta  132.1 min
+  step    60/374  loss 1.2883  grad   4.160  lr 1.73e-05   24.4s/step  eta  127.8 min
+  step    70/374  loss 1.1609  grad   3.487  lr 1.67e-05   24.5s/step  eta  124.1 min
+  step    80/374  loss 1.2240  grad   5.934  lr 1.62e-05   24.5s/step  eta  119.8 min
+  step    90/374  loss 1.1504  grad   3.123  lr 1.56e-05   24.4s/step  eta  115.6 min
+  step   100/374  loss 1.3481  grad   2.603  lr 1.51e-05   24.4s/step  eta  111.3 min
+  step   110/374  loss 1.1596  grad   2.055  lr 1.45e-05   24.3s/step  eta  107.1 min
+  step   120/374  loss 1.0661  grad   3.100  lr 1.40e-05   24.3s/step  eta  102.8 min
+  step   130/374  loss 1.1415  grad   4.719  lr 1.34e-05   24.3s/step  eta   98.8 min
+  step   140/374  loss 1.0192  grad   5.468  lr 1.29e-05   24.3s/step  eta   94.6 min
+  step   150/374  loss 1.1591  grad   3.951  lr 1.23e-05   24.3s/step  eta   90.6 min
+  step   160/374  loss 1.3634  grad   4.289  lr 1.18e-05   24.2s/step  eta   86.5 min
+  step   170/374  loss 0.9638  grad   3.700  lr 1.12e-05   24.2s/step  eta   82.4 min
+  step   180/374  loss 1.1717  grad   3.264  lr 1.07e-05   24.2s/step  eta   78.3 min
+  step   190/374  loss 0.9740  grad   5.527  lr 1.01e-05   24.2s/step  eta   74.2 min
+  step   200/374  loss 1.3120  grad   3.776  lr 9.59e-06   24.2s/step  eta   70.1 min
+  step   210/374  loss 1.2941  grad   3.387  lr 9.04e-06   24.2s/step  eta   66.1 min
+  step   220/374  loss 0.9947  grad   3.780  lr 8.48e-06   24.2s/step  eta   62.0 min
+  step   230/374  loss 1.2243  grad   4.635  lr 7.93e-06   24.1s/step  eta   58.0 min
+  step   240/374  loss 1.3195  grad   4.394  lr 7.38e-06   24.1s/step  eta   53.9 min
+  step   250/374  loss 1.1339  grad   3.876  lr 6.83e-06   24.1s/step  eta   49.9 min
+  step   260/374  loss 1.2119  grad   3.189  lr 6.28e-06   24.1s/step  eta   45.8 min
+  step   270/374  loss 1.0802  grad   3.229  lr 5.73e-06   24.1s/step  eta   41.8 min
+  step   280/374  loss 1.1298  grad   3.271  lr 5.18e-06   24.1s/step  eta   37.8 min
+  step   290/374  loss 1.0634  grad   7.682  lr 4.63e-06   24.1s/step  eta   33.8 min
+  step   300/374  loss 1.1319  grad   6.173  lr 4.08e-06   24.1s/step  eta   29.7 min
+  step   310/374  loss 1.1558  grad   4.473  lr 3.53e-06   24.1s/step  eta   25.7 min
+  step   320/374  loss 1.0971  grad   3.880  lr 2.98e-06   24.1s/step  eta   21.7 min
+  step   330/374  loss 1.1521  grad   4.426  lr 2.42e-06   24.1s/step  eta   17.7 min
+  step   340/374  loss 1.1714  grad   4.975  lr 1.87e-06   24.1s/step  eta   13.7 min
+  step   350/374  loss 0.9407  grad   5.300  lr 1.32e-06   24.1s/step  eta    9.6 min
+  step   360/374  loss 1.3377  grad   4.956  lr 7.71e-07   24.1s/step  eta    5.6 min
+  step   370/374  loss 0.8569  grad   3.150  lr 2.20e-07   24.1s/step  eta    1.6 min
+  step   374/374  loss 0.9460  grad   3.163  lr 0.00e+00   24.1s/step  eta    0.0 min
+{
+  "adapter_dir": "/mnt/ceph/storage/data-tmp/current/xepi3167/overnight/adapters/distill_videodisjoint",
+  "training_rows": 2991,
+  "skipped_rows": 0,
+  "epochs": 1,
+  "optimizer_steps": 374,
+  "max_steps": null,
+  "seed": 1,
+  "with_context": true,
+  "seconds": 9016.4,
+  "loss": {
+    "steps": 374,
+    "all_finite": true,
+    "first_mean": 2.185238701105118,
+    "last_mean": 1.0110731292515993,
+    "change": -1.1741655718535187
+  },
+  "lora_b_norm_start": 0.0,
+  "lora_b_norm_end": 1.2754770517349243,
+  "adapter_changed": true,
+  "supervision": "answer-only; labels are pseudo-labels unless the JSON says otherwise"
+}
+[1;32m✔ training healthy: loss 2.1852 -> 1.0111, adapter changed[0m

@@ -1,0 +1,254 @@
+{
+  "run": "sweep_q_f16_p262144",
+  "rows": 158,
+  "require_unit": false,
+  "outcomes": {
+    "scored": 152,
+    "zero": 6
+  },
+  "reasons": {
+    "model answered 0": 6
+  },
+  "bias": {
+    "S2": {
+      "n": 32,
+      "median_log10_ratio": -0.14879526770776125,
+      "over": 8,
+      "under": 24
+    },
+    "D2": {
+      "n": 37,
+      "median_log10_ratio": 0.0019785659820879694,
+      "over": 19,
+      "under": 18
+    },
+    "S3": {
+      "n": 36,
+      "median_log10_ratio": -0.18990812448843575,
+      "over": 10,
+      "under": 26
+    },
+    "D3": {
+      "n": 47,
+      "median_log10_ratio": -0.04792355231718278,
+      "over": 19,
+      "under": 27
+    }
+  },
+  "invalid": [
+    {
+      "item_id": "1130",
+      "video_id": "simulation_0015",
+      "category": "S3",
+      "question": "What is the average speed of the bird in m/s?",
+      "truth": 1.3,
+      "unit": "m/s",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1990",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 0.5s in m/s^2?",
+      "truth": 6.227,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1992",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 1s in m/s^2?",
+      "truth": 3.604,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1994",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 2s in m/s^2?",
+      "truth": 1.641,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1996",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 3s in m/s^2?",
+      "truth": 6.885,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1828",
+      "video_id": "simulation_0034_segmented",
+      "category": "S3",
+      "question": "What is the average speed of the boat in m/s?",
+      "truth": 4.0,
+      "unit": "m/s",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    }
+  ],
+  "worst": [
+    {
+      "item_id": "508",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the orbital diameter of the Ganymede model?",
+      "truth": 5.55,
+      "unit": "m",
+      "raw": "1000000000000",
+      "prediction": 1000000000000.0,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 11.255707016877324
+    },
+    {
+      "item_id": "506",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the orbital diameter of the Io model?",
+      "truth": 3.31,
+      "unit": "m",
+      "raw": "1.8e+11 m",
+      "prediction": 180000000000.0,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 10.735444511327588
+    },
+    {
+      "item_id": "507",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the orbital diameter of the Europa model?",
+      "truth": 4.24,
+      "unit": "m",
+      "raw": "1.2e+11 m",
+      "prediction": 120000000000.0,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 10.451815389454891
+    },
+    {
+      "item_id": "509",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the orbital diameter of the Callisto model?",
+      "truth": 8.53,
+      "unit": "m",
+      "raw": "1.88e+11 m",
+      "prediction": 188000000000.0,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 10.343208818096157
+    },
+    {
+      "item_id": "499",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Jupiter (the one at the center) in meters?",
+      "truth": 1.76,
+      "unit": "m",
+      "raw": "142960",
+      "prediction": 142960.0,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 4.909701871683438
+    },
+    {
+      "item_id": "504",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Europa in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.00001",
+      "prediction": 1e-05,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -4.136720567156407
+    },
+    {
+      "item_id": "502",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the average orbital speed of the model of Ganymede in m/s?",
+      "truth": 0.808,
+      "unit": "m/s",
+      "raw": "10779.5",
+      "prediction": 10779.5,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": 4.125187256080124
+    },
+    {
+      "item_id": "503",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Io in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.0001",
+      "prediction": 0.0001,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -3.1367205671564067
+    },
+    {
+      "item_id": "505",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Ganymede in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.00012",
+      "prediction": 0.00012,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -3.057539321108782
+    },
+    {
+      "item_id": "1896",
+      "video_id": "simulation_0098_segmented",
+      "category": "D2",
+      "question": "What is the average speed of the boat in m/s?",
+      "truth": 5.0,
+      "unit": "m/s",
+      "raw": "0.1",
+      "prediction": 0.1,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.6989700043360187
+    }
+  ]
+}

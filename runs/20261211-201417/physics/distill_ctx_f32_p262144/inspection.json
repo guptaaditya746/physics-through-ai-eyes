@@ -1,0 +1,178 @@
+{
+  "run": "distill_ctx_f32_p262144",
+  "rows": 158,
+  "require_unit": false,
+  "outcomes": {
+    "scored": 158
+  },
+  "reasons": {},
+  "bias": {
+    "S2": {
+      "n": 32,
+      "median_log10_ratio": -0.07712885961818053,
+      "over": 12,
+      "under": 20
+    },
+    "D2": {
+      "n": 37,
+      "median_log10_ratio": -0.04490357317037971,
+      "over": 12,
+      "under": 25
+    },
+    "S3": {
+      "n": 42,
+      "median_log10_ratio": -0.07364385060273834,
+      "over": 12,
+      "under": 28
+    },
+    "D3": {
+      "n": 47,
+      "median_log10_ratio": -0.010723865391773113,
+      "over": 19,
+      "under": 26
+    }
+  },
+  "invalid": [],
+  "worst": [
+    {
+      "item_id": "1996",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 3s in m/s^2?",
+      "truth": 6.885,
+      "unit": "m/s^2",
+      "raw": "0.012 m/s^2",
+      "prediction": 0.012,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -2.7587226985453177
+    },
+    {
+      "item_id": "1990",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 0.5s in m/s^2?",
+      "truth": 6.227,
+      "unit": "m/s^2",
+      "raw": "0.012 m/s^2",
+      "prediction": 0.012,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -2.715097619673775
+    },
+    {
+      "item_id": "1992",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 1s in m/s^2?",
+      "truth": 3.604,
+      "unit": "m/s^2",
+      "raw": "0.012 m/s^2",
+      "prediction": 0.012,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -2.4776035362594007
+    },
+    {
+      "item_id": "1994",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 2s in m/s^2?",
+      "truth": 1.641,
+      "unit": "m/s^2",
+      "raw": "0.012 m/s^2",
+      "prediction": 0.012,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -2.1359273350054684
+    },
+    {
+      "item_id": "403",
+      "video_id": "simulation_0163",
+      "category": "S2",
+      "question": "What is the height of the ball return opening in meters?",
+      "truth": 10.0,
+      "unit": "m",
+      "raw": "0.21 m",
+      "prediction": 0.21,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.6777807052660807
+    },
+    {
+      "item_id": "503",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Io in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.006 m",
+      "prediction": 0.006,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.3585693167727633
+    },
+    {
+      "item_id": "504",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Europa in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.008 m",
+      "prediction": 0.008,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.2336305801644631
+    },
+    {
+      "item_id": "2349",
+      "video_id": "captured_0013",
+      "category": "D3",
+      "question": "What is the width of the desk in cm? ",
+      "truth": 857.9,
+      "unit": "cm",
+      "raw": "50.8 cm",
+      "prediction": 50.8,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.2275729555423611
+    },
+    {
+      "item_id": "2606",
+      "video_id": "captured_0027s",
+      "category": "S3",
+      "question": "What is the acceleration of the red ball at 0.2s in cm/s^2?",
+      "truth": 1086.09,
+      "unit": "cm/s^2",
+      "raw": "104.88 cm/s^2",
+      "prediction": 104.88,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.0151731363349386
+    },
+    {
+      "item_id": "507",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the orbital diameter of the Europa model?",
+      "truth": 4.24,
+      "unit": "m",
+      "raw": "0.42 m",
+      "prediction": 0.42,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.0041165661948321
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+ "result": {
+  "adapter_dir": "/mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/physics/distill_smoke_adapter",
+  "training_rows": 2991,
+  "skipped_rows": 0,
+  "epochs": 1,
+  "optimizer_steps": 20,
+  "max_steps": 20,
+  "seed": 1,
+  "with_context": true,
+  "seconds": 496.1,
+  "loss": {
+   "steps": 20,
+   "all_finite": true,
+   "first_mean": 1.9665458619594574,
+   "last_mean": 1.244920828938484,
+   "change": -0.7216250330209732
+  },
+  "lora_b_norm_start": 0.0,
+  "lora_b_norm_end": 0.38220301270484924,
+  "adapter_changed": true,
+  "supervision": "answer-only; labels are pseudo-labels unless the JSON says otherwise"
+ },
+ "history": [
+  {
+   "step": 1,
+   "epoch": 1,
+   "loss": 1.7842106074094772,
+   "grad_norm": 34.93608856201172,
+   "lr": 2e-05,
+   "seconds": 33.1
+  },
+  {
+   "step": 2,
+   "epoch": 1,
+   "loss": 2.383954405784607,
+   "grad_norm": 43.33163070678711,
+   "lr": 1.894736842105263e-05,
+   "seconds": 62.0
+  },
+  {
+   "step": 3,
+   "epoch": 1,
+   "loss": 2.28450471162796,
+   "grad_norm": 35.041603088378906,
+   "lr": 1.7894736842105264e-05,
+   "seconds": 85.7
+  },
+  {
+   "step": 4,
+   "epoch": 1,
+   "loss": 1.5083557218313217,
+   "grad_norm": 17.95581817626953,
+   "lr": 1.6842105263157896e-05,
+   "seconds": 110.2
+  },
+  {
+   "step": 5,
+   "epoch": 1,
+   "loss": 1.871703863143921,
+   "grad_norm": 10.456892967224121,
+   "lr": 1.578947368421053e-05,
+   "seconds": 133.1
+  },
+  {
+   "step": 6,
+   "epoch": 1,
+   "loss": 1.346570074558258,
+   "grad_norm": 7.6101975440979,
+   "lr": 1.4736842105263159e-05,
+   "seconds": 156.5
+  },
+  {
+   "step": 7,
+   "epoch": 1,
+   "loss": 1.399183377623558,
+   "grad_norm": 6.385889530181885,
+   "lr": 1.3684210526315791e-05,
+   "seconds": 180.3
+  },
+  {
+   "step": 8,
+   "epoch": 1,
+   "loss": 1.3606199994683266,
+   "grad_norm": 6.451828479766846,
+   "lr": 1.263157894736842e-05,
+   "seconds": 203.4
+  },
+  {
+   "step": 9,
+   "epoch": 1,
+   "loss": 1.33782147616148,
+   "grad_norm": 6.565454483032227,
+   "lr": 1.1578947368421053e-05,
+   "seconds": 228.7
+  },
+  {
+   "step": 10,
+   "epoch": 1,
+   "loss": 1.3531077057123184,
+   "grad_norm": 6.061883926391602,
+   "lr": 1.0526315789473684e-05,
+   "seconds": 251.0
+  },
+  {
+   "step": 11,
+   "epoch": 1,
+   "loss": 1.1794118657708168,
+   "grad_norm": 3.8653008937835693,
+   "lr": 9.473684210526315e-06,
+   "seconds": 277.0
+  },
+  {
+   "step": 12,
+   "epoch": 1,
+   "loss": 1.234036847949028,
+   "grad_norm": 4.295223236083984,
+   "lr": 8.421052631578948e-06,
+   "seconds": 300.8
+  },
+  {
+   "step": 13,
+   "epoch": 1,
+   "loss": 1.2156149670481682,
+   "grad_norm": 3.4346041679382324,
+   "lr": 7.368421052631579e-06,
+   "seconds": 324.7
+  },
+  {
+   "step": 14,
+   "epoch": 1,
+   "loss": 1.45768503844738,
+   "grad_norm": 4.212891578674316,
+   "lr": 6.31578947368421e-06,
+   "seconds": 348.3
+  },
+  {
+   "step": 15,
+   "epoch": 1,
+   "loss": 1.3626601248979568,
+   "grad_norm": 3.3114612102508545,
+   "lr": 5.263157894736842e-06,
+   "seconds": 371.9
+  },
+  {
+   "step": 16,
+   "epoch": 1,
+   "loss": 1.2528283670544624,
+   "grad_norm": 4.163716793060303,
+   "lr": 4.210526315789474e-06,
+   "seconds": 394.8
+  },
+  {
+   "step": 17,
+   "epoch": 1,
+   "loss": 1.1897593140602112,
+   "grad_norm": 2.666687250137329,
+   "lr": 3.157894736842105e-06,
+   "seconds": 420.3
+  },
+  {
+   "step": 18,
+   "epoch": 1,
+   "loss": 1.3356017917394638,
+   "grad_norm": 3.938913345336914,
+   "lr": 2.105263157894737e-06,
+   "seconds": 444.2
+  },
+  {
+   "step": 19,
+   "epoch": 1,
+   "loss": 1.2130018770694733,
+   "grad_norm": 4.027102947235107,
+   "lr": 1.0526315789473685e-06,
+   "seconds": 469.4
+  },
+  {
+   "step": 20,
+   "epoch": 1,
+   "loss": 1.2334127947688103,
+   "grad_norm": 3.741738796234131,
+   "lr": 0.0,
+   "seconds": 494.9
+  }
+ ],
+ "skipped": []
+}

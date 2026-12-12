@@ -1,0 +1,53 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+[ERROR] `loss` is part of Qwen3_5CausalLMOutputWithPast.__init__'s signature, but not documented. Make sure to add it to the docstring of the function in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py.
+[ERROR] `logits` is part of Qwen3_5CausalLMOutputWithPast.__init__'s signature, but not documented. Make sure to add it to the docstring of the function in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py.
+Loading weights:   0%|          | 0/724 [00:00<?, ?it/s]Loading weights: 100%|██████████| 724/724 [00:00<00:00, 15013.28it/s]
+[1;36m▶ training[0m rows=2991 epochs=1 accumulation=8 optimizer_steps=20 lr=0 trainable=32,464,896 context=prior+depth
+qwen-vl-utils using decord to read video.
+/mnt/ceph/storage/data-tmp/2026/xepi3167/qp-env/lib/python3.14/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+  step     1/20  loss 1.7842  grad  34.936  lr 2.00e-05   33.1s/step  eta   10.5 min
+  step     2/20  loss 2.3840  grad  43.332  lr 1.89e-05   31.0s/step  eta    9.3 min
+  step     3/20  loss 2.2845  grad  35.042  lr 1.79e-05   28.6s/step  eta    8.1 min
+  step     4/20  loss 1.5084  grad  17.956  lr 1.68e-05   27.6s/step  eta    7.3 min
+  step     5/20  loss 1.8717  grad  10.457  lr 1.58e-05   26.6s/step  eta    6.7 min
+  step     6/20  loss 1.3466  grad   7.610  lr 1.47e-05   26.1s/step  eta    6.1 min
+  step     7/20  loss 1.3992  grad   6.386  lr 1.37e-05   25.8s/step  eta    5.6 min
+  step     8/20  loss 1.3606  grad   6.452  lr 1.26e-05   25.4s/step  eta    5.1 min
+  step     9/20  loss 1.3378  grad   6.565  lr 1.16e-05   25.4s/step  eta    4.7 min
+  step    10/20  loss 1.3531  grad   6.062  lr 1.05e-05   25.1s/step  eta    4.2 min
+  step    11/20  loss 1.1794  grad   3.865  lr 9.47e-06   25.2s/step  eta    3.8 min
+  step    12/20  loss 1.2340  grad   4.295  lr 8.42e-06   25.1s/step  eta    3.3 min
+  step    13/20  loss 1.2156  grad   3.435  lr 7.37e-06   25.0s/step  eta    2.9 min
+  step    14/20  loss 1.4577  grad   4.213  lr 6.32e-06   24.9s/step  eta    2.5 min
+  step    15/20  loss 1.3627  grad   3.311  lr 5.26e-06   24.8s/step  eta    2.1 min
+  step    16/20  loss 1.2528  grad   4.164  lr 4.21e-06   24.7s/step  eta    1.6 min
+  step    17/20  loss 1.1898  grad   2.667  lr 3.16e-06   24.7s/step  eta    1.2 min
+  step    18/20  loss 1.3356  grad   3.939  lr 2.11e-06   24.7s/step  eta    0.8 min
+  step    19/20  loss 1.2130  grad   4.027  lr 1.05e-06   24.7s/step  eta    0.4 min
+  step    20/20  loss 1.2334  grad   3.742  lr 0.00e+00   24.7s/step  eta    0.0 min
+{
+  "adapter_dir": "/mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/physics/distill_smoke_adapter",
+  "training_rows": 2991,
+  "skipped_rows": 0,
+  "epochs": 1,
+  "optimizer_steps": 20,
+  "max_steps": 20,
+  "seed": 1,
+  "with_context": true,
+  "seconds": 496.1,
+  "loss": {
+    "steps": 20,
+    "all_finite": true,
+    "first_mean": 1.9665458619594574,
+    "last_mean": 1.244920828938484,
+    "change": -0.7216250330209732
+  },
+  "lora_b_norm_start": 0.0,
+  "lora_b_norm_end": 0.38220301270484924,
+  "adapter_changed": true,
+  "supervision": "answer-only; labels are pseudo-labels unless the JSON says otherwise"
+}
+[1;32m✔ training healthy: loss 1.9665 -> 1.2449, adapter changed[0m

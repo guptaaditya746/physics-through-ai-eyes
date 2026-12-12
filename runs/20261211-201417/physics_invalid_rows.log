@@ -1,0 +1,127 @@
+
+[1m[36m━━ base_bare_bf16 ━━[0m  158 rows  [32mscored 152[0m  [31mrejected 0  error 0  zero 6  missing 0[0m
+[33m  why rows were lost:[0m
+       6 × model answered 0
+[33m  bias (median log10 pred/truth; +0.30 means 2x too big):[0m
+    S2: [31m-0.13[0m  over   8 / under  24  (n=32)
+    D2: [32m+0.04[0m  over  21 / under  16  (n=37)
+    S3: [31m-0.21[0m  over   9 / under  26  (n=36)
+    D3: [32m-0.02[0m  over  20 / under  26  (n=47)
+  [31m✘[0m 1130 S3 [2msimulation_0015       [0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1990 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1992 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1994 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1996 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1828 S3 [2msimulation_0034_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [33m▼[0m  508 D2 pred 1e+09      truth 5.55       m      MRA 0.0  [2mWhat is the orbital diameter of the Ganymede model?[0m
+  [33m▼[0m  507 D2 pred 1.8e+08    truth 4.24       m      MRA 0.0  [2mWhat is the orbital diameter of the Europa model?[0m
+  [33m▼[0m  509 D2 pred 1.8e+08    truth 8.53       m      MRA 0.0  [2mWhat is the orbital diameter of the Callisto model?[0m
+  [33m▼[0m  506 D2 pred 1.2e+06    truth 3.31       m      MRA 0.0  [2mWhat is the orbital diameter of the Io model?[0m
+  [33m▼[0m  499 D2 pred 142960     truth 1.76       m      MRA 0.0  [2mWhat is the diameter of the model of Jupiter (the one at th…[0m
+  [2mwrote /mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/physics_prev/base_bare_bf16/inspection.md[0m
+
+[1m[36m━━ base_bare_fp16 ━━[0m  158 rows  [32mscored 152[0m  [31mrejected 0  error 0  zero 6  missing 0[0m
+[33m  why rows were lost:[0m
+       6 × model answered 0
+[33m  bias (median log10 pred/truth; +0.30 means 2x too big):[0m
+    S2: [31m-0.12[0m  over   9 / under  23  (n=32)
+    D2: [32m+0.06[0m  over  22 / under  15  (n=37)
+    S3: [31m-0.18[0m  over   9 / under  26  (n=36)
+    D3: [32m-0.03[0m  over  19 / under  27  (n=47)
+  [31m✘[0m 1130 S3 [2msimulation_0015       [0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1990 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1992 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1994 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1996 S3 [2msimulation_0170_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [31m✘[0m 1828 S3 [2msimulation_0034_segme…[0m raw='0'                            [33mmodel answered 0[0m
+  [33m▼[0m  507 D2 pred 2.3e+11    truth 4.24       m      MRA 0.0  [2mWhat is the orbital diameter of the Europa model?[0m
+  [33m▼[0m  509 D2 pred 1.88e+11   truth 8.53       m      MRA 0.0  [2mWhat is the orbital diameter of the Callisto model?[0m
+  [33m▼[0m  508 D2 pred 1.08e+06   truth 5.55       m      MRA 0.0  [2mWhat is the orbital diameter of the Ganymede model?[0m
+  [33m▼[0m  506 D2 pred 421720     truth 3.31       m      MRA 0.0  [2mWhat is the orbital diameter of the Io model?[0m
+  [33m▼[0m  499 D2 pred 142961     truth 1.76       m      MRA 0.0  [2mWhat is the diameter of the model of Jupiter (the one at th…[0m
+  [2mwrote /mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/physics_prev/base_bare_fp16/inspection.md[0m
+
+[1m[36m━━ base_strict_bf16 ━━[0m  158 rows  [32mscored 93[0m  [31mrejected 65  error 0  zero 0  missing 0[0m
+[33m  why rows were lost:[0m
+      63 × Unit is missing or unsupported
+       1 × answer parses; refused for token limit or missing EOS
+       1 × Answer has too many significant digits
+[33m  bias (median log10 pred/truth; +0.30 means 2x too big):[0m
+    S2: [31m-0.14[0m  over   3 / under  11  (n=14)
+    D2: [32m+0.03[0m  over  13 / under  11  (n=24)
+    S3: [32m-0.02[0m  over   9 / under  12  (n=21)
+    D3: [32m-0.03[0m  over  14 / under  19  (n=34)
+  [31m✘[0m 2273 S2 [2minternet_0027         [0m raw='22.5'                         [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2275 S2 [2minternet_0027         [0m raw='12.5'                         [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2276 S2 [2minternet_0027         [0m raw='-1.5'                         [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2228 D2 [2minternet_0019         [0m raw='22'                           [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2230 D2 [2minternet_0019         [0m raw='175'                          [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2231 D2 [2minternet_0019         [0m raw='175'                          [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2233 D2 [2minternet_0019         [0m raw='-0.5'                         [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2234 D2 [2minternet_0019         [0m raw='-0.5'                         [33mUnit is missing or unsupported[0m
+  [31m✘[0m 2153 S2 [2minternet_0001         [0m raw='22.2'                         [33mUnit is missing or unsupported[0m
+  [31m✘[0m  142 S2 [2msimulation_0089       [0m raw='1.5'                          [33mUnit is missing or unsupported[0m
+  [31m✘[0m  143 S2 [2msimulation_0089       [0m raw='2.5'                          [33mUnit is missing or unsupported[0m
+  [31m✘[0m  144 S2 [2msimulation_0089       [0m raw='-10.5 m'                      [33manswer parses; refused for token limit or missing EOS[0m
+  [31m✘[0m  398 S2 [2msimulation_0163       [0m raw='2.4'                          [33mUnit is missing or unsupported[0m
+  [31m✘[0m  399 S2 [2msimulation_0163       [0m raw='-1.2'                         [33mUnit is missing or unsupported[0m
+  [31m✘[0m  400 S2 [2msimulation_0163       [0m raw='2.5'                          [33mUnit is missing or unsupported[0m
+  [2m... 50 more invalid rows in inspection.md[0m
+  [33m▼[0m  508 D2 pred 1e+09      truth 5.55       m      MRA 0.0  [2mWhat is the orbital diameter of the Ganymede model?[0m
+  [33m▼[0m  507 D2 pred 1.8e+08    truth 4.24       m      MRA 0.0  [2mWhat is the orbital diameter of the Europa model?[0m
+  [33m▼[0m  509 D2 pred 1.8e+08    truth 8.53       m      MRA 0.0  [2mWhat is the orbital diameter of the Callisto model?[0m
+  [33m▼[0m  499 D2 pred 142960     truth 1.76       m      MRA 0.0  [2mWhat is the diameter of the model of Jupiter (the one at th…[0m
+  [33m▼[0m  504 D2 pred 3.12       truth 0.137      m      MRA 0.0  [2mWhat is the diameter of the model of Europa in meters?[0m
+  [2mwrote /mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/physics_prev/base_strict_bf16/inspection.md[0m
+
+[1m[36m━━ comtrackb_adapter_bare ━━[0m  158 rows  [32mscored 147[0m  [31mrejected 11  error 0  zero 0  missing 0[0m
+[33m  why rows were lost:[0m
+      11 × Answer has too many significant digits
+[33m  bias (median log10 pred/truth; +0.30 means 2x too big):[0m
+    S2: [32m+0.01[0m  over  17 / under  13  (n=31)
+    D2: [32m+0.00[0m  over  14 / under  17  (n=37)
+    S3: [32m+0.00[0m  over  18 / under  18  (n=37)
+    D3: [32m+0.00[0m  over  14 / under  20  (n=42)
+  [31m✘[0m 2272 S2 [2minternet_0027         [0m raw='15.1509611277661520 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2520 S3 [2mcaptured_0021x        [0m raw='75.98389030328554 cm/s'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2523 S3 [2mcaptured_0021x        [0m raw='58.36032 cm'                  [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2345 D3 [2mcaptured_0013         [0m raw='14.629600000000002 cm'        [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2350 D3 [2mcaptured_0013         [0m raw='29.5696408950983616 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2717 S3 [2mcaptured_0034as       [0m raw='19.0290134519045372 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2718 S3 [2mcaptured_0034as       [0m raw='17.3792175206973184 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2720 S3 [2mcaptured_0034as       [0m raw='97.78236572183335 cm/s'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2915 D3 [2mcaptured_0041x        [0m raw='17.771654621297988 cm'        [33mAnswer has too many significant digits[0m
+  [31m✘[0m 3048 D3 [2mcaptured_0061         [0m raw='17.3290270489555846 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 3050 D3 [2mcaptured_0061         [0m raw='1.371899142699889 m'          [33mAnswer has too many significant digits[0m
+  [33m▼[0m 2349 D3 pred 57.216     truth 857.9      cm     MRA 0.0  [2mWhat is the width of the desk in cm?[0m
+  [33m▼[0m  403 S2 pred 0.775      truth 10         m      MRA 0.0  [2mWhat is the height of the ball return opening in meters?[0m
+  [33m▼[0m  513 D2 pred 0.0278     truth 0.00307    m      MRA 0.0  [2mWhat is the diameter of the plunge tube in meters?[0m
+  [33m▼[0m 2917 D3 pred 0.98       truth 0.198      m      MRA 0.0  [2mWhat is the distance from the soccer ball to the person at …[0m
+  [33m▼[0m 1130 S3 pred 5.93       truth 1.3        m/s    MRA 0.0  [2mWhat is the average speed of the bird in m/s?[0m
+  [2mwrote /mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/physics_prev/comtrackb_adapter_bare/inspection.md[0m
+
+[1m[36m━━ comtrackb_adapter_strict ━━[0m  158 rows  [32mscored 147[0m  [31mrejected 11  error 0  zero 0  missing 0[0m
+[33m  why rows were lost:[0m
+      11 × Answer has too many significant digits
+[33m  bias (median log10 pred/truth; +0.30 means 2x too big):[0m
+    S2: [32m+0.01[0m  over  17 / under  13  (n=31)
+    D2: [32m+0.00[0m  over  14 / under  17  (n=37)
+    S3: [32m+0.00[0m  over  18 / under  18  (n=37)
+    D3: [32m+0.00[0m  over  14 / under  20  (n=42)
+  [31m✘[0m 2272 S2 [2minternet_0027         [0m raw='15.1509611277661520 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2520 S3 [2mcaptured_0021x        [0m raw='75.98389030328553 cm/s'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2523 S3 [2mcaptured_0021x        [0m raw='58.36032 cm'                  [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2345 D3 [2mcaptured_0013         [0m raw='14.629600000000002 cm'        [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2350 D3 [2mcaptured_0013         [0m raw='29.5696408950983616 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2717 S3 [2mcaptured_0034as       [0m raw='19.0290134519045372 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2718 S3 [2mcaptured_0034as       [0m raw='17.3792175206973184 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2720 S3 [2mcaptured_0034as       [0m raw='97.78236572183335 cm/s'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 2915 D3 [2mcaptured_0041x        [0m raw='17.771654621297988 cm'        [33mAnswer has too many significant digits[0m
+  [31m✘[0m 3048 D3 [2mcaptured_0061         [0m raw='17.3290270489555846 cm'       [33mAnswer has too many significant digits[0m
+  [31m✘[0m 3050 D3 [2mcaptured_0061         [0m raw='1.371899142699889 m'          [33mAnswer has too many significant digits[0m
+  [33m▼[0m 2349 D3 pred 57.216     truth 857.9      cm     MRA 0.0  [2mWhat is the width of the desk in cm?[0m
+  [33m▼[0m  403 S2 pred 0.775      truth 10         m      MRA 0.0  [2mWhat is the height of the ball return opening in meters?[0m
+  [33m▼[0m  513 D2 pred 0.0278     truth 0.00307    m      MRA 0.0  [2mWhat is the diameter of the plunge tube in meters?[0m
+  [33m▼[0m 2917 D3 pred 0.98       truth 0.198      m      MRA 0.0  [2mWhat is the distance from the soccer ball to the person at …[0m
+  [33m▼[0m 1130 S3 pred 5.93       truth 1.3        m/s    MRA 0.0  [2mWhat is the average speed of the bird in m/s?[0m
+  [2mwrote /mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/physics_prev/comtrackb_adapter_strict/inspection.md[0m

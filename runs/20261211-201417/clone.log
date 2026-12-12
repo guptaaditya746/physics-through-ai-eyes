@@ -1,0 +1,16 @@
+From https://github.com/guptaaditya746/ai-score-predictor
+ * branch            main       -> FETCH_HEAD
+HEAD is now at fa69da4 README: synthetic budget sweep figure with 95% intervals over seeds
+ai-score-predictor at fa69da4
+From https://github.com/guptaaditya746/honest-ai
+ * branch            main       -> FETCH_HEAD
+HEAD is now at e45a5aa Add depth-wise CAA arm and a baseline-only health-check mode
+honest-ai at e45a5aa
+From https://github.com/guptaaditya746/math-reasoning-detective
+ * branch            main       -> FETCH_HEAD
+HEAD is now at f98f48a Probe: record AUC at every layer for the figures (exploratory)
+math-reasoning-detective at f98f48a
+From https://github.com/guptaaditya746/physics-through-ai-eyes
+ * branch            main       -> FETCH_HEAD
+HEAD is now at 46ed591 Add figure script for all four repos and draw figures at the end of each run
+physics-through-ai-eyes at 46ed591

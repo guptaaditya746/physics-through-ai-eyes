@@ -1,0 +1,8 @@
+{
+  "QUANTIPHY_DTYPE": null,
+  "QUANTIPHY_STRICT": null,
+  "QUANTIPHY_ADAPTER": "/mnt/ceph/storage/data-tmp/current/xepi3167/overnight/adapters/distill_videodisjoint",
+  "QUANTIPHY_FRAMES": null,
+  "QUANTIPHY_MAX_PIXELS": null,
+  "QUANTIPHY_CONTEXT": "1"
+}

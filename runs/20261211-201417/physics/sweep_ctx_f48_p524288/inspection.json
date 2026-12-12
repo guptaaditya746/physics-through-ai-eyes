@@ -1,0 +1,230 @@
+{
+  "run": "sweep_ctx_f48_p524288",
+  "rows": 158,
+  "require_unit": false,
+  "outcomes": {
+    "scored": 154,
+    "zero": 4
+  },
+  "reasons": {
+    "model answered 0": 4
+  },
+  "bias": {
+    "S2": {
+      "n": 32,
+      "median_log10_ratio": -0.14896564609308244,
+      "over": 11,
+      "under": 21
+    },
+    "D2": {
+      "n": 37,
+      "median_log10_ratio": -0.11107039046110642,
+      "over": 14,
+      "under": 23
+    },
+    "S3": {
+      "n": 38,
+      "median_log10_ratio": -0.2658518600402051,
+      "over": 12,
+      "under": 26
+    },
+    "D3": {
+      "n": 47,
+      "median_log10_ratio": -0.031292358253899276,
+      "over": 20,
+      "under": 26
+    }
+  },
+  "invalid": [
+    {
+      "item_id": "1990",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 0.5s in m/s^2?",
+      "truth": 6.227,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1992",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 1s in m/s^2?",
+      "truth": 3.604,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1994",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 2s in m/s^2?",
+      "truth": 1.641,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    },
+    {
+      "item_id": "1996",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the acceleration of the astronaut at time 3s in m/s^2?",
+      "truth": 6.885,
+      "unit": "m/s^2",
+      "raw": "0",
+      "prediction": 0.0,
+      "outcome": "zero",
+      "reason": "model answered 0"
+    }
+  ],
+  "worst": [
+    {
+      "item_id": "2606",
+      "video_id": "captured_0027s",
+      "category": "S3",
+      "question": "What is the acceleration of the red ball at 0.2s in cm/s^2?",
+      "truth": 1086.09,
+      "unit": "cm/s^2",
+      "raw": "-14.29",
+      "prediction": -14.29,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.8808335862259962
+    },
+    {
+      "item_id": "505",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Ganymede in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.002",
+      "prediction": 0.002,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.8356905714924256
+    },
+    {
+      "item_id": "1991",
+      "video_id": "simulation_0170_segmented",
+      "category": "S3",
+      "question": "What is the speed of the astronaut at time 1s in m/s?",
+      "truth": 5.938,
+      "unit": "m/s",
+      "raw": "0.1",
+      "prediction": 0.1,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.7736401932600259
+    },
+    {
+      "item_id": "403",
+      "video_id": "simulation_0163",
+      "category": "S2",
+      "question": "What is the height of the ball return opening in meters?",
+      "truth": 10.0,
+      "unit": "m",
+      "raw": "0.21",
+      "prediction": 0.21,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.6777807052660807
+    },
+    {
+      "item_id": "3051",
+      "video_id": "captured_0061",
+      "category": "D3",
+      "question": "What is the distance between the soccer ball and the floor at 2.0s in meters?",
+      "truth": 1.6913,
+      "unit": "m",
+      "raw": "0.04",
+      "prediction": 0.04,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.6261606575404606
+    },
+    {
+      "item_id": "498",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Callisto in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.004",
+      "prediction": 0.004,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.5346605758284444
+    },
+    {
+      "item_id": "503",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Io in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.004",
+      "prediction": 0.004,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.5346605758284444
+    },
+    {
+      "item_id": "2349",
+      "video_id": "captured_0013",
+      "category": "D3",
+      "question": "What is the width of the desk in cm? ",
+      "truth": 857.9,
+      "unit": "cm",
+      "raw": "34.6",
+      "prediction": 34.6,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.394360569033504
+    },
+    {
+      "item_id": "504",
+      "video_id": "simulation_0193",
+      "category": "D2",
+      "question": "What is the diameter of the model of Europa in meters?",
+      "truth": 0.137,
+      "unit": "m",
+      "raw": "0.006",
+      "prediction": 0.006,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.3585693167727633
+    },
+    {
+      "item_id": "2604",
+      "video_id": "captured_0027s",
+      "category": "S3",
+      "question": "What is the velocity of the red ball at 0.2s in cm/s?",
+      "truth": 201.73,
+      "unit": "cm/s",
+      "raw": "11.52",
+      "prediction": 11.52,
+      "outcome": "scored",
+      "reason": "",
+      "mra": 0.0,
+      "log10_ratio": -1.2433180094360652
+    }
+  ]
+}

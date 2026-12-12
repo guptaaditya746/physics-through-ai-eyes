@@ -1,0 +1,171 @@
+[1;32m[20:14:37] ✔ reusing venv /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env[0m
+[1;32m[20:15:26] ✔ torch present[0m
+[1;32m[20:17:01] ✔ torchvision present[0m
+Requirement already satisfied: transformers==5.11.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (5.11.0)
+Requirement already satisfied: peft==0.20.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (0.20.0)
+Requirement already satisfied: qwen-vl-utils==0.0.14 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (0.0.14)
+Requirement already satisfied: decord==0.6.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (0.6.0)
+Requirement already satisfied: huggingface_hub in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (1.33.0)
+Requirement already satisfied: pytest in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (9.2.0)
+Collecting pyarrow
+  Using cached pyarrow-26.0.1-cp314-cp314-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (80 kB)
+Requirement already satisfied: numpy>=1.17 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (2.5.5)
+Requirement already satisfied: packaging>=20.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (26.4)
+Requirement already satisfied: pyyaml>=5.1 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (6.0.4)
+Requirement already satisfied: regex>=2025.10.22 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (2026.12.10)
+Requirement already satisfied: tokenizers<=0.23.0,>=0.22.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (0.22.2)
+Requirement already satisfied: typer in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (0.29.3)
+Requirement already satisfied: safetensors>=0.4.3 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (0.8.0)
+Requirement already satisfied: tqdm>=4.60 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from transformers==5.11.0) (4.70.1)
+Requirement already satisfied: psutil in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from peft==0.20.0) (7.2.2)
+Requirement already satisfied: torch>=1.13.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from peft==0.20.0) (2.15.0)
+Requirement already satisfied: accelerate>=0.21.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from peft==0.20.0) (1.16.0)
+Requirement already satisfied: av in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from qwen-vl-utils==0.0.14) (19.0.2)
+Requirement already satisfied: pillow in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from qwen-vl-utils==0.0.14) (13.0.0)
+Requirement already satisfied: requests in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from qwen-vl-utils==0.0.14) (2.34.2)
+Requirement already satisfied: click<9.0.0,>=8.4.2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from huggingface_hub) (8.5.1)
+Requirement already satisfied: filelock>=3.10.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from huggingface_hub) (4.4.2)
+Requirement already satisfied: fsspec>=2023.5.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from huggingface_hub) (2026.9.0)
+Requirement already satisfied: hf-xet<2.0.0,>=1.6.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from huggingface_hub) (1.8.2)
+Requirement already satisfied: httpx<1,>=0.23.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from huggingface_hub) (0.29.0)
+Requirement already satisfied: typing-extensions>=4.1.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from huggingface_hub) (4.16.0)
+Requirement already satisfied: anyio in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from httpx<1,>=0.23.0->huggingface_hub) (4.16.0)
+Requirement already satisfied: certifi in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from httpx<1,>=0.23.0->huggingface_hub) (2026.11.20)
+Requirement already satisfied: httpcore==1.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from httpx<1,>=0.23.0->huggingface_hub) (1.0.9)
+Requirement already satisfied: idna in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from httpx<1,>=0.23.0->huggingface_hub) (3.21)
+Requirement already satisfied: h11>=0.16 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from httpcore==1.*->httpx<1,>=0.23.0->huggingface_hub) (0.16.0)
+Requirement already satisfied: iniconfig>=2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from pytest) (2.3.1)
+Requirement already satisfied: pluggy<2,>=1.6 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from pytest) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from pytest) (2.21.0)
+Collecting contourpy>=1.0.1 (from matplotlib)
+  Downloading contourpy-1.4.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler>=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pyparsing>=3 (from matplotlib)
+  Using cached pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil>=2.7 (from matplotlib)
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil>=2.7->matplotlib)
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Requirement already satisfied: setuptools>=77.0.3 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (84.2.1)
+Requirement already satisfied: sympy>=1.13.3 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (3.7)
+Requirement already satisfied: jinja2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (3.1.6)
+Requirement already satisfied: cuda-toolkit==13.2.2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (13.2.2)
+Requirement already satisfied: cuda-bindings<14,>=13.0.3 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (13.5.1)
+Requirement already satisfied: nvidia-cudnn-cu13==9.26.0.51 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (9.26.0.51)
+Requirement already satisfied: nvidia-cusparselt-cu13==0.8.1 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (0.8.1)
+Requirement already satisfied: nvidia-nccl-cu13==2.30.7 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (2.30.7)
+Requirement already satisfied: nvidia-nvshmem-cu13==3.7.2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (3.7.2)
+Requirement already satisfied: triton~=3.9.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from torch>=1.13.0->peft==0.20.0) (3.9.0)
+Requirement already satisfied: nvidia-cublas==13.4.1.3.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (13.4.1.3)
+Requirement already satisfied: nvidia-cuda-nvrtc==13.2.86.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (13.2.86)
+Requirement already satisfied: nvidia-cuda-runtime==13.2.86.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (13.2.86)
+Requirement already satisfied: nvidia-cufft==12.2.0.57.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (12.2.0.57)
+Requirement already satisfied: nvidia-nvjitlink<14,>=13.2.86 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (13.5.79)
+Requirement already satisfied: nvidia-cufile==1.17.1.22.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (1.17.1.22)
+Requirement already satisfied: nvidia-cuda-cupti==13.2.86.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (13.2.86)
+Requirement already satisfied: nvidia-cusolver==12.2.0.11.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (12.2.0.11)
+Requirement already satisfied: nvidia-cusparse==12.7.10.12.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (12.7.10.12)
+Requirement already satisfied: nvidia-nvtx==13.2.86.* in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch>=1.13.0->peft==0.20.0) (13.2.86)
+Requirement already satisfied: nvidia-cuda-cccl in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from nvidia-nvshmem-cu13==3.7.2->torch>=1.13.0->peft==0.20.0) (13.3.5.0.6)
+Requirement already satisfied: cuda-pathfinder>=1.4.2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from cuda-bindings<14,>=13.0.3->torch>=1.13.0->peft==0.20.0) (1.9.1)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from sympy>=1.13.3->torch>=1.13.0->peft==0.20.0) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from jinja2->torch>=1.13.0->peft==0.20.0) (3.0.4)
+Requirement already satisfied: charset_normalizer<4,>=2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from requests->qwen-vl-utils==0.0.14) (3.5.3)
+Requirement already satisfied: urllib3<3,>=1.26 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from requests->qwen-vl-utils==0.0.14) (2.8.0)
+Requirement already satisfied: pydantic>=2.5.3 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from typer->transformers==5.11.0) (2.14.4)
+Requirement already satisfied: shellingham>=1.3.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from typer->transformers==5.11.0) (1.5.4)
+Requirement already satisfied: rich>=13.8.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from typer->transformers==5.11.0) (15.0.0)
+Requirement already satisfied: annotated-doc>=0.0.2 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from typer->transformers==5.11.0) (0.0.7)
+Requirement already satisfied: annotated-types>=0.6.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from pydantic>=2.5.3->typer->transformers==5.11.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.5 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from pydantic>=2.5.3->typer->transformers==5.11.0) (2.50.5)
+Requirement already satisfied: typing-inspection>=0.4.4 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from pydantic>=2.5.3->typer->transformers==5.11.0) (0.4.5)
+Requirement already satisfied: markdown-it-py>=2.2.0 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from rich>=13.8.0->typer->transformers==5.11.0) (4.3.0)
+Requirement already satisfied: mdurl~=0.1 in /mnt/ceph/storage/data-tmp/current/xepi3167/qp-env/lib/python3.14/site-packages (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers==5.11.0) (0.1.2)
+Using cached pyarrow-26.0.1-cp314-cp314-manylinux_2_28_x86_64.whl (55.1 MB)
+Downloading matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (11.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.0/11.0 MB 14.6 MB/s eta 0:00:00
+Downloading contourpy-1.4.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (384 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.6/6.6 MB 20.0 MB/s eta 0:00:00
+Downloading kiwisolver-1.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 9.5 MB/s eta 0:00:00
+Using cached pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pyarrow, kiwisolver, fonttools, cycler, contourpy, python-dateutil, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 pyarrow-26.0.1 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+Obtaining file:///mnt/ceph/storage/data-tmp/current/xepi3167/overnight/repos/physics-through-ai-eyes
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: physics-through-ai-eyes
+  Building editable for physics-through-ai-eyes (pyproject.toml): started
+  Building editable for physics-through-ai-eyes (pyproject.toml): finished with status 'done'
+  Created wheel for physics-through-ai-eyes: filename=physics_through_ai_eyes-0.1.0-0.editable-py3-none-any.whl size=2759 sha256=5828da9394a773f746158d3bd22efd66fbc688b57842b372cd4a61a16585ed32
+  Stored in directory: /tmp/pip-ephem-wheel-cache-nc7dibq9/wheels/44/a0/31/6f6a5d7c667a3f54f89bcdf59d93f5b5ab0e0d258e6915498c
+Successfully built physics-through-ai-eyes
+Installing collected packages: physics-through-ai-eyes
+  Attempting uninstall: physics-through-ai-eyes
+    Found existing installation: physics-through-ai-eyes 0.1.0
+    Uninstalling physics-through-ai-eyes-0.1.0:
+      Successfully uninstalled physics-through-ai-eyes-0.1.0
+Successfully installed physics-through-ai-eyes-0.1.0
+Obtaining file:///mnt/ceph/storage/data-tmp/current/xepi3167/overnight/repos/math-reasoning-detective
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: math-reasoning-detective
+  Building editable for math-reasoning-detective (pyproject.toml): started
+  Building editable for math-reasoning-detective (pyproject.toml): finished with status 'done'
+  Created wheel for math-reasoning-detective: filename=math_reasoning_detective-0.1.0-0.editable-py3-none-any.whl size=2150 sha256=f1fe19ef356e1fcae2e31e9f1fd479340cf43fd8a129e032eee9df4cfb18c87f
+  Stored in directory: /tmp/pip-ephem-wheel-cache-xqtbh8ci/wheels/8f/41/2a/12d2e43ac98d2f69cbfa9207c25b3e761bda02bafc4d03661f
+Successfully built math-reasoning-detective
+Installing collected packages: math-reasoning-detective
+  Attempting uninstall: math-reasoning-detective
+    Found existing installation: math-reasoning-detective 0.1.0
+    Uninstalling math-reasoning-detective-0.1.0:
+      Successfully uninstalled math-reasoning-detective-0.1.0
+Successfully installed math-reasoning-detective-0.1.0
+Obtaining file:///mnt/ceph/storage/data-tmp/current/xepi3167/overnight/repos/ai-score-predictor
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: ai-score-predictor
+  Building editable for ai-score-predictor (pyproject.toml): started
+  Building editable for ai-score-predictor (pyproject.toml): finished with status 'done'
+  Created wheel for ai-score-predictor: filename=ai_score_predictor-0.1.0-0.editable-py3-none-any.whl size=2097 sha256=b4093618893e4f3c38fd18553b46af3e072be15b8acabf30a0119a6515c53a0a
+  Stored in directory: /tmp/pip-ephem-wheel-cache-zwuo2eab/wheels/04/33/86/894fe0ad5e560c2c4a6c55c2321711f11fa4184a2b1159a301
+Successfully built ai-score-predictor
+Installing collected packages: ai-score-predictor
+  Attempting uninstall: ai-score-predictor
+    Found existing installation: ai-score-predictor 0.1.0
+    Uninstalling ai-score-predictor-0.1.0:
+      Successfully uninstalled ai-score-predictor-0.1.0
+Successfully installed ai-score-predictor-0.1.0
+torch 2.15.0+cu132 transformers 5.11.0 cuda True
+NVIDIA H100 NVL free 92.6 GiB of 93.1 GiB

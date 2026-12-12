@@ -1,0 +1,11 @@
+models=2 benchmarks=2 items=80: constant_0.5=0.2500(wins 5)  empirical_mean=0.2721(wins 0)  beta_binomial=0.2326(wins 15)
+models=2 benchmarks=2 items=160: constant_0.5=0.2500(wins 7)  empirical_mean=0.2926(wins 0)  beta_binomial=0.2422(wins 13)
+models=2 benchmarks=2 items=400: constant_0.5=0.2500(wins 4)  empirical_mean=0.2725(wins 0)  beta_binomial=0.2323(wins 16)
+models=4 benchmarks=4 items=80: constant_0.5=0.2500(wins 1)  empirical_mean=0.2768(wins 0)  beta_binomial=0.2336(wins 19)
+models=4 benchmarks=4 items=160: constant_0.5=0.2500(wins 2)  empirical_mean=0.2794(wins 0)  beta_binomial=0.2360(wins 18)
+models=4 benchmarks=4 items=400: constant_0.5=0.2500(wins 2)  empirical_mean=0.2805(wins 0)  beta_binomial=0.2364(wins 18)
+models=8 benchmarks=4 items=80: constant_0.5=0.2500(wins 0)  empirical_mean=0.2780(wins 0)  beta_binomial=0.2346(wins 20)
+models=8 benchmarks=4 items=160: constant_0.5=0.2500(wins 1)  empirical_mean=0.2816(wins 0)  beta_binomial=0.2369(wins 19)
+models=8 benchmarks=4 items=400: constant_0.5=0.2500(wins 0)  empirical_mean=0.2784(wins 0)  beta_binomial=0.2347(wins 20)
+wrote /mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/ai-score-predictor/sweep.json
+Wrote /mnt/ceph/storage/data-tmp/current/xepi3167/overnight/results/20261211-201417/ai-score-predictor/beta_binomial.zip

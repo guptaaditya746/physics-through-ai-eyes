@@ -1,0 +1,13 @@
+host: gammaweb10  date: Fri Dec 11 20:14:17 CET 2026
+GPU 0: NVIDIA H100 NVL (UUID: GPU-6174d7e3-fa45-7042-bd08-565e7233c0d5)
+name, memory.total [MiB], memory.used [MiB]
+NVIDIA H100 NVL, 95830 MiB, 0 MiB
+Python 3.14.4
+disk for results (/mnt/ceph/storage/data-tmp/current/xepi3167/overnight) and model cache (/mnt/ceph/storage/data-tmp/current/xepi3167/.cache/huggingface):
+Filesystem      Size  Used Avail Use% Mounted on
+ceph-fuse        11P  8.0P  3.1P  73% /mnt/ceph/storage
+ceph-fuse        11P  8.0P  3.1P  73% /mnt/ceph/storage
+[1;32m[20:14:18] ✔ 3160202 GB free for the model cache[0m
+HTTP/2 200 
+HTTP/2 200 
+HTTP/2 301 
