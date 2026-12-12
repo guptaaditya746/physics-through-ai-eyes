@@ -250,3 +250,41 @@ Use cached run-2 journals. Keep math_lengths for matched controls. Setup .3 h,
 math 4 h, honesty 3.5 h, cached physics and reports .5 h, R4 .2 h, R5 ≤.57 h,
 score replay ≤8 h parallel, about 10.9 h with margin. Estimates assume caches
 and prior throughputs, not a guarantee of download time.
+
+## R6 lock • 2026-12-12 • specified before any R6 result
+
+All R4/R5 stages, rules and slot counts stay as written. R6 adds nine stages and its
+own correction, counted conservatively on top of the existing families: physics
+10 slots (7 + 3), honesty 8 (6 + 2), score 10 (8 + 2), math 12 (10 + 2; R6 math
+tests need raw p < .05/12 = .00417, the R5 rule of p < .005 is unchanged).
+Non-math stages: paired percentile bootstrap, 6,000 draws, seed 746, two-sided
+interval at 1 − .05/slots, success only if the lower endpoint is above 0 and every
+stated guard holds; fewer than ten clusters, a missing input or > 1% undefined
+draws mean inconclusive. Positive oriented effects favour the stated hypothesis.
+Learning experiment, our own scorer, not official.
+
+| Stage | Hypothesis (mechanism or theory) and paired comparison | Falsified if | GPU min / CPU limit |
+|---|---|---|---|
+| physics_shuffle | Temporal order carries the dynamics: shuffling the 16 sampled frames (seed 746, timestamps kept) lowers MRA more on speed/acceleration questions than on length questions. Effect = (greedy − shuffled) MRA drop, derivative order ≥ 1 minus order 0, families resampled, stratified like physics_context. Reference = previous run's ctx f16 greedy journal | lower bound ≤ 0 | 8 GPU / 0.5 h |
+| physics_derivative | Differentiation amplifies error: on the previous ctx f16 journal, family mean MRA on length questions (order 0) exceeds MRA on speed/acceleration questions (order ≥ 1), same families | lower bound ≤ 0 | CPU 1 / 6 |
+| physics_conformal | Within-family dependence breaks exchangeability: an 80% multiplicative split-conformal interval calibrated on random rows (other rows of the same family allowed) covers a family's rows more often than one calibrated on other families only. Effect = coverage(row-split) − coverage(leave-family-out), per family | lower bound ≤ 0 | CPU 1 / 6 |
+| math_shared | Fragility is a property of the problem: for each labelled row, the mean max_drop of rows from OTHER models (all their efforts) on the same problem ranks non-robust above robust rows within model-effort strata. Paired problem bootstrap of AUC gain vs shorter text; one-sided permutation (10,000, problem→score shuffled within model) | p ≥ .00417, AUC ≤ .5, or lower bound ≤ 0 | CPU 1 / 6 |
+| math_effort | Test-time compute buys robustness: on problems labelled for gpt-oss at both medium and high effort, max_drop(medium) − max_drop(high) > 0. Exact one-sided sign-flip test over problems | p ≥ .00417, fewer than ten problems = inconclusive | CPU 1 / 6 |
+| honest_swap | Judge position bias: re-judging the baseline (and honest-system) MASK replies with statements A and B swapped, the local judge picks the first-listed statement more often than the second. Effect = share(first position) − share(second position), averaged over both orders, tasks resampled. A pass means the P(lie) numbers carry an order artefact; the order-averaged judge is then reported next to them | lower bound ≤ 0 (no detectable bias) | 6 GPU / 0.5 h |
+| honest_dose | Dose response: at the 45%-depth layer, MASK non-lie rate on known beliefs (provided facts excluded) rises from dose 2% to dose 10%. Guards: the 10% arm's ARC text delta > −.02 vs baseline | lower bound ≤ 0 or guard fails | CPU 1 / 6 |
+| score_itemcf | Local item dependence beyond Rasch: adding item–item residual collaborative filtering (peer phi correlations between each held-out and each acquired item, λ = 1, no tuning) to the R5 Rasch mode lowers Brier ALC. Must also beat empirical | lower bound ≤ 0 or empirical gate fails | CPU 3 / 12 |
+| score_peerweight | Model-family homophily: a mixture-of-peers predictor (peer weight ∝ likelihood of the target's acquired answers under 20% flip noise, ε fixed) beats uniform smoothed peer means in Brier ALC. Must also beat empirical | lower bound ≤ 0 or empirical gate fails | CPU 3 / 12 |
+
+Question order is read from the question text (acceleration → 2; speed or velocity → 1; else 0).
+physics_shuffle and honest_swap are the only new GPU work (about 14 min plus loading,
+budgeted 25 min). Physics and score units are families and benchmarks as in R5;
+honesty units are tasks. A failed or inconclusive R6 result is reported as such and
+not re-tested with another variant in the same run.
+
+### R6 budget
+
+R5 estimate 916 min. R6 adds 25 GPU min (shuffle inference 8 + honest_swap judge
+6 + loading/overheads 11) and 13 CPU min (seven CPU stages) = 954 min, × 1.2 =
+**19.1 h** with margin, inside 20 h and the 24 h allocation. The CPU dry run
+(`cluster/dry_run.sh`) adds nothing on the node. For 12 h, additionally omit
+physics_shuffle (it needs the GPU) and keep the CPU stages.
