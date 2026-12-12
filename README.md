@@ -46,14 +46,14 @@ Run `20261211-201417`, 1× H100 NVL, Code-as-World-VL-4B, greedy decoding, equal
 ```bash
 pip install -e .
 PYTHONPATH=src python -m pytest -q tests      # 319 tests, CPU only
-bash cluster/dry_run.sh                       # whole pipeline on CPU with tiny stand-ins
-bash cluster/run_all.sh                       # the real run: one GPU with at least 80 GB
+bash cluster/dry_run.sh                       # whole pipeline on CPU, tiny stand-ins
+bash cluster/run_all.sh                       # the real run (one GPU, 80 GB or more)
 ```
 
 ## Layout
 
 ```
-src/physics_through_ai_eyes/   inference, MRA scoring, training, scene renderers (NumPy, MuJoCo)
+src/physics_through_ai_eyes/   inference, MRA scoring, training, scene renderers
 cluster/                       run driver, paired comparisons, figure scripts
 runs/20261211-201417/          scores, logs and figure data of the executed run
 docs/                          figures, ideas log, research notes, overlap audit

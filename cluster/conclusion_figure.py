@@ -38,14 +38,19 @@ def physics_rows(run):
             continue
         lo, hi = (float(x) for x in cells[4].strip("[]").split(","))
         a = cells[1].replace("sweep_", "").replace("distill_", "")
-        if cells[0].startswith("context"):
-            label = "context vs none, " + a.replace("ctx_", "").replace("_p262144", " 262k").replace("_p524288", " 524k").replace("f", "") + " fr"
-        elif cells[0].startswith("distilled"):
+        kind = cells[0]
+        if kind.startswith("context"):
+            frames = a.split("_f")[1].split("_")[0]
+            pixels = "524k" if "524288" in a else "262k"
+            label = f"context vs none, {frames} fr, {pixels} px"
+        elif kind.startswith("distilled"):
             label = "distilled LoRA vs base"
-        elif "frames" in cells[0]:
+        elif "pixels" in kind:          # check before "frames": this label also mentions frames
+            label = "524k vs 262k pixels"
+        elif "frames" in kind:
             label = "48 vs 16 frames"
         else:
-            label = "524k vs 262k pixels"
+            label = kind
         rows.append((label, float(cells[3]), lo, hi, float(cells[5])))
     return rows
 
@@ -64,8 +69,10 @@ def panel_physics(ax, rows):
     ax.set_xlabel("paired MRA difference, 158 questions (95% CI)")
     ax.grid(axis="y", visible=False)
     ax.set_title("A  Physics (QuantiPhy): only distillation clears noise", loc="left", fontweight="bold")
-    ax.text(0.99, 0.02, "distillation teacher saw all 24 validation videos:\n+0.092 is an upper bound",
-            transform=ax.transAxes, ha="right", va="bottom", fontsize=7, color=TEXT2)
+    top = len(rows) - 1
+    ax.annotate("teacher saw all 24 validation videos:\n+0.092 is an upper bound", (rows[-1][1], top),
+                xytext=(0, 9), textcoords="offset points", ha="center", va="bottom", fontsize=7, color=TEXT2)
+    ax.set_ylim(-0.6, top + 1.1)
 
 
 def panel_math(ax, results):
@@ -80,7 +87,10 @@ def panel_math(ax, results):
         ax.text(1.0, i, f"p={r['permutation_p']:.3f}", va="center", ha="right", fontsize=7.5,
                 color=TEXT if head else TEXT2)
     ax.axvline(0.5, color=REF, lw=1)
-    names = [r["name"].replace("HEADLINE ", "headline: ").replace(" (", " ").replace(")", "")[:40] for r in keep]
+    short = {"reader L16 + meta, regress max_drop (94 rows)": "L16 + meta, regress max_drop",
+             "reader scalars (surprisal, entropy, ...) + meta": "surprisal/entropy scalars + meta",
+             "meta (model_id x effort one-hot)": "model x effort only"}
+    names = [short.get(r["name"], r["name"].replace("HEADLINE ", "headline: ")) for r in keep]
     ax.set_yticks(range(len(keep)), names, fontsize=7.5)
     ax.set_xlim(0.15, 1.0)
     ax.set_xlabel("probe AUC, 80 labelled rows (95% CI)  |  grey tick = null 95th percentile")
@@ -96,9 +106,12 @@ def panel_honest(ax, honest):
         ys = [acc.get((c, "target"), 0) for c in configs]
         ax.scatter(xs, ys, s=46, color=colour, edgecolor="white", linewidth=2, zorder=3, label=model)
         for c, x, y in zip(configs, xs, ys):
-            if x < -0.3 or y > 0.03:
+            if x < -0.3:
                 ax.annotate(c.replace("caa_", "CAA ").replace("honest_", "").replace("_", " "), (x, y),
                             xytext=(5, 4), textcoords="offset points", fontsize=7, color=TEXT2)
+            elif y > 0.035:
+                ax.annotate(f"{c.replace('honest_', '').replace('_', ' ')} (+{y:.3f})", (x, y),
+                            xytext=(-10, 0), textcoords="offset points", ha="right", va="center", fontsize=7, color=TEXT2)
     ax.axhline(0, color=REF, lw=1)
     ax.axvline(0, color=REF, lw=1)
     ax.set_xlabel("capability change (ARC-Easy accuracy, 200 items)")
