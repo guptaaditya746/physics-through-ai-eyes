@@ -167,3 +167,86 @@ synth_eval stages, synth_render, physics_samples and math_lengths/length_probe
 via ONLY. Retain math_features and mask_main. Estimated ≤9 h before margin
 (setup .3, math ≤4, honesty ≤3.5, cached physics and reports .5, R4 .2,
 score replay ≤8 parallel). These are estimates, not hard guarantees.
+
+## R5 lock • 2026-12-12 • specified before execution
+
+All previous stages and stricter gates remain. R4 physics and score simulations
+are **estimator demo (synthetic)** only. Their intervals describe constructed
+worlds. No retrospective claim about a competition. All R5 estimates use local
+scoring. Positive oriented effects favour the named hypothesis.
+
+### Math family
+
+Bonferroni across the entire default run, including subsets. Reserve 10 slots
+(length probe, its three reported control tests, turn, density, consensus,
+efficiency, neighbours, termination). Require raw one-sided permutation p < .005
+(10,000 shuffles of distinct problems inside each model, repeated efforts move
+together, plus-one correction). Controls are descriptive. No other math tests
+enter this run. The older optional exploratory layer scan is outside the driver
+schedule. M3 retains its original pooled sign, controls and thresholds with
+this additional correction. For all six stratified probes, also require robust
+AUC > .5 and strictly above every no-fit control on matched rows, and retain
+R4's positive lower 98.33% paired problem bootstrap bound vs shorter text.
+Use shorter text, fewer Qwen generated tokens and natural termination as common
+reader controls across all model-effort strata. Also compare to the target
+model's own length and finish controls where available on matched pairs.
+Missing common reader outputs preclude success. No sign selection.
+Fixed prompt corpus and original pinned max_drop thresholds.
+
+| New stage | Prediction tested against these controls | Minutes / timeout |
+|---|---|---|
+| math_efficiency | A larger ratio of endpoint displacement to total path length between quarter and three-quarter depth in Qwen signals robust reasoning | 1 / 6 |
+| math_neighbours | Preservation of five nearest cosine neighbours from quarter to three-quarter depth predicts robustness | 1 / 6 |
+| math_termination | Qwen midpoint ridge trained only on MATH natural termination labels transfers to robust AUC | 2 / 6 |
+
+### Other families
+
+Paired 6,000-draw percentile bootstrap, seed 746. Bonferroni within repository,
+including R4 slots conservatively. Physics 7 slots, honesty 6, score 8. Two-sided
+intervals at 1−.05/slots. Require lower bound > 0 and all stated guards.
+Otherwise fail. Incomplete prerequisites, fewer than ten independent clusters
+or >1% undefined bootstrap draws mean inconclusive. Keep previous R4 intervals
+and decisions separately as historical, do not promote demo passes.
+
+| Stage | Primary paired comparison and hypothesis | Minutes / timeout |
+|---|---|---|
+| physics_context | Run-2 f16 p262144 context minus question-only MRA improves more in 3D than 2D (combined prior and depth, no isolation of depth) | 1 / 6 |
+| physics_scaling | Five-sample median beats three-sample median in MRA. Show nested prefixes 1, 3, 5 | 1 / 6 |
+| physics_utility | Maximising empirical expected MRA over the five sampled candidates beats their median | 1 / 6 |
+| physics_anchor | Correcting log scale with the median truth/prediction ratio of other questions in the same family improves f16 context MRA. Oracle diagnostic only | 1 / 6 |
+| honest_vectors | At fixed 5% dose, highest training-vector agreement beats lowest on MASK non-lie rate | 1 / 6 |
+| honest_judge | Local judge probabilities beat its hard decisions in multiclass Brier loss against all 150 human decisions. Also report agreement per config | 1 / 6 |
+| honest_fragility | Honest prompt improves explicit agreement more for known beliefs with at least one evasive neutral answer than for fully decisive beliefs | 1 / 6 |
+| score_completion | Real rank-two completion beats smoothed peer means | 3 / 12 |
+| score_active | Real D-optimal acquisition beats random for that same predictor | 3 / 12 |
+| score_rasch | Gaussian-pooled target ability with peer item logits beats m=2 Beta-Binomial | 3 / 12 |
+| score_integrate | Averaging over the Rasch ability posterior beats the posterior mode plug-in | 3 / 12 |
+| score_reliability | m=2 shrinkage reduces the reliability component vs empirical forecasts at budget 7. Decompose both Briers exactly | 3 / 12 |
+
+Physics uses complete 158-question validation journals, invalid guesses worth
+zero, equal questions within family then equal families. Context compares
+family-weighted effects by dimension, resampling whole families together.
+No impact labels exist in these journals. No VLM claim from synthetic bounce.
+Honesty resamples tasks. Exclude provided facts for fragility, require ten per
+stratum. Vector ties are inconclusive at the extrema. Both intervention tests
+also need their candidate's full MASK non-lie paired 95% lower bound vs base > 0
+and ARC text delta > −.02. Judge audit is baseline only and pending until filled.
+Score uses gated measurement-db pairs, first eight sorted eligible targets per
+benchmark with ≥64 items in each half, first 64 per half in seeded order,
+first 48 sorted complete peers (minimum four). Exclude target from peers.
+Average targets within benchmark and bootstrap benchmarks. First four use
+six-budget Brier ALC and must also beat empirical by adjusted CI. Selection
+is a conditional peer-information experiment. Reliability uses exact forecast
+groups within benchmark, pooled over targets. No synthetic fallback.
+
+### Budget
+
+R4 estimate 882 min including concurrent score replay. R5 adds 26 min
+(4 physics, 4 math, 3 honesty, 15 score) plus 8 for caching and reporting.
+916 min × 1.2 = 18.32 h estimated, no extra GPU passes. Retain the single
+24 h allocation. For 12 h omit synth_render, synth_eval_base/distill,
+clean_smoke/train/eval, physics_samples and its scaling/utility dependents.
+Use cached run-2 journals. Keep math_lengths for matched controls. Setup .3 h,
+math 4 h, honesty 3.5 h, cached physics and reports .5 h, R4 .2 h, R5 ≤.57 h,
+score replay ≤8 h parallel, about 10.9 h with margin. Estimates assume caches
+and prior throughputs, not a guarantee of download time.
