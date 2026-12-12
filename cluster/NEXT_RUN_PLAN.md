@@ -1,5 +1,9 @@
 # Plan for run 3 (drafted 2026-12-12)
 
+> **Not executed.** The study closed on 2026-12-12 before run 3 could run. This plan, the driver and
+> its pre-registered rules are kept as a tested, ready-to-run protocol. See
+> [STUDY_CONCLUSION.md](../STUDY_CONCLUSION.md).
+
 Built from run 20261211-201417 and the five research notes:
 [physics methods](../docs/research/2026-12-12-physics-methods.md),
 [physics clean data](../docs/research/2026-12-12-physics-clean-data.md),

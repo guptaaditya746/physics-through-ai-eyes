@@ -22,6 +22,14 @@ The base model is the public Code-as-World-VL-4B checkpoint that team reports us
 - [QuantiPhy benchmark and official evaluator](https://github.com/PaulineLi/QuantiPhy)
 - [Published participant solution](https://github.com/SuperCuteCC/ComTrackB)
 
+## Study conclusion
+
+**Closed (12 Dec 2026).** One H100 run measured: no significant gain from context, frames or pixels, systematic under-estimation, and a +0.092 MRA gain from distillation that is contaminated (upper bound only). Run 3 (calibration, sampling, MuJoCo scenes, clean adapter) is built and tested but was never executed.
+
+![Study conclusion: four panels of measured results](docs/figures/study_conclusion.png)
+
+Full write-up, including what run 3 was expected to show (expectations, not measurements): [STUDY_CONCLUSION.md](STUDY_CONCLUSION.md).
+
 ## Results (run 20261211-201417, 1× H100 NVL)
 
 **Setup.** Base model Code-as-World-VL-4B, greedy decoding, bare numbers accepted. Eval: public validation split, 158 rows, 4 categories (S2/D2/S3/D3), equal-weight MRA, own scorer (not the official evaluator). 12-cell sweep: {question-only, +prior+depth context} × {16, 32, 48} frames × {262k, 524k} px/frame. Inference: about 7 min per cell.

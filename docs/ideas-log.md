@@ -128,3 +128,13 @@ Locked before any R6 result (NEXT_RUN_PLAN.md, "R6 lock"; 10 physics slots, 99.5
 - `physics_conformal`: within-family dependence breaks exchangeability; an 80% split-conformal
   interval calibrated on random rows (siblings allowed) covers more than one calibrated on other
   families only. A pass means naive row-split uncertainty is optimistic for new videos.
+
+
+## Study closed (2026-12-12)
+
+The study ends here. Run `20261211-201417` is the only executed GPU run; run 3 was built, unit-tested,
+dry-run on CPU and smoke-tested on a Kaggle T4, but never executed, because no GPU allocation was
+available. Its pre-registered rules stay in `cluster/NEXT_RUN_PLAN.md` (physics repo) as a ready
+protocol. What each run-3 experiment was expected to show, with the basis for each expectation, is in
+[STUDY_CONCLUSION.md](https://github.com/guptaaditya746/physics-through-ai-eyes/blob/main/STUDY_CONCLUSION.md).
+Those are expectations, not results. No result in this repo was produced without running it.
