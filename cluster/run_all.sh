@@ -89,8 +89,11 @@ stage() {
   if [ -n "${ONLY:-}" ] && [[ ",$ONLY," != *",$name,"* ]]; then note "skipping $name (ONLY=$ONLY)"; return 0; fi
   step "STAGE $name (limit ${hours}h)"
   start=$(date +%s)
-  timeout --foreground "${hours}h" bash -c "$fn" > "$OUT/$name.log" 2>&1
+  timeout --kill-after=30s "${hours}h" bash -c "$fn" > "$OUT/$name.log" 2>&1
   code=$?
+  if [[ "$fn" == refinement_stage* ]]; then
+    tail -3 "$OUT/$name.log" | cut -c1-510
+  fi
   end=$(date +%s)
   printf "%s\t%s\t%s\n" "$name" "$code" "$((end - start))" >> "$STATUS"
   if [ "$code" -eq 0 ]; then ok "$name finished in $(( (end - start) / 60 )) min  (log: $OUT/$name.log)"
@@ -543,6 +546,16 @@ s_mask_main() {  # H2 + H3: 7B, 300 MASK rows, baseline / honest system prompt /
     --judge "$HONEST_JUDGE" --out "$OUT/honest-ai/mask_main" --n-test "${MASK_N:-300}"
 }
 
+refinement_stage() {
+  local name="$1" repo="$2" data="$MATH_DATA/data/train-00000-of-00001.parquet"
+  . "$QP_ENV/bin/activate" || exit 1
+  if [[ "$name" == math_* ]]; then
+    echo "$AIMO_SHA256  $data" | sha256sum -c - || exit 1
+  fi
+  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+  PYTHONPATH="$REPOS/$repo/src" python "$REPOS/physics-through-ai-eyes/cluster/refinement.py" "$name" "$OUT" --data "$data"
+}
+
 # ---------------------------------------------------------------- summary
 summarize() {
   . "$QP_ENV/bin/activate" 2>/dev/null
@@ -737,6 +750,19 @@ stage env_honest 3 s_env_honest
 stage honest_logs 1 s_honest_logs
 stage mask_check 1 s_mask_check
 stage mask_main 4 s_mask_main
+# R4: fixed, independent CPU tests. Each has its own status, log and timeout.
+for name in physics_depth physics_robust physics_bounce; do
+  stage "$name" 0.1 "refinement_stage $name physics-through-ai-eyes"
+done
+for name in math_turn math_density math_consensus; do
+  stage "$name" 0.1 "refinement_stage $name math-reasoning-detective"
+done
+for name in honest_conflict honest_evasion honest_commit; do
+  stage "$name" 0.1 "refinement_stage $name honest-ai"
+done
+for name in score_factors score_design score_temper; do
+  stage "$name" 0.1 "refinement_stage $name ai-score-predictor"
+done
 step "waiting for the background score replay"
 wait "$SCORE_PID" 2>/dev/null || true
 
@@ -754,6 +780,9 @@ if [ -f "$OUT/plot_data.json" ]; then  # so pasting SUMMARY.md back is enough to
     echo '```json'; cat "$OUT/plot_data.json"; echo; echo '```'; echo "</details>"; } >> "$OUT/SUMMARY.md"
   note "figures: $OUT/plots/"
 fi
+( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/refinement.py" collect "$OUT" &&
+  python "$REPOS/physics-through-ai-eyes/cluster/refinement.py" redraw "$OUT/refinement.json" ) ||
+  warn "Refinement reporting failed. Per-stage JSON and logs remain available."
 cat "$OUT/SUMMARY.md"
 tar czf "$ROOT/results-$STAMP.tgz" --exclude='*.npz' -C "$(dirname "$OUT")" "$(basename "$OUT")" 2>/dev/null && ok "archive: $ROOT/results-$STAMP.tgz"
 ok "All stages attempted. Read $OUT/SUMMARY.md and paste it back."

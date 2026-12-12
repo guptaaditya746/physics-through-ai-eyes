@@ -79,3 +79,15 @@ Publishing note: the Codex copy truncated 14 files to about 30 KB (logs and PNGs
 - Driver stages P1–P7 wired (see `cluster/NEXT_RUN_PLAN.md`, "As built"). The leak audit compares base vs run-2 distilled adapter on rendered questions the adapter never saw; the clean adapter uses rendered scenes only.
 - Not done: re-scoring with the official evaluator (its code could not be read from the build sandbox; the run only lists it).
 - 2026-12-12: MuJoCo renderer added (`mujoco_scenes.py`): the SAME seeds and answers as the NumPy renderer, drawn as mocap bodies with shadows, skybox, random floor and light (domain randomisation). Camera verified with segmentation renders: ball centres within 1.5 px and diameters within 3 px of the pinhole projection. Lesson: a texture "edge" mark on a huge floor plane draws a dark wedge to the horizon; occluded silhouettes fake a camera error. The driver renders both sets and trains on MuJoCo, falling back to NumPy if neither EGL nor OSMesa works.
+
+## Refinement R4 • 2026-12-12 • synthetic CPU results
+
+240 original RGB tracks per study, paired 98.33% clip bootstrap. Failure means
+the lower endpoint of the absolute-error reduction is at most zero.
+
+- `physics_depth` tested perspective distortion. Backprojection using exact depth vs fixed initial scale reduced speed error by 0.43043 m/s [0.41415, 0.44643].
+- `physics_robust` tested resistance to two false detections. Theil-Sen median slope vs least squares reduced speed error by 0.49023 m/s [0.43043, 0.55526].
+- `physics_bounce` tested pixel quantisation at a collision. Fitting each side vs adjacent differences reduced restitution error by 0.03346 [0.02909, 0.03813].
+
+All three passed under idealised assumptions. No comparison to real videos or a VLM.
+Next, perturb the supplied depth or infer the impact time. See [R4 report](../runs/refinement-r4/SUMMARY.md).
