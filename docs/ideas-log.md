@@ -72,3 +72,9 @@ otherwise. None is an official score.
 | Model under-estimates (S2/S3 median log10 −0.07 to −0.27) | Found | To try: calibration (a learned per-category scale) on held-out families |
 
 Publishing note: the Codex copy truncated 14 files to about 30 KB (logs and PNGs). Removed the damaged logs; SUMMARY.md and plots rebuilt from `summary_stdout.txt` and `plot_data.json`, which arrived intact. Next time, copy files with `cp`/`rsync`, not through a text tool.
+
+## Built for run 3 (2026-12-12, CPU-tested only)
+- `synth_scenes.py`: NumPy/Pillow pinhole renderer (no GL): tabletop/room/street, balls and boxes, 2D and 3D motion, exact sizes/speeds/accelerations from the simulator state, QuantiPhy question format, train/test split by seed. Replaces the MuJoCo idea: same exact labels, no offscreen-GL risk on the node.
+- Sampling mode (`--samples N`, median of N), `run3_analysis.py` (calibration with family-held-out CV, paired family bootstrap; sampled-answer report).
+- Driver stages P1–P7 wired (see `cluster/NEXT_RUN_PLAN.md`, "As built"). The leak audit compares base vs run-2 distilled adapter on rendered questions the adapter never saw; the clean adapter uses rendered scenes only.
+- Not done: re-scoring with the official evaluator (its code could not be read from the build sandbox; the run only lists it).

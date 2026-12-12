@@ -47,6 +47,9 @@ def build_parser():
                         help="Put each row's prior (scale reference) and depth info before the question, "
                              "worded as the official benchmark does. Off by default: runs before "
                              "2026-12-12 did NOT show the model this information")
+    parser.add_argument("--samples", type=_positive_int, default=1,
+                        help="1 = greedy (default). N > 1 = N sampled answers (temperature 0.7, top-p 0.9) "
+                             "per question; the prediction is their median and all samples go to the journal")
     return parser
 
 
@@ -64,13 +67,13 @@ def main(argv=None):
               if not (args.validation_data and c.casefold() in {"ground_truth_posterior", "answer", "ground_truth", "gt"})]
     print(f"settings: frames={args.frames} max_pixels={args.max_pixels} dtype={args.dtype} "
           f"context={'prior+depth' if args.with_context else 'question only'} "
-          f"adapter={args.adapter or 'none'} bare_numbers={'accepted' if args.accept_bare_number else 'rejected'}",
+          f"adapter={args.adapter or 'none'} samples={args.samples} bare_numbers={'accepted' if args.accept_bare_number else 'rejected'}",
           flush=True)
     model, processor = load_model(args.base_model, args.adapter, device=args.device, dtype=args.dtype)
     predictions = predict_rows(rows, model, processor, journal_path=journal,
                                require_unit=not args.accept_bare_number,
                                frames=args.frames, max_pixels=args.max_pixels,
-                               with_context=args.with_context)
+                               with_context=args.with_context, samples=args.samples)
     written = write_predictions_csv(predictions, output, template_columns=header)
     print(f"Wrote {len(predictions)} rows to {written}; raw responses in {journal}")
 

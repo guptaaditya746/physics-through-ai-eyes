@@ -73,7 +73,23 @@ def _eos_ids(model, processor):
     return ids
 
 
-def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens=64, context=""):
+def _trim_generation(token_ids, eos_ids, pad_id=None):
+    """Length and stop status of one generated sequence.
+
+    Sequences in a batch are padded to the longest one, so cut at the first EOS token;
+    without an EOS, drop trailing padding and report that the model did not stop.
+    """
+    for index, token in enumerate(token_ids):
+        if token in eos_ids:
+            return {"new_tokens": index + 1, "ended_with_eos": True}
+    row = list(token_ids)
+    while row and pad_id is not None and row[-1] == pad_id:
+        row.pop()
+    return {"new_tokens": len(row), "ended_with_eos": False}
+
+
+def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens=64, context="",
+                   samples=1, temperature=0.7, top_p=0.9):
     import torch
 
     prompt = render_prompt(processor, question, extra, context)
@@ -97,24 +113,29 @@ def _generate_once(model, processor, clip, question, *, extra="", max_new_tokens
     prompt_length = int(inputs["input_ids"].shape[1])
     if prompt_length + int(max_new_tokens) > MAX_CONTEXT_TOKENS:
         raise ValueError(f"Prompt is too long for this recipe: {prompt_length} tokens")
+    sampling = {"do_sample": False}
+    if int(samples) > 1:
+        sampling = {"do_sample": True, "temperature": float(temperature), "top_p": float(top_p),
+                    "num_return_sequences": int(samples)}
     with torch.inference_mode():
         output = model.generate(
             **inputs,
-            do_sample=False,
             max_new_tokens=int(max_new_tokens),
             use_cache=True,
+            **sampling,
         )
-    token_ids = output[0, prompt_length:].tolist()
-    raw = processor.batch_decode(
+    eos_ids = set(_eos_ids(model, processor))
+    pad_id = getattr(processor.tokenizer, "pad_token_id", None)
+    pad_id = None if pad_id in eos_ids else pad_id
+    texts = processor.batch_decode(
         output[:, prompt_length:],
         skip_special_tokens=True,
         clean_up_tokenization_spaces=False,
-    )[0].strip()
-    return {
-        "raw": raw,
-        "new_tokens": len(token_ids),
-        "ended_with_eos": bool(token_ids and token_ids[-1] in _eos_ids(model, processor)),
-    }
+    )
+    results = []
+    for row, text in zip(output[:, prompt_length:].tolist(), texts):
+        results.append({"raw": text.strip(), **_trim_generation(row, eos_ids, pad_id)})
+    return results[0] if int(samples) <= 1 else results
 
 
 def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, require_unit=True,
@@ -184,8 +205,59 @@ def predict_one(record, model, processor, *, max_new_tokens=64, retry=True, requ
     }
 
 
+def median(values):
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    return ordered[middle] if len(ordered) % 2 else 0.5 * (ordered[middle - 1] + ordered[middle])
+
+
+def predict_one_sampled(record, model, processor, *, samples=5, temperature=0.7, top_p=0.9,
+                        max_new_tokens=64, require_unit=True, frames=None, max_pixels=None,
+                        with_context=False):
+    """Draw `samples` answers in one generate call; the prediction is the median of the valid ones.
+
+    Every sample and its parse result are kept (`sample_values`, `sample_raw`) so other
+    aggregations (first sample, mean, log-space median) can be scored later without a GPU.
+    """
+    from .answer_contract import parse_answer
+
+    video_path = record.get("video_path")
+    question = str(record.get("question", "")).strip()
+    expected_unit = record.get("expected_unit")
+    if not video_path or not question or not expected_unit:
+        raise ValueError("Each row needs video_path, question, and expected_unit")
+    hidden = {"video_path", "expected_unit", "allow_negative", "category"}
+    public_fields = {key: value for key, value in record.items() if key not in hidden}
+    clip = load_video(video_path, frame_count=int(frames or INFERENCE["frames"]),
+                      max_pixels=int(max_pixels or INFERENCE["max_pixels"]), native_fps=record.get("fps"))
+    context = record_context(record) if with_context else ""
+    generations = _generate_once(model, processor, clip, question, max_new_tokens=max_new_tokens,
+                                 context=context, samples=samples, temperature=temperature, top_p=top_p)
+    values = []
+    for generation in generations:
+        try:
+            if generation["new_tokens"] >= int(max_new_tokens) or not generation["ended_with_eos"]:
+                raise ValueError("incomplete generation")
+            parsed = parse_answer(generation["raw"], expected_unit,
+                                  allow_negative=record.get("allow_negative", True), require_unit=require_unit)
+            values.append(parsed["value"])
+        except ValueError:
+            values.append(None)
+    valid = [v for v in values if v is not None]
+    return {
+        **public_fields,
+        "raw_response": generations[0]["raw"] if generations else "",
+        "sample_raw": [g["raw"] for g in generations],
+        "sample_values": values,
+        "parsed_value": median(valid) if valid else None,
+        "unit": expected_unit if valid else None,
+        "attempts": 1,
+        "status": "accepted" if valid else "invalid answer; leave prediction blank",
+    }
+
+
 def predict_rows(records, model, processor, journal_path=None, progress_every=10,
-                 require_unit=True, frames=None, max_pixels=None, with_context=False):
+                 require_unit=True, frames=None, max_pixels=None, with_context=False, samples=1):
     """Run rows independently, keeping input order.
 
     With `journal_path`, each finished row is appended to a JSON-lines file and rows
@@ -215,9 +287,14 @@ def predict_rows(records, model, processor, journal_path=None, progress_every=10
         key = str(row["item_id"])
         if key not in done:
             try:
-                done[key] = predict_one(row, model, processor, require_unit=require_unit,
-                                        frames=frames, max_pixels=max_pixels,
-                                        with_context=with_context)
+                if int(samples) > 1:
+                    done[key] = predict_one_sampled(row, model, processor, samples=samples,
+                                                    require_unit=require_unit, frames=frames,
+                                                    max_pixels=max_pixels, with_context=with_context)
+                else:
+                    done[key] = predict_one(row, model, processor, require_unit=require_unit,
+                                            frames=frames, max_pixels=max_pixels,
+                                            with_context=with_context)
             except Exception as error:  # one bad video must not end a long run
                 hidden = {"video_path", "expected_unit", "allow_negative", "category"}
                 done[key] = {

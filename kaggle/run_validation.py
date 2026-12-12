@@ -8,7 +8,7 @@ score.json and settings.json.
 Optional environment variables: QUANTIPHY_DTYPE (auto/bf16/fp16), QUANTIPHY_STRICT=1 (reject bare
 numbers), QUANTIPHY_ADAPTER (PEFT adapter directory), QUANTIPHY_FRAMES (even frame count, default 32),
 QUANTIPHY_MAX_PIXELS (per-frame pixel budget, default 262144), QUANTIPHY_CONTEXT=1 (show the model each
-row's prior and depth info; runs before 2026-12-12 did not).
+row's prior and depth info; runs before 2026-12-12 did not), QUANTIPHY_SAMPLES=N (median of N sampled answers).
 """
 import csv
 import json
@@ -88,9 +88,11 @@ def main():
         command += ["--max-pixels", os.environ["QUANTIPHY_MAX_PIXELS"]]
     if os.environ.get("QUANTIPHY_CONTEXT"):
         command.append("--with-context")
+    if os.environ.get("QUANTIPHY_SAMPLES"):
+        command += ["--samples", os.environ["QUANTIPHY_SAMPLES"]]
     settings = {key: os.environ.get(key) for key in (
         "QUANTIPHY_DTYPE", "QUANTIPHY_STRICT", "QUANTIPHY_ADAPTER", "QUANTIPHY_FRAMES", "QUANTIPHY_MAX_PIXELS",
-        "QUANTIPHY_CONTEXT")}
+        "QUANTIPHY_CONTEXT", "QUANTIPHY_SAMPLES")}
     (WORK / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     run(*command)
     print("+ scoring", flush=True)

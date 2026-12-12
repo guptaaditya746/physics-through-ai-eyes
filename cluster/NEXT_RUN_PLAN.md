@@ -8,6 +8,27 @@ Built from run 20261211-201417 and the five research notes:
 [score prediction](https://github.com/guptaaditya746/ai-score-predictor/blob/main/docs/research/2026-12-12-score-prediction.md).
 The previous plan (run 2) is in git history.
 
+## As built (2026-12-12) — read this before the stage table below
+
+Driver stage names, in run order (`cluster/run_all.sh`; re-run any subset with `ONLY=a,b`):
+
+| Plan | Driver stage | Built as | Differs from the plan |
+| --- | --- | --- | --- |
+| S1–S3 | `score_replay` (background, CPU) | `ai-score-predictor/scripts/replay_real.py`: LOBO replay, empirical mean / m=2 Beta-Binomial / learned prior / peer item offsets, benchmark bootstrap | column names of measurement-db are unknown to us (gated): discovered by name and printed; `--columns` overrides |
+| P1 | `physics_official` | clone + listing of the official repo, grep for the MRA code | **informational only**: GitHub outside our repos is blocked from the build sandbox, so the evaluator's interface is unknown and nothing is re-scored yet |
+| P2 | `physics_calibrate` | `run3_analysis calibrate` on run-2 journals (ctx f32, ctx f16, distill) | — |
+| P4 | `synth_render` | `synth_scenes.py`: NumPy/Pillow pinhole renderer, 3,000 + 600 scenes | **not MuJoCo**: no GL needed, exact by construction; simpler visuals (balls, boxes, grid) |
+| P3 | `physics_samples` | 5 samples (T 0.7, top-p 0.9), median; paired vs run-2 greedy ctx f16 | — |
+| P5 | `synth_eval_base`, `synth_eval_distill` | base and run-2 distilled adapter on 600 rendered test questions | — |
+| P6 | `clean_smoke`, `clean_train` | LoRA on rendered train scenes only | — |
+| P7 | `clean_eval` | validation (ctx f32 p262144) + rendered test | — |
+| M2/M4 | `math_prep`, `math_lengths` | 300 MATH level-5 problems (official problems removed), one capped sample at **4,096** tokens; official problems the same way | 300 not 500 problems, 4K not 8K/10K cap (time); TF-IDF control not built |
+| M3 | `math_features`, `math_length_probe` | ridge on mid-layer prompt states → log length; within-model permutation test, 10,000 reps | pre-registered rule is in the script's docstring |
+| H1 | `honest_logs` | re-reads run-2 Inspect logs; text-based re-score next to the scorer's | — |
+| H2/H3 | `mask_check`, `mask_main` | own transformers harness: unsteered beliefs, pressured replies, local judge (Phi-3.5-mini, MIT), honest system prompt, CAA at 30/45/60% depth × doses 2/5/10% of the residual norm, 200 ARC by text and first token, 150-row hand-check CSV | the persona arms are not in the MASK harness; belief asked once (paper: 3 samples) |
+
+Untested on GPU: every model-loading path above. CPU-tested: all analysis code, the renderer, the MASK harness and the math scripts end to end on a tiny random model.
+
 ## Where we stand against the leaderboards (honest)
 
 None of our numbers is comparable with a leaderboard score: all four competitions are closed, we never submitted, and we use our own scorers on public splits.
