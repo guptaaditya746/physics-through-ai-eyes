@@ -1,7 +1,7 @@
 # Refinement R4 | 12 December 2026
 
 Learning experiment, our own scorer, not official. [Preregistration](../../cluster/NEXT_RUN_PLAN.md)
-committed in e6165c0 before evaluation. All ideas are recorded in the four logs.
+committed locally as e6165c0 before evaluation and published as [e8ffdbf](https://github.com/guptaaditya746/physics-through-ai-eyes/commit/e8ffdbfe83d052af2c4dae18f5932fc77a1fe90f). All ideas are recorded in the four logs.
 No third-party data or model outputs are included here.
 
 | Repo | New stages | New tests / total passed | Evidence |
