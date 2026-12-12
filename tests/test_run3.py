@@ -128,12 +128,13 @@ def test_sample_aggregation_median_beats_single_noisy_sample(tmp_path):
 
 def _mujoco_ready():
     import os
+    import ctypes.util
+    if not ctypes.util.find_library("OSMesa"):
+        return False
+    os.environ["MUJOCO_GL"] = "osmesa"
+    os.environ["PYOPENGL_PLATFORM"] = "osmesa"
     try:
         import mujoco  # noqa: F401
-    except ImportError:
-        return False
-    os.environ.setdefault("MUJOCO_GL", "osmesa")
-    try:
         from physics_through_ai_eyes import mujoco_scenes as ms
         from physics_through_ai_eyes import synth_scenes as ss
         ms.render_frames(ss.make_scene(0))

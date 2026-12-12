@@ -18,7 +18,7 @@ No new GPU code. No Slurm, full-size GPU, real AIMO/MASK or gated database run h
 Tiny random Qwen2 exercised the existing MASK harness on CPU.
 The driver continued through an intentionally missing math input during a separate test.
 
-Five synthetic predictions passed. The rank-two completion interval included zero.
+Five synthetic predictions passed in constructed worlds only. The rank-two completion interval included zero.
 D-optimal selection helped in the planted two-trait world. Marginalising ability
 had a small benefit under correctly specified Gaussian noise. The physics gains
 assume calibrated video, a simple marker and known impact time or depth.
@@ -36,11 +36,15 @@ python cluster/refinement.py redraw runs/refinement-r4/SUMMARY.md
 [Depth](plots/physics_depth.png) · [Outliers](plots/physics_robust.png) · [Impact](plots/physics_bounce.png) · [Factors](plots/score_factors.png) · [Selection](plots/score_design.png) · [Uncertainty](plots/score_temper.png)
 ## physics_depth
 
+**estimator demo (synthetic)**
+
 Synthetic RGB • calibrated pinhole • 13 frames • exact depth for backprojection | 240 synthetic clips | supported
 
 Absolute speed error (m/s) Flat scale 0.43476 vs Backproject 0.00434. Oriented effect +0.43043, paired 98.33% CI [+0.41415, +0.44643].
 
 ## physics_robust
+
+**estimator demo (synthetic)**
 
 Synthetic RGB • calibrated pinhole • 13 frames • two uniformly misplaced detections | 240 synthetic clips | supported
 
@@ -48,11 +52,15 @@ Absolute speed error (m/s) Least squares 0.49811 vs Median slope 0.00788. Orient
 
 ## physics_bounce
 
+**estimator demo (synthetic)**
+
 Synthetic RGB • calibrated pinhole • 13 frames • known impact time, normal incidence | 240 synthetic clips | supported
 
 Absolute restitution error Adjacent 0.03877 vs Segment fits 0.00530. Oriented effect +0.03346, paired 98.33% CI [+0.02909, +0.03813].
 
 ## score_factors
+
+**estimator demo (synthetic)**
 
 Synthetic • 48 peers • 2 latent traits • 64 held-out items | 100 synthetic benchmarks | failed
 
@@ -60,11 +68,15 @@ Brier ALC Peer mean 0.22760 vs Rank two 0.22391. Oriented effect +0.00369, paire
 
 ## score_design
 
+**estimator demo (synthetic)**
+
 Synthetic • 48 peers • 2 latent traits • 64 held-out items | 100 synthetic benchmarks | supported
 
 Brier ALC Random 0.22391 vs D-optimal 0.20540. Oriented effect +0.01851, paired 98.33% CI [+0.01243, +0.02470].
 
 ## score_temper
+
+**estimator demo (synthetic)**
 
 Synthetic • Gaussian ability readings, known noise variance | 100 synthetic benchmarks | supported
 

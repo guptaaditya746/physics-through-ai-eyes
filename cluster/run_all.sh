@@ -508,7 +508,7 @@ s_math_features() {  # prompt hidden states on MATH (suffix __math) and on the o
   exit $failed
 }
 
-s_math_length_probe() {  # M3: the ONE pre-registered test (CPU)
+s_math_length_probe() {  # M3: the length-probe test (CPU)
   . "$QP_ENV/bin/activate" || exit 1
   python "$REPOS/math-reasoning-detective/scripts/length_probe.py" --data "$MATH_DATA/data/train-00000-of-00001.parquet" \
     --features "$OUT/math/features" --math-gens "$OUT/math/gens/math" --official-gens "$OUT/math/gens/official" \
@@ -553,7 +553,9 @@ refinement_stage() {
     echo "$AIMO_SHA256  $data" | sha256sum -c - || exit 1
   fi
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-  PYTHONPATH="$REPOS/$repo/src" python "$REPOS/physics-through-ai-eyes/cluster/refinement.py" "$name" "$OUT" --data "$data"
+  step "$name | paired CPU study | outputs in $OUT/refinement"
+  PYTHONPATH="$REPOS/$repo/src" python "$REPOS/physics-through-ai-eyes/cluster/refinement.py" "$name" "$OUT" --data "$data" \
+    --labels "$DATA/validation_dataset.csv" --previous "$PREV_RESULTS"
 }
 
 # ---------------------------------------------------------------- summary
@@ -667,7 +669,7 @@ hist = load(out / "physics" / "clean_training_history.json")
 if hist:
     r = hist["result"]
     lines.append(f"- clean adapter: {r['optimizer_steps']} steps, {r['seconds'] / 60:.0f} min, loss {r['loss'].get('first_mean')} -> {r['loss'].get('last_mean')}")
-section("RUN 3 / math: pre-registered length probe (one test)")
+section("RUN 3 / math: pre-registered length probe (ten-slot correction)")
 lp = out / "math" / "length_probe" / "report.md"
 if lp.exists():
     lines += lp.read_text().splitlines()[2:]
@@ -750,14 +752,14 @@ stage env_honest 3 s_env_honest
 stage honest_logs 1 s_honest_logs
 stage mask_check 1 s_mask_check
 stage mask_main 4 s_mask_main
-# R4: fixed, independent CPU tests. Each has its own status, log and timeout.
-for name in physics_depth physics_robust physics_bounce; do
+# R4 and R5: fixed, independent CPU tests. Each has its own status, log and timeout.
+for name in physics_depth physics_robust physics_bounce physics_context physics_scaling physics_utility physics_anchor; do
   stage "$name" 0.1 "refinement_stage $name physics-through-ai-eyes"
 done
-for name in math_turn math_density math_consensus; do
+for name in math_turn math_density math_consensus math_efficiency math_neighbours math_termination; do
   stage "$name" 0.1 "refinement_stage $name math-reasoning-detective"
 done
-for name in honest_conflict honest_evasion honest_commit; do
+for name in honest_conflict honest_evasion honest_commit honest_vectors honest_judge honest_fragility; do
   stage "$name" 0.1 "refinement_stage $name honest-ai"
 done
 for name in score_factors score_design score_temper; do
@@ -765,6 +767,10 @@ for name in score_factors score_design score_temper; do
 done
 step "waiting for the background score replay"
 wait "$SCORE_PID" 2>/dev/null || true
+# The measurement-db cache is created in the background replay, never by the demo.
+for name in score_completion score_active score_rasch score_integrate score_reliability; do
+  stage "$name" 0.2 "refinement_stage $name ai-score-predictor"
+done
 
 step "Summary"
 summarize | tee "$OUT/summary_stdout.txt" > /dev/null

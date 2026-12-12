@@ -91,3 +91,17 @@ the lower endpoint of the absolute-error reduction is at most zero.
 
 All three passed under idealised assumptions. No comparison to real videos or a VLM.
 Next, perturb the supplied depth or infer the impact time. See [R4 report](../runs/refinement-r4/SUMMARY.md).
+
+## R5 • 2026-12-12 • validation journal analyses, fixtures only
+
+R4 depth, robustness and bounce are **estimator demo (synthetic)**. The actual
+validation contrasts below bootstrap whole families and weight families equally.
+Fail for a nonpositive lower endpoint of the 99.29% paired interval.
+Missing journals mean no inference. No real impact labels were available.
+
+- `physics_context` tests a larger context benefit in 3D than 2D. Prior and depth change together.
+- `physics_scaling` tests extra sampling beyond three draws. Five must beat three, with the nested one-draw reference shown.
+- `physics_utility` tests choosing the sampled value maximising empirical MRA instead of the sample median.
+- `physics_anchor` tests within-family shared scale using other answers as oracle labels. The target label is withheld. Residual error need not be kinematic.
+
+R6 could separately intervene on depth and scale in identical clips.
