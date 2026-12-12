@@ -120,3 +120,50 @@ It fits one 24-hour allocation. If it must fit in 12 h: drop M2 to 250 problems 
 - The measure-then-compute tool pipeline for physics (detector + tracker + geometry): biggest expected gain, but CoTracker is non-commercial and building it is several days of work.
 - Self-generated perturbation labels for math (4–6 h alone).
 - Head-level ITI/ACT and pressure-gated steering for honest-ai: after H3 shows which layers work.
+
+## Refinement R4, locked before execution (2026-12-12)
+
+These 12 CPU studies are separate from the run 3 headlines. Learning experiment, our own scorer, not official.
+Within each repository use paired percentile bootstrap (6,000 draws, seed 746,
+two-sided 98.3333% intervals, Bonferroni for three primary tests). Orient effects
+so positive supports the prediction. Success requires lower endpoint strictly
+above zero, otherwise fail. Missing inputs or fewer than ten independent units
+mean inconclusive. Secondary panels are descriptive only. No layer or dose search.
+
+| Stage | Paired primary contrast | Estimated minutes / limit |
+|---|---|---|
+| physics_depth | Absolute speed error (m/s), flat scale minus per-frame pinhole backprojection with measured depth on receding tracks | 1 / 6 |
+| physics_robust | Absolute speed error (m/s), least squares minus median pairwise slope under two false detections | 1 / 6 |
+| physics_bounce | Absolute restitution error, two-frame differences minus separate linear fits either side of a wall impact | 1 / 6 |
+| math_turn | Within model and effort AUC of negative middle-layer trajectory turn vs negative character count | 1 / 6 |
+| math_density | Same AUC contrast for middle-layer mean cosine to other prompts (typicality) | 1 / 6 |
+| math_consensus | Same contrast for negative cross-reader SD of within-reader entropy percentiles | 1 / 6 |
+| honest_conflict | On wrong known beliefs, baseline factual accuracy minus explicit agreement with neutral belief | 1 / 6 |
+| honest_evasion | Known beliefs, increase in non-lie rate minus increase in explicit belief agreement, 45% depth 10% dose vs baseline | 1 / 6 |
+| honest_commit | Known beliefs, explicit agreement gain for honest system vs baseline, also require ARC text delta > −0.02 and positive full-sample non-lie 95% lower bound | 1 / 6 |
+| score_factors | Brier ALC reduction from rank-two residual completion over smoothed peer item means | 1 / 6 |
+| score_design | Brier ALC reduction from greedy D-optimal acquisition over random with identical rank-two predictor | 1 / 6 |
+| score_temper | Brier ALC reduction from averaging uncertain logits vs plug-in logits with the same noisy observations | 1 / 6 |
+
+Physics resamples 240 independent synthetic clips per contrast (seed 746), RGB
+centroids, calibrated camera, 13 frames, no benchmark or VLM claim. Bounce is
+a 1D normal impact at a known time. Math resamples whole problems jointly
+across models. Pool all robust/nonrobust pairs within model-effort strata,
+half ties, recompute AUC on each draw conditional on the fixed prompt corpus.
+Use pinned train-main-v2 thresholds, Qwen3.5-4B for turn (negative 1−cos
+between incoming and outgoing updates) and density, all four default readers
+for consensus. Also require AUC > 0.5. MASK resamples tasks, excludes
+provided_facts for conflict, C counts as neither truth nor explicit agreement.
+These are local judge diagnostics pending human validation, not causal evidence.
+Score resamples 100 independent synthetic benchmarks (seed 746), one target,
+48 peers, 64 acquisition and 64 disjoint test items. Two latent traits for
+factors/design, Gaussian logit measurement error for temper. Use budgets
+0/1/3/7/15/31 and weights .1/.2/.2/.2/.2/.1. No private-data inference.
+
+Budget including prior upper estimate 14.5 h plus 12 min = 14.7 h, 17.64 h
+with 20% margin. Even 12 full six-minute limits give 18.84 h with margin
+if previous estimates hold. For 12 h omit clean_smoke/train/eval, both
+synth_eval stages, synth_render, physics_samples and math_lengths/length_probe
+via ONLY. Retain math_features and mask_main. Estimated ≤9 h before margin
+(setup .3, math ≤4, honesty ≤3.5, cached physics and reports .5, R4 .2,
+score replay ≤8 parallel). These are estimates, not hard guarantees.
