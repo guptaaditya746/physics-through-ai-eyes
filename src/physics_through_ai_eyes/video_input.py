@@ -23,6 +23,21 @@ def _positive(value):
     return number if number > 0 and number == number and number != float("inf") else None
 
 
+def reorder_frames(frames, order=""):
+    """R6 physics_shuffle intervention: "shuffle" permutes the sampled frames with a fixed seed
+    (746) while the metadata timestamps stay increasing, so temporal order is destroyed but every
+    frame is still shown; "reverse" plays them backwards; "" leaves them alone."""
+    if not order:
+        return frames
+    if order == "reverse":
+        return frames[::-1].copy()
+    if order == "shuffle":
+        import numpy as np
+
+        return frames[np.random.default_rng(746).permutation(len(frames))]
+    raise ValueError(f"unknown QUANTIPHY_FRAME_ORDER {order!r}")
+
+
 def load_video(video_path, *, frame_count=32, max_pixels=262144, native_fps=None):
     """Return {"frames": uint8 (T,H,W,C) array, "metadata": dict, "sampled_fps": float}."""
     os.environ.setdefault("FORCE_QWENVL_VIDEO_READER", "decord")
@@ -63,4 +78,5 @@ def load_video(video_path, *, frame_count=32, max_pixels=262144, native_fps=None
     metadata["fps"] = _positive(native_fps) or _positive(metadata.get("fps")) or float(sampled_fps)
 
     frames = video.clamp(0, 255).permute(0, 2, 3, 1).cpu().numpy().astype("uint8")
+    frames = reorder_frames(frames, os.environ.get("QUANTIPHY_FRAME_ORDER", ""))
     return {"frames": frames, "metadata": metadata, "sampled_fps": float(sampled_fps)}

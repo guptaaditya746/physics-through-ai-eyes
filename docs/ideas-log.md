@@ -105,3 +105,26 @@ Missing journals mean no inference. No real impact labels were available.
 - `physics_anchor` tests within-family shared scale using other answers as oracle labels. The target label is withheld. Residual error need not be kinematic.
 
 R6 could separately intervene on depth and scale in identical clips.
+
+## R6 • 2026-12-12 • CPU dry run of the whole driver, three mechanism tests
+
+**Dry run.** `cluster/dry_run.sh` runs every stage of `run_all.sh` on CPU: local clones, an
+existing venv, no installs, tiny settings, a tiny random Qwen2 standing in for every math and
+honesty model, and FAKE QuantiPhy answers (label × log-normal noise, `QUANTIPHY_FAKE_VLM=1`)
+written through the real CSV loader, frame decoder, answer parser, journal and scorer. The
+previous run and measurement-db are fabricated fixtures. It found and we fixed: no figure and no
+paired comparison for any run-3 headline (P5 leak audit and P7 clean-adapter decisions were never
+computed), a length-probe crash when a model has no length variation under the cap, a
+math_termination crash instead of "inconclusive", empty headings in the summary. Fake numbers are
+never results.
+
+Locked before any R6 result (NEXT_RUN_PLAN.md, "R6 lock"; 10 physics slots, 99.5% intervals):
+
+- `physics_shuffle` (GPU, ~8 min): if the model reads motion from frame order, shuffling the 16
+  frames (timestamps kept) hurts speed/acceleration questions more than length questions.
+  Falsified by a nonpositive lower bound on the difference in MRA drop.
+- `physics_derivative`: differentiation amplifies error, so length questions score higher MRA
+  than speed/acceleration questions within the same families.
+- `physics_conformal`: within-family dependence breaks exchangeability; an 80% split-conformal
+  interval calibrated on random rows (siblings allowed) covers more than one calibrated on other
+  families only. A pass means naive row-split uncertainty is optimistic for new videos.

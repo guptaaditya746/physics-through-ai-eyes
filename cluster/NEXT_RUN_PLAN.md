@@ -288,3 +288,22 @@ R5 estimate 916 min. R6 adds 25 GPU min (shuffle inference 8 + honest_swap judge
 **19.1 h** with margin, inside 20 h and the 24 h allocation. The CPU dry run
 (`cluster/dry_run.sh`) adds nothing on the node. For 12 h, additionally omit
 physics_shuffle (it needs the GPU) and keep the CPU stages.
+
+### R6 as built (after the lock; implementation only, rules unchanged)
+
+- The two GPU parts are separate driver stages so a GPU failure cannot hide the analysis:
+  `physics_shuffle_infer` (writes `physics/shuffle_ctx_f16_p262144`, limit 0.5 h) feeds
+  `physics_shuffle`; `honest_swap_judge` (`honest-ai/scripts/judge_swap.py`, writes
+  `honest-ai/judge_swap.jsonl`, limit 0.5 h) feeds `honest_swap`.
+- `math_shared` scores rows by other MODELS' rows only (all efforts of the same model excluded), so
+  the score is constant within (model, problem) and the within-model permutation is exact. This
+  was fixed in the lock text before any result.
+- **CPU dry run of the whole driver:** `DRY_VENV=<venv> bash cluster/dry_run.sh` (opt-in test:
+  `DRY_RUN_VENV=<venv> pytest tests/test_dry_run.py`). It runs all 61 stages with local clones,
+  no installs, a tiny random Qwen2 in place of every math/honesty model, FAKE QuantiPhy answers
+  (label × noise) through the real loaders/parsers/scorer, fake LoRA training, and fabricated
+  previous-run journals and measurement-db tree. Exit 75 = documented skip (physics_official,
+  honest_logs without inspect_ai). Before fixes: 50 stages, 2 failed (math_length_probe,
+  math_termination) and four silent gaps (no run-3 figure, no run-3 paired comparison so P5/P7
+  were never decided, empty summary headings, refinement captions not marking fake inputs).
+  After fixes: 61 stages, 0 failed, 2 skipped, 35 figures, about 4 min on 4 CPUs.

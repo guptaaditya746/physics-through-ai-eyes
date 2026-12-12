@@ -13,7 +13,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from paired_compare import PAIRS, load, paired  # noqa: E402
+from paired_compare import available, load, paired  # noqa: E402
 from plot_results import CATEGORIES, GRID, REF, SERIES, TEXT, TEXT2, _header, _save, _style  # noqa: E402
 
 
@@ -22,14 +22,16 @@ def _short(name):
     return name.replace("ctx_", "ctx ").replace("q_", "q   ").replace("f16", "16f").replace("f32", "32f").replace("f48", "48f")
 
 
-def fig_physics_effects(plt, run, folder, reps):
+def fig_physics_effects(plt, run, folder, reps, previous=None):
     physics = run / "physics"
     rows = []
-    for a, b, label in PAIRS:
-        fa, fb = physics / a / "score.json", physics / b / "score.json"
-        if fa.exists() and fb.exists():
+    for a, b, label, fa, fb in available(run, previous):
+        try:
             rows.append((a, b, label) + paired(load(fa), load(fb), reps))
-    settings = sorted(p.parent.name for p in physics.glob("*/score.json") if not p.parent.name.endswith("adapter"))
+        except ValueError as error:  # e.g. different row sets
+            print(f"  \033[33m⚠ {label}: {error}\033[0m")
+    settings = sorted(p.parent.name for p in physics.glob("*/score.json")
+                      if not p.parent.name.endswith("adapter") and not p.parent.name.startswith("synthtest"))
     if not rows or not settings:
         print("  \033[33m⚠ physics effects skipped: no per-row scores\033[0m")
         return
@@ -45,6 +47,8 @@ def fig_physics_effects(plt, run, folder, reps):
             colour, text = SERIES[0], f"context  {_short(a).split(' ', 1)[1].strip()}"
         elif label.startswith("distilled"):
             colour, text = SERIES[2], "LoRA vs base (ctx 32f 262k)"
+        elif label.startswith(("P3", "P5", "P7", "clean")):
+            colour, text = SERIES[1], label
         else:
             colour, text = SERIES[3], label.replace(" (context)", "").replace(" (context, 32 frames)", "")
         ax1.plot([lo, hi], [y, y], color=colour, lw=2.2, solid_capstyle="round")
@@ -61,12 +65,13 @@ def fig_physics_effects(plt, run, folder, reps):
     ax1.set_yticklabels(labels[::-1][::-1], fontsize=8)
     ax1.grid(axis="y", visible=False)
     ax1.set_xlabel("Δ average MRA, A − B (paired bootstrap 95% CI)")
-    ax1.set_title("A  Paired effects on the same 158 rows", loc="left")
+    ax1.set_title("A  Paired effects, A and B on identical rows", loc="left")
     handles = [plt.Line2D([], [], color=SERIES[0], marker="o", label="prior+depth context vs question only"),
                plt.Line2D([], [], color=SERIES[0], ls="--", alpha=0.6, label="mean context effect (6 pairs)"),
                plt.Line2D([], [], color=SERIES[2], marker="o", label="distilled LoRA vs base"),
-               plt.Line2D([], [], color=SERIES[3], marker="o", label="frames / pixels")]
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.89), ncol=4, fontsize=7.5)
+               plt.Line2D([], [], color=SERIES[3], marker="o", label="frames / pixels"),
+               plt.Line2D([], [], color=SERIES[1], marker="o", label="run 3 (rendered-test rows where named)")]
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.89), ncol=3, fontsize=7.5)
 
     # B: heatmap, settings x categories, sequential single hue
     from matplotlib.colors import LinearSegmentedColormap
@@ -186,13 +191,14 @@ def main(argv=None):
     parser.add_argument("run_dir", type=pathlib.Path)
     parser.add_argument("--figures", type=pathlib.Path, required=True)
     parser.add_argument("--reps", type=int, default=4000)
+    parser.add_argument("--previous", type=pathlib.Path, help="previous run folder (run-3 comparisons)")
     args = parser.parse_args(argv)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     _style(plt)
     print("\033[1;36m▶ extra figures\033[0m")
-    fig_physics_effects(plt, args.run_dir, args.figures, args.reps)
+    fig_physics_effects(plt, args.run_dir, args.figures, args.reps, args.previous)
     fig_honest_tradeoff(plt, args.run_dir, args.figures)
 
 

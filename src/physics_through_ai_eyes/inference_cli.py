@@ -69,6 +69,12 @@ def main(argv=None):
           f"context={'prior+depth' if args.with_context else 'question only'} "
           f"adapter={args.adapter or 'none'} samples={args.samples} bare_numbers={'accepted' if args.accept_bare_number else 'rejected'}",
           flush=True)
+    from . import dry_run
+    if dry_run.enabled():  # CPU dry run of the cluster driver: FAKE answers, see dry_run.py
+        key = f"{output.parent.name}|{args.with_context}|{args.frames}|{args.samples}|{args.adapter or ''}"
+        mi = dry_run.install_fake_inference(args.questions_csv, key)
+        load_model, predict_rows = mi.load_model, mi.predict_rows
+        print("QUANTIPHY_FAKE_VLM is set: answers are FAKE (label x noise), not model outputs", flush=True)
     model, processor = load_model(args.base_model, args.adapter, device=args.device, dtype=args.dtype)
     predictions = predict_rows(rows, model, processor, journal_path=journal,
                                require_unit=not args.accept_bare_number,

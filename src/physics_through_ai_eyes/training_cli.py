@@ -26,6 +26,13 @@ def build_parser():
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
+    from . import dry_run
+    if dry_run.enabled():  # CPU dry run: a FAKE history and placeholder adapter, no model
+        rows = len(json.loads(open(args.training_json, encoding="utf-8").read()))
+        result = dry_run.fake_training(args.output_dir, args.max_steps, rows)
+        print(json.dumps(result, indent=2))
+        print("QUANTIPHY_FAKE_VLM is set: training was FAKED")
+        return 0
     from .training import train_lora
 
     result = train_lora(

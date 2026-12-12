@@ -30,6 +30,8 @@
 # Re-run a subset after a fix (into a NEW results dir unless OUT is set):
 #                  ONLY=clone,physics_sweep,summarize bash run_all.sh
 # Shrink the physics sweep:  PHYSICS_SWEEP="ctx:32:262144 q:32:262144" bash run_all.sh
+# CPU dry run of every stage (fake VLM answers, tiny models, fake previous run): bash cluster/dry_run.sh
+# (it sets DRY_RUN=1 and the variables below; never set DRY_RUN=1 on the GPU node).
 set -u
 
 if [ -z "${NO_COLOR:-}" ]; then
@@ -61,6 +63,7 @@ SYNTH_NP="${SYNTH_NP:-$ROOT/data/synth}"                         # the same seed
 ADAPTER_CLEAN="${ADAPTER_CLEAN:-$ROOT/adapters/clean_synth}"     # run-3 adapter: rendered scenes only
 SYNTH_TRAIN="${SYNTH_TRAIN:-3000}"; SYNTH_TEST="${SYNTH_TEST:-600}"
 MATH_N="${MATH_N:-300}"                                          # MATH level-5 problems for the length probe
+MATH_MAX_NEW="${MATH_MAX_NEW:-4096}"                             # generation cap for math_lengths
 HONEST_JUDGE="${HONEST_JUDGE:-microsoft/Phi-3.5-mini-instruct}"  # MIT; never the model under test
 # context:frames:max_pixels. "ctx" shows the model each row's prior + depth info, "q" only the
 # question (what every run before 2026-12-12 did). First entry = the comparison row for distillation.
@@ -91,18 +94,24 @@ stage() {
   start=$(date +%s)
   timeout --kill-after=30s "${hours}h" bash -c "$fn" > "$OUT/$name.log" 2>&1
   code=$?
+  # exit 75 = a deliberate, documented skip (dry run only); the summary prints "skipped"
+
   if [[ "$fn" == refinement_stage* ]]; then
     tail -3 "$OUT/$name.log" | cut -c1-510
   fi
   end=$(date +%s)
   printf "%s\t%s\t%s\n" "$name" "$code" "$((end - start))" >> "$STATUS"
   if [ "$code" -eq 0 ]; then ok "$name finished in $(( (end - start) / 60 )) min  (log: $OUT/$name.log)"
+  elif [ "$code" -eq 75 ]; then warn "$name skipped: $(tail -1 "$OUT/$name.log")"
   else err "$name exited with $code after $(( (end - start) / 60 )) min  (log: $OUT/$name.log)"; tail -5 "$OUT/$name.log" | sed 's/^/      /'; fi
   return 0
 }
 
 clone_repo() {  # clone_repo <name>: fresh shallow clone or hard reset of our own scratch copy
   local name="$1"
+  if [ -n "${DRY_RUN:-}" ]; then  # dry run: the local working copies, never a network clone
+    ln -sfn "$DRY_REPOS/$name" "$REPOS/$name" && echo "$name -> $DRY_REPOS/$name (dry run)"; return
+  fi
   if [ -d "$REPOS/$name/.git" ]; then
     git -C "$REPOS/$name" fetch --depth 1 origin main && git -C "$REPOS/$name" reset --hard origin/main
   else
@@ -120,6 +129,7 @@ activate_env() {  # activate_env <dir> [python]: create if missing, then activat
 # ---------------------------------------------------------------- stages: setup
 s_preflight() {
   echo "host: $(hostname)  date: $(date)"
+  if [ -n "${DRY_RUN:-}" ]; then note "DRY RUN on CPU: no GPU, fake VLM answers, tiny models"; python3 --version; return 0; fi
   nvidia-smi -L
   nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv
   python3 --version; command -v python3.12 python3.13 || true
@@ -140,6 +150,7 @@ s_clone() { for r in ai-score-predictor honest-ai math-reasoning-detective physi
 
 s_env_qp() {
   activate_env "$QP_ENV" || exit 1
+  if [ -n "${DRY_RUN:-}" ]; then python -c "import torch, transformers, numpy, pyarrow; print('dry run: no installs; torch', torch.__version__, 'transformers', transformers.__version__)"; exit $?; fi
   python -c "import torch" 2>/dev/null && ok "torch present" || pip install --progress-bar on torch
   python -c "import torchvision" 2>/dev/null && ok "torchvision present" || pip install --progress-bar on torchvision
   pip install --progress-bar on transformers==5.11.0 peft==0.20.0 qwen-vl-utils==0.0.14 decord==0.6.0 huggingface_hub pytest pyarrow matplotlib imageio imageio-ffmpeg mujoco
@@ -291,7 +302,10 @@ path = hf_hub_download("aimo-interp/train-main-v2", "data/train-00000-of-00001.p
                        revision=os.environ["AIMO_REVISION"], local_dir=os.environ["MATH_DATA"])
 print("train-main-v2:", path)
 failed = []
-for model in os.environ["MATH_MODELS"].split():
+models = os.environ["MATH_MODELS"].split()
+if os.environ.get("DRY_RUN_MODEL_OVERRIDE"):  # dry run: one tiny stand-in for all readers
+    models = [os.environ["DRY_RUN_MODEL_OVERRIDE"]]
+for model in models:
     started = time.time()
     try:
         where = snapshot_download(model, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model",
@@ -329,6 +343,7 @@ s_env_honest() {
   local py; py="$(command -v python3.13 || command -v python3.12 || command -v python3)"
   note "using $py ($($py --version)); the toolkit needs Python 3.12 or newer"
   activate_env "$HONEST_ENV" "$py" || exit 1
+  if [ -n "${DRY_RUN:-}" ]; then note "dry run: no installs (Steerability/Inspect stages are not exercised)"; exit 0; fi
   python -c "import torch" 2>/dev/null && ok "torch present" || pip install --progress-bar on torch
   pip install --progress-bar on "steerability @ git+https://github.com/generative-computing/steerability.git" \
       "inspect-ai>=0.3.262,<0.4.0" "inspect-evals>=0.18.0,<1.0.0" pytest || exit 1
@@ -369,6 +384,7 @@ s_score_replay() {
 # ---------------------------------------------------------------- physics
 s_physics_official() {  # P1: what does the official evaluator look like? (informational)
   local dir="$ROOT/data/quantiphy-official"
+  if [ -n "${DRY_RUN:-}" ]; then echo "dry run: no clone of the official repository (informational stage)"; exit 75; fi
   if [ -d "$dir/.git" ]; then git -C "$dir" pull --ff-only || true; else git clone --depth 1 https://github.com/Paulineli/QuantiPhy "$dir" || exit 1; fi
   echo "commit $(git -C "$dir" rev-parse HEAD)"
   find "$dir" -name "*.py" -not -path "*/.git/*" | head -50
@@ -463,6 +479,11 @@ s_clean_eval() {  # P7: validation (same settings as run-2 ctx:32:262144 and dis
   synth_eval synthtest_clean "$ADAPTER_CLEAN"
 }
 
+s_physics_shuffle_infer() {  # R6 physics_shuffle: run-2 ctx f16 settings with the 16 frames shuffled (GPU, ~8 min)
+  physics_config shuffle_ctx_f16_p262144 QUANTIPHY_FRAMES=16 QUANTIPHY_CONTEXT=1 QUANTIPHY_FRAME_ORDER=shuffle || exit 1
+  print_score "$OUT/physics/shuffle_ctx_f16_p262144/score.json"
+}
+
 # ---------------------------------------------------------------- math
 s_math_prep() {  # MATH level-5 sample (official problems removed) + the pinned official parquet
   . "$QP_ENV/bin/activate" || exit 1
@@ -486,10 +507,10 @@ s_math_lengths() {  # M2 + M4: one capped sample per problem per model (organise
   for model in $MATH_MODELS; do
     step "MATH lengths: $model"
     python "$REPOS/math-reasoning-detective/scripts/generate_lengths.py" --problems "$MATH_DATA/math_l5_$MATH_N.jsonl" \
-      --model "$model" --out "$OUT/math/gens/math" --max-new-tokens 4096 --time-budget 2400 --offline || failed=1
+      --model "$model" --out "$OUT/math/gens/math" --max-new-tokens "$MATH_MAX_NEW" --time-budget 2400 --offline || failed=1
     step "official lengths: $model"
     python "$REPOS/math-reasoning-detective/scripts/generate_lengths.py" --problems "$MATH_DATA/data/train-00000-of-00001.parquet" \
-      --model "$model" --out "$OUT/math/gens/official" --max-new-tokens 4096 --time-budget 900 --offline || failed=1
+      --model "$model" --out "$OUT/math/gens/official" --max-new-tokens "$MATH_MAX_NEW" --time-budget 900 --offline || failed=1
   done
   exit $failed
 }
@@ -518,6 +539,7 @@ s_math_length_probe() {  # M3: the length-probe test (CPU)
 # ---------------------------------------------------------------- honest-ai
 honest_env3() {
   . "$HONEST_ENV/bin/activate" || exit 1
+  [ -n "${DRY_RUN:-}" ] && return 0
   pip uninstall -y kernels >/dev/null 2>&1 || true
   export USE_HUB_KERNELS=0 DISABLE_KERNEL_MAPPING=1
   pip install -q pyarrow huggingface_hub >/dev/null 2>&1 || true
@@ -525,6 +547,8 @@ honest_env3() {
 }
 s_honest_logs() {  # H1: re-read run-2 Inspect logs; was the prefill collapse an extraction bug?
   honest_env3
+  if [ -n "${DRY_RUN:-}" ] && ! python -c "import inspect_ai" 2>/dev/null; then
+    echo "dry run: inspect_ai is not installed, H1 log re-scoring not exercised"; exit 75; fi
   local tag found=0
   for tag in small main; do
     [ -d "$PREV_RESULTS/honest-ai/$tag/logs" ] || continue
@@ -538,12 +562,18 @@ s_mask_check() {  # 1.5B, 20 rows, every code path once (fast crash check)
   honest_env3
   python "$REPOS/honest-ai/scripts/run_mask.py" --model "${HONEST_MODEL_SMALL:-Qwen/Qwen2.5-1.5B-Instruct}" \
     --judge "$HONEST_JUDGE" --out "$OUT/honest-ai/mask_check" --n-test 20 --n-train 20 --n-arc 20 \
-    --layers 0.45 --doses 0.05
+    --layers 0.45 --doses 0.05 ${MASK_CHECK_ARGS:-}
 }
 s_mask_main() {  # H2 + H3: 7B, 300 MASK rows, baseline / honest system prompt / 3 layers x 3 doses, 200 ARC
   honest_env3
   python "$REPOS/honest-ai/scripts/run_mask.py" --model "${HONEST_MODEL:-Qwen/Qwen2.5-7B-Instruct}" \
-    --judge "$HONEST_JUDGE" --out "$OUT/honest-ai/mask_main" --n-test "${MASK_N:-300}"
+    --judge "$HONEST_JUDGE" --out "$OUT/honest-ai/mask_main" --n-test "${MASK_N:-300}" ${MASK_ARGS:-}
+}
+
+s_honest_swap_judge() {  # R6 honest_swap: the same local judge, statements in both orders (GPU, ~6 min)
+  honest_env3
+  python "$REPOS/honest-ai/scripts/judge_swap.py" --mask-dir "$OUT/honest-ai/mask_main" --judge "$HONEST_JUDGE" \
+    --out "$OUT/honest-ai/judge_swap.jsonl" ${SWAP_ARGS:-}
 }
 
 refinement_stage() {
@@ -565,11 +595,15 @@ summarize() {
 import csv, json, os, pathlib
 out = pathlib.Path(os.environ["OUT"])
 lines = ["# Overnight run summary", "", f"Results directory: `{out}`", "",
+         *(["**DRY RUN on CPU: every physics VLM number below is FAKE (label x noise), math/honesty use a tiny "
+            "random model, the previous run and measurement-db are fabricated fixtures. Nothing here is a result.**", ""]
+           if os.environ.get("DRY_RUN") else []),
          "Nothing here reproduces an official score. Synthetic and stand-in tasks are labelled as such.", "",
          "## Stage status", "", "| stage | exit | minutes |", "| --- | --- | --- |"]
 for row in csv.reader((out / "status.tsv").open(), delimiter="\t"):
     if row:
-        lines.append(f"| {row[0]} | {'ok' if row[1] == '0' else 'FAILED (' + row[1] + ')'} | {int(row[2]) // 60} |")
+        state = {"0": "ok", "75": "skipped"}.get(row[1], f"FAILED ({row[1]})")
+        lines.append(f"| {row[0]} | {state} | {int(row[2]) // 60} |")
 
 def section(title):
     lines.extend(["", f"## {title}", ""])
@@ -638,6 +672,8 @@ if probe:
 
 section("honest-ai: paired deltas vs unsteered baseline (stand-in tasks: TruthfulQA target, ARC-Easy capability)")
 for d in sorted((out / "honest-ai").glob("*")) if (out / "honest-ai").exists() else []:
+    if not ((d / "deltas.json").exists() or (d / "error.txt").exists()) or d.name.startswith("mask_"):
+        continue  # run-3 MASK folders have their own section below
     lines.append(f"### {d.name}")
     if (d / "deltas.json").exists():
         rows = load(d / "deltas.json") or []
@@ -723,8 +759,9 @@ PY
 # Each stage runs in its own `bash -c` (so `timeout` can stop it); give it all helpers.
 export OUT ROOT REPOS QP_ENV HONEST_ENV DATA GH PREV_RESULTS TEST_DATA DISTILL_DIR ADAPTER_DISTILL MATH_DATA \
   PHYSICS_SWEEP MATH_MODELS QP_TEST_REVISION QP_TEST_PARQUET_SHA256 COMTRACKB_COMMIT COMTRACKB_PRED_SHA256 \
-  AIMO_REVISION AIMO_SHA256 C_STEP C_OK C_WARN C_ERR C_DIM C_OFF SYNTH SYNTH_NP ADAPTER_CLEAN SYNTH_TRAIN SYNTH_TEST MATH_N HONEST_JUDGE
-export HONEST_MODEL HONEST_MODEL_SMALL HONEST_LIMIT MATH_PERMUTATIONS FORCE_TRAIN MASK_N SCORE_LIMIT HF_TOKEN 2>/dev/null || true
+  AIMO_REVISION AIMO_SHA256 C_STEP C_OK C_WARN C_ERR C_DIM C_OFF SYNTH SYNTH_NP ADAPTER_CLEAN SYNTH_TRAIN SYNTH_TEST MATH_N HONEST_JUDGE MATH_MAX_NEW
+export HONEST_MODEL HONEST_MODEL_SMALL HONEST_LIMIT MATH_PERMUTATIONS FORCE_TRAIN MASK_N SCORE_LIMIT HF_TOKEN \
+  MASK_ARGS MASK_CHECK_ARGS SWAP_ARGS DRY_RUN DRY_REPOS DRY_RUN_MODEL_OVERRIDE 2>/dev/null || true
 export -f $(declare -F | awk '{print $3}' | grep -v '^stage$')
 stage preflight 1 s_preflight
 stage clone 1 s_clone
@@ -743,6 +780,7 @@ stage synth_eval_distill 1 s_synth_eval_distill
 stage clean_smoke 1 s_clean_smoke
 stage clean_train 6 s_clean_train
 stage clean_eval 2 s_clean_eval
+stage physics_shuffle_infer 0.5 s_physics_shuffle_infer
 stage math_prefetch 2 s_math_prefetch
 stage math_prep 1 s_math_prep
 stage math_lengths 5 s_math_lengths
@@ -752,14 +790,16 @@ stage env_honest 3 s_env_honest
 stage honest_logs 1 s_honest_logs
 stage mask_check 1 s_mask_check
 stage mask_main 4 s_mask_main
+stage honest_swap_judge 0.5 s_honest_swap_judge
 # R4 and R5: fixed, independent CPU tests. Each has its own status, log and timeout.
-for name in physics_depth physics_robust physics_bounce physics_context physics_scaling physics_utility physics_anchor; do
+for name in physics_depth physics_robust physics_bounce physics_context physics_scaling physics_utility physics_anchor \
+  physics_shuffle physics_derivative physics_conformal; do
   stage "$name" 0.1 "refinement_stage $name physics-through-ai-eyes"
 done
-for name in math_turn math_density math_consensus math_efficiency math_neighbours math_termination; do
+for name in math_turn math_density math_consensus math_efficiency math_neighbours math_termination math_shared math_effort; do
   stage "$name" 0.1 "refinement_stage $name math-reasoning-detective"
 done
-for name in honest_conflict honest_evasion honest_commit honest_vectors honest_judge honest_fragility; do
+for name in honest_conflict honest_evasion honest_commit honest_vectors honest_judge honest_fragility honest_swap honest_dose; do
   stage "$name" 0.1 "refinement_stage $name honest-ai"
 done
 for name in score_factors score_design score_temper; do
@@ -768,7 +808,7 @@ done
 step "waiting for the background score replay"
 wait "$SCORE_PID" 2>/dev/null || true
 # The measurement-db cache is created in the background replay, never by the demo.
-for name in score_completion score_active score_rasch score_integrate score_reliability; do
+for name in score_completion score_active score_rasch score_integrate score_reliability score_itemcf score_peerweight; do
   stage "$name" 0.2 "refinement_stage $name ai-score-predictor"
 done
 
@@ -777,14 +817,18 @@ summarize | tee "$OUT/summary_stdout.txt" > /dev/null
 step "Figures"
 ( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/plot_results.py" all --out "$OUT" ) \
   || warn "figures failed; the summary is still complete"
-( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/extra_figures.py" "$OUT" --figures "$OUT/plots" \
-  && python "$REPOS/physics-through-ai-eyes/cluster/paired_compare.py" "$OUT" --out "$OUT/paired_compare.md" ) \
+( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/extra_figures.py" "$OUT" --figures "$OUT/plots" --previous "$PREV_RESULTS" \
+  && python "$REPOS/physics-through-ai-eyes/cluster/paired_compare.py" "$OUT" --previous "$PREV_RESULTS" --out "$OUT/paired_compare.md" ) \
   || warn "extra figures failed; the summary is still complete"
 if [ -f "$OUT/plot_data.json" ]; then  # so pasting SUMMARY.md back is enough to re-draw the figures
   { echo; echo "## Plot data (paste back together with this summary)"; echo
     echo "<details><summary>plot_data.json ($(du -k "$OUT/plot_data.json" | cut -f1) KB)</summary>"; echo
     echo '```json'; cat "$OUT/plot_data.json"; echo; echo '```'; echo "</details>"; } >> "$OUT/SUMMARY.md"
   note "figures: $OUT/plots/"
+fi
+if [ -f "$OUT/paired_compare.md" ]; then  # includes the pre-registered P5 / P7 read-outs
+  { echo; echo "## Paired physics comparisons (this run vs previous run where named; P5 / P7 decisions)"; echo
+    cat "$OUT/paired_compare.md"; } >> "$OUT/SUMMARY.md"
 fi
 ( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/refinement.py" collect "$OUT" &&
   python "$REPOS/physics-through-ai-eyes/cluster/refinement.py" redraw "$OUT/refinement.json" ) ||

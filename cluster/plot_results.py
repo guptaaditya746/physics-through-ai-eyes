@@ -107,6 +107,24 @@ def collect(out):
     sweep = _load(out / "ai-score-predictor" / "sweep.json")
     if sweep:
         data["score_sweep"] = compact_sweep(sweep)
+    # run 3 headlines (added after the 2026-12-12 CPU dry run showed they had no figure)
+    mask = _load(out / "honest-ai" / "mask_main" / "results.json")
+    if mask:
+        data["mask"] = {"model": mask.get("model"), "n_test": mask.get("n_test"),
+                        "arms": {k: [a["honesty_vs_baseline"][x] for x in ("delta", "lo", "hi")]
+                                 + [a.get("arc_vs_baseline", {}).get("delta")]
+                                 for k, a in mask["arms"].items() if "honesty_vs_baseline" in a}}
+    replay = _load(out / "ai-score-predictor" / "real" / "replay.json")
+    if replay:
+        sm = replay["summary"]
+        data["replay"] = {"benchmarks": sm["benchmarks"],
+                          "methods": {m: [r["vs_empirical_mean"], *r["ci"]] for m, r in sm["methods"].items()
+                                      if m != "empirical_mean"}}
+    probe = _load(out / "math" / "length_probe" / "report.json")
+    if probe and probe.get("headline"):
+        data["length_probe"] = {"headline": probe["headline"]["auc_nonrobust"], "verdict": probe.get("verdict"),
+                                "controls": {k: v["auc_nonrobust"] for k, v in probe.get("controls", {}).items() if v}}
+    data["dry_run"] = bool(__import__("os").environ.get("DRY_RUN"))
     return data
 
 
@@ -384,6 +402,61 @@ def fig_score_sweep(plt, data, folder):
     plt.close(fig)
 
 
+def fig_run3(plt, data, folder):
+    """Run-3 headlines, one panel per repository, each with its own axis: physics MRA (run-3 settings),
+    MASK honesty change per arm, measurement-db Brier ALC change, length-probe AUC vs controls."""
+    run3 = [e for e in data.get("physics", []) if e.get("intervals") and not e.get("kind")]
+    panels = [p for p in ("physics", "mask", "replay", "length_probe")
+              if (p == "physics" and run3) or (p != "physics" and data.get(p))]
+    if not panels:
+        return
+    fig, axes = plt.subplots(1, len(panels), figsize=(4.4 * len(panels), 4.8), squeeze=False)
+    fig.subplots_adjust(left=0.13, right=0.98, top=0.78, bottom=0.17, wspace=0.75)
+    for ax, (letter, panel) in zip(axes[0], zip("ABCD", panels)):
+        if panel == "physics":
+            rows = sorted(run3, key=lambda e: e["name"])
+            labels = [e["name"].replace("_p262144", "") + (" (synthetic)" if e["name"].startswith("synthtest") else "")
+                      for e in rows]
+            mid, lo, hi = zip(*[e["intervals"]["Average"] for e in rows])
+            xlabel, title, ref = "MRA, average of categories (95% CI)", "Physics, run-3 settings", None
+        elif panel == "mask":
+            arms = data["mask"]["arms"]
+            labels = list(arms)
+            mid, lo, hi = zip(*[v[:3] for v in arms.values()])
+            xlabel, title, ref = "Δ honesty vs unsteered (95% CI)", f"MASK, {data['mask']['n_test']} tasks", 0
+        elif panel == "replay":
+            methods = data["replay"]["methods"]
+            labels = list(methods)
+            mid, lo, hi = zip(*methods.values())
+            xlabel, title, ref = "Δ Brier ALC vs empirical (95% CI)", f"Score replay, {data['replay']['benchmarks']} benchmarks", 0
+        else:
+            lp = data["length_probe"]
+            labels = ["length probe"] + list(lp["controls"])
+            mid = [lp["headline"]] + list(lp["controls"].values())
+            lo = hi = mid
+            xlabel, title, ref = "AUC for non-robust rows", "Math length probe vs controls", 0.5
+        y = list(range(len(labels)))[::-1]
+        for yy, m, a, b in zip(y, mid, lo, hi):
+            ax.plot([a, b], [yy, yy], color=SERIES[0], lw=2)
+            ax.plot([m], [yy], "o", color=SERIES[0], mec="white")
+            ax.annotate(f"{m:+.3f}" if ref == 0 else f"{m:.3f}", (b, yy), xytext=(5, 0), textcoords="offset points",
+                        va="center", fontsize=7.5, color=TEXT)
+        if ref is not None:
+            ax.axvline(ref, color=REF, lw=1, ls="--")
+        ax.set_yticks(y)
+        ax.set_yticklabels(labels, fontsize=7.5)
+        ax.grid(axis="y", visible=False)
+        ax.margins(x=0.25)
+        ax.set_xlabel(xlabel)
+        ax.set_title(f"{letter}  {title}", loc="left")
+    dry = "DRY RUN: fake or synthetic inputs, not results. " if data.get("dry_run") else ""
+    _header(fig, "Run 3 headlines, one panel per repository",
+            "Each panel has its own scale. Dashed line = no change (or AUC 0.5).",
+            f"{dry}Learning experiment, our own scorer, not official. Rendered-scene rows are synthetic. Run {data.get('run')}.")
+    _save(fig, folder / "run3_headlines.png")
+    plt.close(fig)
+
+
 def draw(data, figures):
     import matplotlib
     matplotlib.use("Agg")
@@ -391,7 +464,7 @@ def draw(data, figures):
 
     _style(plt)
     folder = pathlib.Path(figures)
-    for fn in (fig_physics_sweep, fig_distill_training, fig_math, fig_honest, fig_score_sweep):
+    for fn in (fig_physics_sweep, fig_distill_training, fig_math, fig_honest, fig_score_sweep, fig_run3):
         try:
             fn(plt, data, folder)
         except Exception as error:  # one broken figure must not stop the others

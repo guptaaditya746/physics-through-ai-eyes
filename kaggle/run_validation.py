@@ -8,7 +8,10 @@ score.json and settings.json.
 Optional environment variables: QUANTIPHY_DTYPE (auto/bf16/fp16), QUANTIPHY_STRICT=1 (reject bare
 numbers), QUANTIPHY_ADAPTER (PEFT adapter directory), QUANTIPHY_FRAMES (even frame count, default 32),
 QUANTIPHY_MAX_PIXELS (per-frame pixel budget, default 262144), QUANTIPHY_CONTEXT=1 (show the model each
-row's prior and depth info; runs before 2026-12-12 did not), QUANTIPHY_SAMPLES=N (median of N sampled answers).
+row's prior and depth info; runs before 2026-12-12 did not), QUANTIPHY_SAMPLES=N (median of N sampled answers),
+QUANTIPHY_OFFLINE_DATA=1 (use the existing validation folder), QUANTIPHY_FRAME_ORDER=shuffle|reverse
+(R6 temporal-order intervention), QUANTIPHY_FAKE_VLM=1 (CPU dry run only:
+FAKE answers from the labels, see src/physics_through_ai_eyes/dry_run.py).
 """
 import csv
 import json
@@ -30,7 +33,9 @@ def run(*command):
 
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
-    run("nvidia-smi")
+    fake = os.environ.get("QUANTIPHY_FAKE_VLM", "") not in ("", "0")  # CPU dry run (cluster/dry_run.sh)
+    if not fake:
+        run("nvidia-smi")
     if not os.environ.get("QUANTIPHY_SKIP_INSTALL"):
         # Keep the existing torch; install only what the video path needs.
         run(sys.executable, "-m", "pip", "install",
@@ -39,6 +44,8 @@ def main():
         run(sys.executable, "-m", "pip", "install", "--no-deps",
             "git+https://github.com/guptaaditya746/physics-through-ai-eyes.git")
 
+    if fake:
+        print("QUANTIPHY_FAKE_VLM is set: FAKE answers, no model, no GPU", flush=True)
     import torch
     import transformers
     print("torch", torch.__version__, "transformers", transformers.__version__,
@@ -46,7 +53,8 @@ def main():
     from huggingface_hub import snapshot_download
     from physics_through_ai_eyes.answer_contract import requested_unit
 
-    snapshot_download("PaulineLi/QuantiPhy-validation", repo_type="dataset", local_dir=str(DATA))
+    if not (os.environ.get("QUANTIPHY_OFFLINE_DATA") and (DATA / "validation_dataset.csv").exists()):
+        snapshot_download("PaulineLi/QuantiPhy-validation", repo_type="dataset", local_dir=str(DATA))
 
     # A few published validation questions state no unit. Give "...diameter..." rows the
     # metre unit the test-set wording uses; drop any other unit-less row and say so.
@@ -92,7 +100,7 @@ def main():
         command += ["--samples", os.environ["QUANTIPHY_SAMPLES"]]
     settings = {key: os.environ.get(key) for key in (
         "QUANTIPHY_DTYPE", "QUANTIPHY_STRICT", "QUANTIPHY_ADAPTER", "QUANTIPHY_FRAMES", "QUANTIPHY_MAX_PIXELS",
-        "QUANTIPHY_CONTEXT", "QUANTIPHY_SAMPLES")}
+        "QUANTIPHY_CONTEXT", "QUANTIPHY_SAMPLES", "QUANTIPHY_FAKE_VLM", "QUANTIPHY_FRAME_ORDER")}
     (WORK / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     run(*command)
     print("+ scoring", flush=True)

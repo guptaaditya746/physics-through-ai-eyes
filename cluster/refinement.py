@@ -3,6 +3,7 @@
 import argparse
 import importlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +41,19 @@ NEW = {
     "score_integrate": "Does integrating ability uncertainty help?",
     "score_reliability": "How does shrinkage change calibration?",
 }
+# R6 (cluster/NEXT_RUN_PLAN.md, "R6 lock"): module .r6 in every package, own slot counts.
+R6 = {
+    "physics_shuffle": "Does temporal order carry the dynamics?",
+    "physics_derivative": "Does differentiation amplify error?",
+    "physics_conformal": "Do sibling rows make intervals look safe?",
+    "math_shared": "Is fragility a property of the problem?",
+    "math_effort": "Does more reasoning effort buy robustness?",
+    "honest_swap": "Does the judge prefer the first statement?",
+    "honest_dose": "Does a larger CAA dose reduce lying?",
+    "score_itemcf": "Do items depend on each other beyond Rasch?",
+    "score_peerweight": "Do similar models predict each other?",
+}
+R6_SLOTS = {"physics": 10, "honest": 8, "score": 10}
 
 
 def evaluate(spec):
@@ -127,6 +141,8 @@ def draw(stage, r, path):
 
     if "delta" not in r:
         return
+    if stage in R6:
+        return draw_r6(stage, r, path)
     colors = ["#0072B2", "#D55E00"]
     ink = "#18314A"
     fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4))
@@ -277,10 +293,89 @@ def draw(stage, r, path):
     fig.text(
         0.035,
         0.075,
-        f"{CAPTION}   •   {DEMO + chr(32) if stage in DEMOS else ''}n = {r['n']} {r['unit']}   •   paired bootstrap",
+        f"{CAPTION}   •   {DEMO + chr(32) if stage in DEMOS else ''}{'DRY RUN, fake inputs   •   ' if r.get('dry_run') else ''}"
+        f"n = {r['n']} {r['unit']}   •   paired bootstrap",
         color=ink,
         fontsize=9,
     )
+    path.mkdir(exist_ok=True, parents=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(path / f"{stage}.{ext}", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def draw_r6(stage, r, path):
+    """Three panels, one y-axis each: A context (stage-specific), B the two arms, C the paired effect.
+    Colour-blind-safe (Okabe-Ito), direct labels, caption on every figure."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    blue, orange, green, grey, ink = "#0072B2", "#D55E00", "#009E73", "#8A96A3", "#18314A"
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(14, 4.3), gridspec_kw={"width_ratios": [1.25, 1, 1]})
+    fig.subplots_adjust(left=0.1, right=0.97, bottom=0.27, top=0.72, wspace=0.55)
+    fig.text(0.02, 0.9, R6[stage], weight="bold", fontsize=16, color=ink)
+    fig.text(0.02, 0.81, r["context"], fontsize=9.5, color=ink)
+    for ax in (a, b, c):
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(colors=ink, labelsize=8.5)
+    panel = r.get("panel")
+    if "bands" in r:
+        mean, low, high = np.array(r["bands"])
+        x = np.log2(1 + np.array(r["budgets"]))
+        for i, col in enumerate((blue, orange)):
+            a.plot(x, mean[:, i], color=col, marker="os"[i])
+            a.fill_between(x, low[:, i], high[:, i], color=col, alpha=0.15)
+            a.annotate(r["names"][i], (x[-1], mean[-1, i]), xytext=(6, 8 - 16 * i), textcoords="offset points",
+                       color=col, fontsize=8)
+        a.set_xticks(x, r["budgets"])
+        a.set_xlabel("Acquired items")
+        a.set_ylabel("Brier loss")
+        a.set_title("A    Brier by budget / pointwise 95% CI", loc="left", fontsize=10)
+    elif panel:
+        ys = np.arange(len(panel["labels"]))
+        vals = np.array([np.nan if v is None else v for v in panel["values"]], float)
+        start = panel.get("reference")
+        a.hlines(ys, 0 if start is None else start, vals, color=grey, lw=1)
+        a.scatter(vals, ys, color=blue, zorder=3)
+        for y, v in zip(ys, vals):
+            if np.isfinite(v):
+                a.annotate(f"{v:.3f}", (v, y), xytext=(6, 0), textcoords="offset points", va="center",
+                           fontsize=8, color=blue)
+        if panel.get("reference") is not None:
+            a.axvline(panel["reference"], color=grey, ls="--", lw=1)
+        a.set_yticks(ys, panel["labels"], fontsize=8)
+        a.set_xlabel(panel.get("xlabel", ""))
+        a.margins(x=0.2)
+        a.set_title("A    " + panel["title"], loc="left", fontsize=10)
+    else:
+        a.set_axis_off()
+    vals = r["means"]
+    for i, v in enumerate(vals):
+        col = (blue, orange)[i]
+        b.hlines(1 - i, 0, v, color=col, lw=3)
+        b.scatter(v, 1 - i, color=col, s=50, zorder=3)
+        b.annotate(f"{r['names'][i]}  {v:.4f}", (v, 1 - i), xytext=(0, 10), textcoords="offset points",
+                   ha="center", color=col, fontsize=8.5)
+    if "null95" in r:
+        b.axvspan(*r["null95"], color=grey, alpha=0.25)
+        b.set_xlabel("Shading = 95% permutation null", fontsize=8.5)
+    b.set(ylim=(-0.7, 1.7), yticks=[])
+    b.margins(x=0.25)
+    b.set_title("B    " + r["metric"], loc="left", fontsize=10)
+    lo, hi = r["ci"]
+    c.axvline(0, color=grey, ls="--", lw=1)
+    c.hlines(0.5, lo, hi, color=ink, lw=3)
+    c.scatter(r["delta"], 0.5, color=green, s=70, zorder=3)
+    c.annotate(f"{r['delta']:+.4f}  [{lo:+.4f}, {hi:+.4f}]  {r['status']}", (r["delta"], 0.5), xytext=(0, 14),
+               textcoords="offset points", ha="center", fontsize=8.5, color=ink)
+    c.set(ylim=(0, 1), yticks=[])
+    c.margins(x=0.3)
+    c.set_xlabel(f"Oriented paired effect / {r.get('level', 95)}% CI", fontsize=8.5)
+    c.set_title("C    Effect in the predicted direction", loc="left", fontsize=10)
+    synthetic = " • DRY RUN, fake or synthetic inputs" if r.get("dry_run") else ""
+    fig.text(0.02, 0.05, f"{CAPTION}{synthetic} • n = {r['n']} {r['unit']} • R6 preregistered", color=ink, fontsize=9)
     path.mkdir(exist_ok=True, parents=True)
     for ext in ("pdf", "png"):
         fig.savefig(path / f"{stage}.{ext}", dpi=300, bbox_inches="tight")
@@ -293,7 +388,7 @@ def collect(out):
     statuses = {}
     for line in (out / "status.tsv").read_text().splitlines():
         stage, code, _ = line.split("\t")
-        if stage in NEW or stage in {
+        if stage in NEW or stage in R6 or stage in {
             "physics_depth",
             "physics_robust",
             "physics_bounce",
@@ -322,8 +417,8 @@ def collect(out):
             continue
         records[stage] = r
         lines.append(f"{r['context']} | {r['n']} {r['unit']} | {r['status']}")
-        if stage in NEW:
-            lines.append(f"\n{NEW[stage]}")
+        if stage in NEW or stage in R6:
+            lines.append(f"\n{NEW.get(stage) or R6[stage]}")
         for field in (
             "permutation_p",
             "adjusted_p",
@@ -385,6 +480,8 @@ def main():
         return
     family, kind = args.stage.split("_")
     module = ".r5" if args.stage in NEW and family != "math" else ".refinement"
+    if args.stage in R6:
+        module = ".r6"
     mod = importlib.import_module(PACKAGES[family] + module)
     print("Paired analysis", args.stage, "|", CAPTION, flush=True)
     spec = mod.study(
@@ -392,7 +489,12 @@ def main():
     )
     if args.stage in NEW and family != "math":
         spec["slots"] = {"physics": 7, "honest": 6, "score": 8}[family]
+    if args.stage in R6 and family != "math":
+        spec["slots"] = R6_SLOTS[family]
     result = evaluate(spec)
+    if os.environ.get("DRY_RUN") and args.stage not in ("math_shared", "math_effort"):
+        result["dry_run"] = True  # inputs were fabricated by cluster/dry_run.sh
+    # math_shared / math_effort read only the pinned public AIMO parquet (checksum-verified), real in a dry run too
     payload = json.dumps(result, allow_nan=False)
     print(payload, flush=True)
     dest = out / "refinement"
