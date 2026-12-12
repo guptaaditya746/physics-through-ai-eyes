@@ -25,3 +25,12 @@ Learning experiment on our own 158-row validation scorer; not an official compet
 ComTrackB-based results are contaminated or teacher-derived and are labelled as learning experiments.
 
 Secret scan: no matches requiring redaction.
+
+## Repair note (2026-12-12)
+
+14 files reached GitHub truncated to about 30 KB (a copy-tool size limit). Fixed:
+
+- Removed the damaged logs: `env_honest.log`, `honest_main.log`, `honest_small.log`, `math_probe.log`, `physics_sweep.log`, `run_all.log`, `run_all.out`, `physics/distill_training_history.json`. The originals are still on the cluster.
+- `SUMMARY.md` rebuilt from the intact `summary_stdout.txt` and `plot_data.json`.
+- All `plots/*.png` redrawn from `plot_data.json`; added `physics_effects.png` and `honest_tradeoff.png` (`cluster/extra_figures.py`).
+- Added `paired_compare.md` (`cluster/paired_compare.py`).

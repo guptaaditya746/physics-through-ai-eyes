@@ -480,6 +480,9 @@ summarize | tee "$OUT/summary_stdout.txt" > /dev/null
 step "Figures"
 ( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/plot_results.py" all --out "$OUT" ) \
   || warn "figures failed; the summary is still complete"
+( . "$QP_ENV/bin/activate" && python "$REPOS/physics-through-ai-eyes/cluster/extra_figures.py" "$OUT" --figures "$OUT/plots" \
+  && python "$REPOS/physics-through-ai-eyes/cluster/paired_compare.py" "$OUT" --out "$OUT/paired_compare.md" ) \
+  || warn "extra figures failed; the summary is still complete"
 if [ -f "$OUT/plot_data.json" ]; then  # so pasting SUMMARY.md back is enough to re-draw the figures
   { echo; echo "## Plot data (paste back together with this summary)"; echo
     echo "<details><summary>plot_data.json ($(du -k "$OUT/plot_data.json" | cut -f1) KB)</summary>"; echo

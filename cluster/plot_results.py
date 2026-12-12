@@ -182,7 +182,6 @@ def fig_physics_sweep(plt, data, folder):
                         mec="white", mew=1.2, ms=7, capsize=3, zorder=4)
         if panel == "Average":
             ax.axhline(0.425, color=REF, ls=":", lw=1.2, zorder=2)
-            ax.text(48, 0.425, "previous baseline 0.425 ", color=TEXT2, fontsize=7, va="top", ha="right")
         ax.set_title(panel if panel == "Average" else f"{panel}", loc="left", fontweight="bold" if panel == "Average" else None)
         ax.set_xticks([16, 32, 48])
         ax.set_xlabel("frames per video")
@@ -197,6 +196,7 @@ def fig_physics_sweep(plt, data, folder):
     if distill:
         handles.append(plt.Line2D([], [], color=SERIES[2], marker="D", ls="none", ms=7,
                                   label="our distilled LoRA (prior + depth, 32 frames)"))
+    handles.append(plt.Line2D([], [], color=REF, ls=":", lw=1.2, label="previous baseline 0.425 (Average panel)"))
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.045, 0.875), ncol=3, fontsize=7.5,
                columnspacing=1.6, handlelength=2.6)
     _header(fig, "QuantiPhy validation: base model across frames, resolution and prompt context",
@@ -249,12 +249,14 @@ def fig_math(plt, data, folder):
     curves = math_data.get("layer_curves") or {}
     results = math_data.get("results") or []
     headline = next((r for r in results if r["name"].startswith("HEADLINE")), None)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.4), gridspec_kw={"width_ratios": [1.25, 1]})
-    fig.subplots_adjust(left=0.06, right=0.94, top=0.8, bottom=0.14, wspace=0.6)
+    fig = plt.figure(figsize=(13, 4.6))
+    ax1 = fig.add_axes([0.055, 0.14, 0.36, 0.64])   # room on the right for model end labels
+    ax2 = fig.add_axes([0.71, 0.14, 0.235, 0.64])    # room on the left for feature-set names
     if headline and headline.get("null_auc_mean") is not None:
         ax1.axhspan(headline["null_auc_mean"], headline["null_auc_95th"], color=REF, alpha=0.18, lw=0)
-        ax1.text(0.99, headline["null_auc_mean"], "permutation null: mean to 95th pct (headline set) ",
-                 color=TEXT2, fontsize=7, va="bottom", ha="right")
+        ax1.legend(handles=[plt.matplotlib.patches.Patch(color=REF, alpha=0.35,
+                   label="permutation null, mean to 95th pct (headline set)")],
+                   loc="lower left", fontsize=7, frameon=False)
     ax1.axhline(0.5, color=REF, ls=":", lw=1)
     ends = []
     for i, (model, curve) in enumerate(sorted(curves.items())[:4]):
@@ -283,7 +285,10 @@ def fig_math(plt, data, folder):
             ax2.text(1.01, y, f"p={r['permutation_p']:.3f}", fontsize=7, color=TEXT2, va="center",
                      transform=ax2.get_yaxis_transform())
     ax2.set_yticks(range(len(shown)))
-    ax2.set_yticklabels([r["name"].replace(" (model_id x effort one-hot)", "")[:38] for r in shown], fontsize=7.5)
+    def short(name):
+        name = name.replace(" (model_id x effort one-hot)", "").replace(" (surprisal, entropy, ...)", "")
+        return re.sub(r"^reader (L\d+) \+ meta, regress max_drop.*", r"\1 + meta, regress max_drop", name)[:40]
+    ax2.set_yticklabels([short(r["name"]) for r in shown], fontsize=7.5)
     ax2.axvline(0.5, color=REF, ls=":", lw=1)
     ax2.set_xlim(0, 1)
     ax2.set_xlabel("AUC: dot, 95% cluster bootstrap (line); orange tick = null 95th pct")

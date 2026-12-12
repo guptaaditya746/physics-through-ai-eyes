@@ -22,23 +22,44 @@ The base model is the public Code-as-World-VL-4B checkpoint that team reports us
 - [QuantiPhy benchmark and official evaluator](https://github.com/PaulineLi/QuantiPhy)
 - [Published participant solution](https://github.com/SuperCuteCC/ComTrackB)
 
-## What has been measured so far
+## Results (run 20261211-201417, 1× H100 NVL)
 
-The **inference path only** has been run, on the public 158-row validation set (`PaulineLi/QuantiPhy-validation`), using the base model with **no adapter**, our own prompt, and our own readable MRA code (not the official evaluator):
+**Setup.** Base model Code-as-World-VL-4B, greedy decoding, bare numbers accepted. Eval: public validation split, 158 rows, 4 categories (S2/D2/S3/D3), equal-weight MRA, own scorer (not the official evaluator). 12-cell sweep: {question-only, +prior+depth context} × {16, 32, 48} frames × {262k, 524k} px/frame. Inference: about 7 min per cell.
 
-| Where it ran | Precision | Average MRA | S2 | D2 | S3 | D3 |
+| Finding | Δ avg MRA | paired 95% CI | p |
+| --- | --- | --- | --- |
+| Distilled LoRA vs base (ctx, 32 f, 262k) | **+0.092** | [+0.041, +0.142] | 0.001 |
+| +prior/depth context (mean of 6 matched cells) | +0.024 | each CI spans 0 | 0.16–0.73 |
+| 48 vs 16 frames | +0.001 | [−0.030, +0.030] | 0.92 |
+| 524k vs 262k px/frame | +0.004 | [−0.015, +0.025] | 0.68 |
+
+![Left: forest plot of paired effects on average MRA. Right: heatmap of MRA by setting and category](docs/figures/physics_effects.png)
+
+- **Visual budget is saturated.** Frames and resolution have no measurable effect: the bottleneck is metric reasoning, not perception bandwidth.
+- **Context gives a small, consistent gain.** Positive in 6/6 cells, mainly D2 (+0.03 to +0.08) and S3; not significant at n = 158. Invalid (zero) answers drop from 5–7 to 3–5.
+- **Systematic under-estimation.** Median log10(pred/truth) is −0.07 to −0.27 in S2/S3 across all cells (answers about 15–45% too small).
+- **Distillation is the only lever that clears noise.** +0.092 overall; S3 0.355 → 0.564, D3 0.577 → 0.655; 0 invalid rows.
+
+![MRA against frames per video, per category, with 95% bootstrap bands](docs/figures/quantiphy_sweep.png)
+
+### Distillation (learning experiment)
+
+LoRA, 1 epoch, 374 steps × 8 rows, peak LR 2e-5, answer-token loss, 2.5 h. Data: 2,991 official test questions with **ComTrackB model outputs as pseudo-labels** (not ground truth). Every validation video *family* was removed (−298 rows, −48 videos; plain video-ID filtering would leak 15 families). Loss 2.19 → 1.01, plateau after about 150 steps.
+
+![Training loss with moving average and learning-rate schedule](docs/figures/distill_training.png)
+
+**Caveat.** The teacher was trained on a pool containing all 24 validation videos ([overlap audit](docs/overlap-audit.md)). Scene-specific knowledge can transfer through the labels, so +0.092 is an upper bound, not a clean generalisation estimate.
+
+### Prior runs (question-only prompt)
+
+| Hardware | Precision | Avg | S2 | D2 | S3 | D3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Kaggle free T4 | fp16 | 0.424 | 0.397 | 0.370 | 0.360 | 0.570 |
-| A100 (20 GB slice) | bf16 | 0.422 | 0.394 | 0.373 | 0.336 | 0.587 |
+| Kaggle T4 | fp16 | 0.424 | 0.397 | 0.370 | 0.360 | 0.570 |
+| A100 20 GB slice | bf16 | 0.422 | 0.394 | 0.373 | 0.336 | 0.587 |
 
-How to read this:
+Strict unit checking: 0.265 (the model omits units in 41.8% of answers).
 
-- It is a **baseline for this repository**, not a leaderboard result and not a reproduction of anyone's score. ComTrackB's reported 0.866 uses a trained adapter and other data; nothing here matches it.
-- Two machines giving nearly the same number shows the pipeline works end to end. Small differences are expected from fp16 versus bf16.
-- The scores use units that the question states: a bare number from the model is read in that unit (`--accept-bare-number`). In an earlier strict-unit run 41.8% of answers were rejected for a missing unit and the average was 0.265.
-- Training (LoRA) has **not** been run, and no adapter has been tested.
-
-To repeat the measurement: [`kaggle/run_validation.py`](kaggle/run_validation.py) for a Kaggle notebook, or [`cluster/run_validation.sh`](cluster/run_validation.sh) for a Slurm or plain GPU shell.
+**Reproduce.** [`cluster/run_all.sh`](cluster/run_all.sh) (full pipeline, 8–14 h), [`cluster/paired_compare.py`](cluster/paired_compare.py), [`cluster/plot_results.py`](cluster/plot_results.py), [`cluster/extra_figures.py`](cluster/extra_figures.py). Raw scores and logs: [`runs/20261211-201417/`](runs/20261211-201417/).
 
 Attribution and licenses are in [NOTICE.md](NOTICE.md). See [implementation details](docs/implementation.md) for setup and limits.
 

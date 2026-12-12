@@ -59,3 +59,16 @@ otherwise. None is an official score.
 - The repos are public, so third-party code, weights and data are **not committed**; scripts
   download them at run time. Results built on borrowed or contaminated parts are labelled
   as learning experiments, never as leaderboard-style numbers.
+
+## Run 20261211-201417 (2026-12-12, H100 NVL)
+
+| Idea | Outcome | Why / next |
+| --- | --- | --- |
+| Show prior + depth context (official wording) | Small gain, not significant: +0.009 to +0.036 in 6/6 cells, every paired CI spans 0 | n = 158 too small; pool context with other changes, or test on a larger split |
+| More frames (16 → 48) | No effect: +0.001 [−0.030, +0.030] | Perception budget is not the bottleneck; keep 16–32 frames, save compute |
+| More pixels (262k → 524k) | No effect: +0.004 [−0.015, +0.025] | Same |
+| Distill ComTrackB outputs into our LoRA (family-disjoint) | +0.092 [+0.041, +0.142], all categories up | Teacher saw the validation videos: upper bound only. Next: train on teacher labels for families the teacher never saw, or on ground-truth-labelled data only |
+| Paired bootstrap instead of overlapping bands | Works: CIs about 2× tighter | `cluster/paired_compare.py`; use it for every comparison |
+| Model under-estimates (S2/S3 median log10 −0.07 to −0.27) | Found | To try: calibration (a learned per-category scale) on held-out families |
+
+Publishing note: the Codex copy truncated 14 files to about 30 KB (logs and PNGs). Removed the damaged logs; SUMMARY.md and plots rebuilt from `summary_stdout.txt` and `plot_data.json`, which arrived intact. Next time, copy files with `cp`/`rsync`, not through a text tool.
