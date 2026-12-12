@@ -124,3 +124,61 @@ def test_sample_aggregation_median_beats_single_noisy_sample(tmp_path):
     report = ra.samples(journal, labels)
     assert report["mra"]["median"] > report["mra"]["first"]
     assert report["median_vs_first"]["delta"] > 0
+
+
+def _mujoco_ready():
+    import os
+    try:
+        import mujoco  # noqa: F401
+    except ImportError:
+        return False
+    os.environ.setdefault("MUJOCO_GL", "osmesa")
+    try:
+        from physics_through_ai_eyes import mujoco_scenes as ms
+        from physics_through_ai_eyes import synth_scenes as ss
+        ms.render_frames(ss.make_scene(0))
+        return True
+    except Exception:
+        return False
+
+
+def test_mujoco_camera_matches_the_pinhole_scenes():
+    """Same seed, same geometry: each ball's exact silhouette (segmentation render) is centred on
+    the pinhole projection of its centre and has the pinhole diameter."""
+    import pytest
+    if not _mujoco_ready():
+        pytest.skip("mujoco or an offscreen GL backend is not available")
+    import mujoco
+    import numpy as np
+    from physics_through_ai_eyes import mujoco_scenes as ms
+    from physics_through_ai_eyes import synth_scenes as ss
+    checked = 0
+    for seed in range(60):
+        scene = ss.make_scene(seed)
+        model = mujoco.MjModel.from_xml_string(ms.scene_xml(scene))
+        data = mujoco.MjData(model)
+        for i, obj in enumerate(scene["objects"]):
+            data.mocap_pos[i] = ms.to_mujoco(ss.position(obj, 0))
+        mujoco.mj_forward(model, data)
+        renderer = mujoco.Renderer(model, ss.HEIGHT, ss.WIDTH)
+        renderer.enable_segmentation_rendering()
+        renderer.update_scene(data, camera="cam")
+        seg = renderer.render()[:, :, 0]
+        renderer.close()
+        for i, obj in enumerate(scene["objects"]):
+            diameter = ss.FOCAL * obj["w"] / ss.position(obj, 0)[2]
+            if obj["shape"] != "ball" or diameter < 20:
+                continue
+            geom = model.body_geomadr[model.body(f"o{i}").id]
+            ys, xs = np.nonzero(seg == geom)
+            if len(xs) < 50 or xs.min() == 0 or xs.max() == ss.WIDTH - 1:
+                continue  # occluded or cut by the frame edge
+            if abs((xs.max() - xs.min()) - (ys.max() - ys.min())) > 2:
+                continue  # partly hidden behind another object
+            u, v = ss._project(ss.position(obj, 0))
+            assert abs(xs.mean() - u) < 1.5 and abs(ys.mean() - v) < 1.5, (seed, xs.mean(), u, ys.mean(), v)
+            assert abs((xs.max() - xs.min() + 1) - diameter) < 3
+            checked += 1
+        if checked >= 5:
+            break
+    assert checked >= 3
