@@ -5,10 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "physics-through-ai-eyes"
 version = "0.1.0"
+description = "Can a small vision-language model measure size, speed and acceleration from video?"
 requires-python = ">=3.10"
-dependencies = ["kedro>=0.19,<1.0"]
+dependencies = ["kedro>=0.19,<1.0", "numpy>=1.24"]
 
 [project.optional-dependencies]
+# charts and made-up scenes for scripts/demo.py
+plots = ["matplotlib>=3.7", "pillow>=9"]
+# everything the tests, the linter and the demo need (no model, no torch)
+dev = [
+  "pytest>=7", "ruff>=0.5", "matplotlib>=3.7", "pillow>=9", "pyarrow>=14", "imageio[ffmpeg]>=2.28",
+  "decord==0.6.0; sys_platform == 'linux'",
+]
+# the real model run (GPU)
 video = [
   "torch==2.10.0",
   "torchvision",  # required by the Qwen3-VL video processor; pip picks the build matching torch
@@ -31,3 +40,13 @@ source_dir = "src"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts", "cluster"]
