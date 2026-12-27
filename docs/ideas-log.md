@@ -138,3 +138,15 @@ available. Its pre-registered rules stay in `cluster/NEXT_RUN_PLAN.md` (physics 
 protocol. What each run-3 experiment was expected to show, with the basis for each expectation, is in
 [STUDY_CONCLUSION.md](https://github.com/guptaaditya746/physics-through-ai-eyes/blob/main/STUDY_CONCLUSION.md).
 Those are expectations, not results. No result in this repo was produced without running it.
+
+## Corrections (2026-12-28, no new model run)
+
+- **Intervals.** The 158 questions come from 24 videos (6 per question type). The intervals above drew single questions.
+  Drawing whole videos (`intervals.py`, `results/paired_intervals.json`): distillation +0.092 [+0.040, +0.148] instead of
+  [+0.041, +0.142]; context, average of six settings, +0.024 [-0.031, +0.077]; frames +0.001 [-0.023, +0.035]; pixels +0.004
+  [-0.009, +0.015]. Context became wider, pixels narrower. No conclusion changed.
+- **"Perception is not the bottleneck" was too strong.** We saw no clear gain from more frames or pixels. We did not test why.
+- **Under-estimation** holds for S2 and S3 only (typical answer 14-46% too small), not for D2 and D3.
+- **Bug fixed:** `acceleration_from_track` divided by the whole track time instead of the time between the two velocities.
+  With three frames the result was half of the truth. No published number used it.
+- **Bug fixed:** `kedro run` failed on a fresh clone, because the empty folder `conf/local` was missing.

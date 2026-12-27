@@ -22,4 +22,9 @@ fine-tuned on questions about the same clips. It is not a clean generalisation
 estimate, and it is not comparable with their reported 0.866 test score. The
 base-model results (≈0.42) are unaffected, since that model never saw this data.
 
+**Effect on our own distilled model.** Our training set left out every family of the 24 validation videos
+(298 rows dropped, 2,991 kept, 0 validation families left), so our model never saw these clips. But its labels
+came from ComTrackB, which had trained on them. The leak is indirect and its size is unknown, so the gain of
++0.092 is not a clean result either.
+
 Reproduce: intersect `video_id` sets from the two files named above.

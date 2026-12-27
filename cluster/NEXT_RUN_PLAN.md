@@ -52,7 +52,7 @@ Run 3 aims at comparability first: the official QuantiPhy evaluator, MASK instea
 | --- | --- | --- |
 | env_qp / env_honest | 8 / 4 | cached now; expect about 3 each |
 | physics, one sweep cell (158 rows, greedy) | 7.3 | about 2.8 s per row |
-| distillation training, 2,991 rows, 32 frames | 152 | about 3.0 s per row per epoch |
+| distillation training, 2,991 rows, 16 frames | 152 | about 3.0 s per row per epoch |
 | distillation smoke (20 steps) | 11 | — |
 | math features, 4 models, 36 prompts | 21 | 0.07–0.16 s per prompt + 73–136 s load |
 | honest, 1.5B, 10 arms × 400 items | 84 | about 8 min per arm |

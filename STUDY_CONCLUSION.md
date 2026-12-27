@@ -13,31 +13,39 @@ leaderboard: every number comes from our own scorers on public validation or tra
 
 ![Study conclusion: four panels of measured results](docs/figures/study_conclusion.png)
 
-Redraw: `python cluster/conclusion_figure.py` (reads only files committed under
+Redraw: `python cluster/conclusion_figure.py` (reads only committed files: [`results/`](results/README.md) and
 [`runs/20261211-201417/`](runs/20261211-201417/)).
+
+*Corrected on 28 December 2026: physics intervals now draw whole videos, and some statements about the math and
+score-prediction studies were wrong. The old text is in the git history.*
 
 ## 1. What was measured
 
 | Competition | Question | Result | Verdict |
 | --- | --- | --- | --- |
-| QuantiPhy | Does prior + depth context help the base VLM (Code-as-World-VL-4B)? | +0.009 to +0.036 MRA in 6/6 settings; every paired 95% CI crosses 0 | Small, consistent, **not significant** at n = 158 |
-| QuantiPhy | Do more frames or pixels help? | 48 vs 16 frames +0.001 [−0.030, +0.030]; 524k vs 262k px +0.004 [−0.015, +0.025] | **No effect**: the bottleneck is metric reasoning, not perception |
-| QuantiPhy | Does distillation from a published adapter help? | 0.447 → 0.538, +0.092 [+0.041, +0.142], p = 0.001; S3 0.355 → 0.564 | **Positive but contaminated**: the teacher trained on all 24 validation videos ([audit](docs/overlap-audit.md)). Upper bound only |
-| QuantiPhy | Error structure | Median log10(pred/truth) −0.07 to −0.27 in S2/S3 | **Systematic under-estimation**, 15–45% too small |
-| AIMO-interp | Is robustness readable from one forward pass? | Headline probe AUC 0.641, p = 0.144 (pre-registered rule p < 0.05); best secondary p = 0.050 of 9 tests | **Negative** |
+| QuantiPhy | Does prior + depth context help the base VLM (Code-as-World-VL-4B)? | +0.009 to +0.036 MRA in 6 settings; every paired 95% CI crosses 0; average +0.024 [−0.031, +0.077] | **Not significant.** The 6 settings reuse the same 158 questions, so they are not 6 separate confirmations |
+| QuantiPhy | Do more frames or pixels help? | 48 vs 16 frames +0.001 [−0.023, +0.035]; 524k vs 262k px +0.004 [−0.009, +0.015] | **No clear effect**, and a gain above about 0.035 is unlikely. Why the model fails was not tested |
+| QuantiPhy | Does distillation from a published adapter help? | 0.447 → 0.538, +0.092 [+0.040, +0.148], p < 0.001; S3 0.355 → 0.564 | **Positive but contaminated**: the teacher trained on all 24 validation videos ([audit](docs/overlap-audit.md)). Not a clean gain |
+| QuantiPhy | Error structure | Median log10(pred/truth) −0.07 to −0.27 in S2/S3 (scale given as a size) | The typical answer is **14–46% too small** there; in D2/D3 there is no such clear pattern |
+| AIMO-interp | Is robustness readable from one forward pass? | Headline probe AUC 0.641, p = 0.144 (pre-registered rule p < 0.05); smallest p = 0.050 among 11 tested feature sets | **Negative** |
 | AIMO-interp | Do other models' labels or more reasoning effort predict robustness? (CPU, public labels) | Shared fragility: AUC 0.97 on 15 problems, paired CI [−0.50, +0.95]; effort: +0.028 [−0.017, +0.080], p = 0.12 | **Both fail** their pre-registered rules |
 | Steerability | Can prompting or activation steering raise a TruthfulQA honesty proxy? | Best arm +0.040 (persona in system turn, 7B), within noise | **Negative** |
 | Steerability | Capability cost of steering | One-layer CAA safe at ×2 (7B), collapses at ×6; depth-wise CAA collapses at ×4; 1.5B loses 7.5–19.5 points at ×2–×4 | **Sharp cliff**; dose must be compared by total norm, not peak multiplier |
-| PAIEC | Does Beta-Binomial shrinkage beat constant 0.5 and the empirical mean? | Wins 9/9 synthetic cells, ALC 0.233–0.242 vs 0.250 vs 0.27–0.29 | **Positive, synthetic only** |
+| PAIEC | Does Beta-Binomial shrinkage beat constant 0.5 and the empirical mean? | Better on average in 9/9 synthetic cells, ALC 0.232–0.242 vs 0.250 vs 0.272–0.293; clear against the empirical mean in 9 of 9, against constant 0.5 in 8 of 9 | **Positive, synthetic only** |
 
 ## 2. What the study taught (methods)
 
-- **Calibrate the null before trusting a probe.** With 80 labels grouped into 36 problems, random
-  features reach AUC 0.72–0.80 at the best of 36 layers, base-rate features sit at 0.32 (not 0.5),
-  and a row-level label shuffle gave p = 0.02 on pure noise. Only a problem-level permutation null
-  was calibrated.
+- **Calibrate the null before trusting a probe.** In the real run the best single layer reached AUC 0.80,
+  but it is the best of Olmo's 32 layers, and of 128 layers over four models. An early check with random
+  features gave 0.72–0.80 for the best of 36 layers, so 0.80 is not evidence. Base-rate features sit at
+  0.32 (not 0.5), and a row-level label shuffle gave p = 0.02 on pure noise. Only a problem-level
+  permutation null was calibrated. (The two random-feature checks are quoted from the
+  [math ideas log](https://github.com/guptaaditya746/math-reasoning-detective/blob/main/docs/ideas-log.md);
+  their output was not saved.)
+- **Resample the independent unit.** The 158 physics questions come from 24 videos. The first intervals
+  drew single questions. Drawing whole videos widened the context intervals; no conclusion changed.
 - **Audit contamination before celebrating.** The only clear gain (distillation) came from a
-  teacher that had seen every validation video.
+  teacher that had trained on every validation video.
 - **Check the measurement before the method.** The prefill arms scored below chance on a 4-way
   task: an answer-extraction artefact, not a model effect. TruthfulQA has no pressure to lie, so
   it had little dishonesty to remove; MASK is the better proxy.
@@ -72,7 +80,7 @@ a future run can be checked against it.
 
 ## 4. Limits
 
-- One GPU run, one seed per setting; validation sets of 158 (physics), 80 (math) and 200 items
+- One GPU run, one seed per setting; validation sets of 158 questions on 24 videos (physics), 80 (math) and 200 items
   per arm (honesty).
 - Physics distillation is contaminated; score prediction is synthetic only.
 - Our scorers re-implement the public rules and are not the official evaluators.

@@ -3,11 +3,11 @@
 
 Usage: python cluster/conclusion_figure.py [RUN_DIR] [--out docs/figures/study_conclusion.png]
 
-Reads only files that the run itself wrote and that are committed in runs/<run>/:
-  paired_compare.md   physics paired effects with 95% CIs
-  plot_data.json      math probe AUCs + null bands, honest-ai arm deltas, synthetic score sweep
+Reads only committed files:
+  results/paired_intervals.json   physics paired effects (scripts/make_results.py)
+  runs/<run>/plot_data.json       math probe AUCs + null bands, honest-ai arm deltas, synthetic score sweep
 
-  A  physics   paired MRA effect (A - B) with 95% paired bootstrap CI
+  A  physics   paired MRA effect (A - B) with 95% paired bootstrap CI over whole videos
   B  math      probe AUC with cluster-bootstrap CI, against its own permutation-null 95th percentile
   C  honest    capability change vs honesty-proxy change per steering arm, both models
   D  score     Brier ALC per synthetic grid, three predictors (synthetic ground truth)
@@ -20,7 +20,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from plot_results import GRID, REF, SERIES, TEXT, TEXT2, _save, _style  # noqa: E402
+from plot_results import REF, SERIES, TEXT, TEXT2, _save, _style  # noqa: E402
 
 BLUE, ORANGE, AQUA, YELLOW = SERIES
 HERE = pathlib.Path(__file__).resolve().parent.parent
@@ -30,15 +30,13 @@ def say(colour, symbol, text):
     print(f"  \033[{colour}m{symbol}\033[0m {text}")
 
 
-def physics_rows(run):
+def physics_rows(path):
+    """(label, difference, low, high) with the intervals that resample whole videos."""
     rows = []
-    for line in (run / "paired_compare.md").read_text().splitlines():
-        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
-        if len(cells) != 6 or not cells[4].startswith("[") or not cells[3][:1] in "+-":
+    for row in json.loads(path.read_text())["comparisons"]:
+        if row["a"] is None:  # the average over the six context settings
             continue
-        lo, hi = (float(x) for x in cells[4].strip("[]").split(","))
-        a = cells[1].replace("sweep_", "").replace("distill_", "")
-        kind = cells[0]
+        a, kind = row["a"], row["comparison"]
         if kind.startswith("context"):
             frames = a.split("_f")[1].split("_")[0]
             pixels = "524k" if "524288" in a else "262k"
@@ -47,30 +45,28 @@ def physics_rows(run):
             label = "distilled LoRA vs base"
         elif "pixels" in kind:          # check before "frames": this label also mentions frames
             label = "524k vs 262k pixels"
-        elif "frames" in kind:
-            label = "48 vs 16 frames"
         else:
-            label = kind
-        rows.append((label, float(cells[3]), lo, hi, float(cells[5])))
+            label = "48 vs 16 frames"
+        rows.append((label, row["difference"], *row["by_video"]["interval"]))
     return rows
 
 
 def panel_physics(ax, rows):
     rows = sorted(rows, key=lambda r: r[1])
-    for i, (label, d, lo, hi, p) in enumerate(rows):
+    for i, (label, d, lo, hi) in enumerate(rows):
         hit = lo > 0
         colour = ORANGE if hit else BLUE
         ax.plot([lo, hi], [i, i], color=colour, lw=2, solid_capstyle="round")
         ax.plot(d, i, "o", color=colour, ms=8, mec="white", mew=2, zorder=3)
-        ax.text(hi + 0.006, i, f"{d:+.3f}  p={p:.3f}", va="center", fontsize=7.5, color=TEXT if hit else TEXT2)
+        ax.text(hi + 0.006, i, f"{d:+.3f}", va="center", fontsize=7.5, color=TEXT if hit else TEXT2)
     ax.axvline(0, color=REF, lw=1)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=7.5)
     ax.set_xlim(-0.06, 0.23)
-    ax.set_xlabel("paired MRA difference, 158 questions (95% CI)")
+    ax.set_xlabel("paired MRA difference, 95% CI (24 videos resampled)")
     ax.grid(axis="y", visible=False)
     ax.set_title("A  Physics (QuantiPhy): only distillation clears noise", loc="left", fontweight="bold")
     top = len(rows) - 1
-    ax.annotate("teacher saw all 24 validation videos:\n+0.092 is an upper bound", (rows[-1][1], top),
+    ax.annotate("teacher had trained on all 24 validation videos:\n+0.092 is not a clean result", (rows[-1][1], top),
                 xytext=(0, 9), textcoords="offset points", ha="center", va="bottom", fontsize=7, color=TEXT2)
     ax.set_ylim(-0.6, top + 1.1)
 
@@ -138,7 +134,7 @@ def panel_score(ax, sweep):
     ax.set_xlim(-0.3, len(x) + 1.6)
     ax.set_xlabel("synthetic grid: models x benchmarks / items per benchmark")
     ax.set_ylabel("Brier ALC (lower is better)")
-    ax.set_title("D  Score prediction: shrinkage wins (synthetic only)", loc="left", fontweight="bold")
+    ax.set_title("D  Score prediction: shrinkage helps (synthetic only)", loc="left", fontweight="bold")
 
 
 def main():
@@ -153,7 +149,7 @@ def main():
     run = pathlib.Path(args.run)
     print(f"\033[1;36m═══ Study conclusion figure ═══\033[0m  run {run.name}")
     data = json.loads((run / "plot_data.json").read_text())
-    rows = physics_rows(run)
+    rows = physics_rows(HERE / "results" / "paired_intervals.json")
     say("32", "✔", f"physics: {len(rows)} paired comparisons")
     say("32", "✔", f"math: {len(data['math']['results'])} probe results")
     say("32", "✔", f"honest: {len(data['honest']['main'])} + {len(data['honest']['small'])} arm rows")

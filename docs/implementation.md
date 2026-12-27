@@ -9,6 +9,7 @@
 - `submission.py` loads an answer-free CSV template and writes predictions in its row order.
 - `answer_contract.py` parses one numeric value and checks its unit.
 - `tracking.py` estimates speed or acceleration from tracked pixel positions and a known reference length.
+- `intervals.py` gives 95% intervals for a paired difference, drawing whole videos instead of single questions.
 - `mra.py` calculates the benchmark's Mean Relative Accuracy and the equal-weight mean across S2, D2, S3, and D3.
 - Kedro pipelines expose answer validation, motion estimation, and validation-set scoring.
 
@@ -16,7 +17,7 @@
 
 **Differences from ComTrackB.** The prompt wording is our own, not theirs, and training here keeps their reported hyperparameters but not their data. An adapter trained by another team may behave differently under our prompt. Their reported leaderboard score (0.866 average MRA) is theirs; nothing here reproduces it.
 
-The code uses the documented ComTrackB recipe as a reference. It is an independent learning implementation and has not been compared against the participant's outputs. Only base-model inference on the validation set has been run (see the README); training has not. The base checkpoint, adapter, videos, and training labels are not included.
+The code uses the documented ComTrackB recipe as a reference. It is an independent learning implementation and has not been compared against the participant's outputs. Base-model inference and one LoRA training (run `20261211-201417`) have been run; see the README. The base checkpoint, adapter, videos, and training labels are not included.
 
 ## Setup and inference
 
@@ -49,14 +50,14 @@ The hyperparameter record in `trackb_plan.py` summarizes the published method se
 
 Use the `evaluation` Kedro pipeline only with a validation split containing `parsed_value`, `ground_truth_posterior`, and category labels. The hidden test labels must never be used for tuning. For leaderboard submission, match the official template and use the [official evaluator](https://github.com/PaulineLi/QuantiPhy/blob/main/evaluator.py).
 
-Invalid, blank or zero predictions count as 0 in the category means, as in the official evaluator (an earlier version of `mra.py` dropped them and overstated MRA). To score local predictions on validation data (159 rows, from `PaulineLi/QuantiPhy-validation`):
+Invalid, blank or zero predictions count as 0 in the category means, as in the official evaluator (an earlier version of `mra.py` dropped them and overstated MRA). To score local predictions on validation data (158 rows, from `PaulineLi/QuantiPhy-validation`):
 
 ```bash
 quantiphy-score --predictions-csv path/to/predictions.csv \
   --labels-csv path/to/validation-labels.csv
 ```
 
-The pipeline is intentionally not described as an exact reproduction: model-specific video processing may need adjustment for the chosen checkpoint, and only the inference path has been run (base model, validation set). The ComTrackB repository is linked as the published source of the high-level recipe; its code and artifacts are not included.
+The pipeline is intentionally not described as an exact reproduction: model-specific video processing may need adjustment for the chosen checkpoint, and inference (base model and our LoRA, validation set) and one LoRA training have been run. The ComTrackB repository is linked as the published source of the high-level recipe; its code and artifacts are not included.
 
 ## Running validation inference on Kaggle
 
