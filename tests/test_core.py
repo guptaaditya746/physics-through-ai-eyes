@@ -1,10 +1,10 @@
-"""Pure-Python checks. Written without being run; run them with `pytest` when ready."""
+"""Pure-Python checks of the parser, the metric, the prompt ending and the tracking formulas."""
 import pytest
 
 from physics_through_ai_eyes.answer_contract import parse_answer, requested_unit
 from physics_through_ai_eyes.mra import row_mra, score_rows
 from physics_through_ai_eyes.prompting import close_thinking
-from physics_through_ai_eyes.tracking import speed_from_track
+from physics_through_ai_eyes.tracking import acceleration_from_track, speed_from_track
 
 
 def test_unit_and_answer():
@@ -37,6 +37,13 @@ def test_close_thinking():
 def test_speed():
     result = speed_from_track([[0, 0], [10, 0], [20, 0]], [0, 1, 2], 1.0, 100.0)
     assert abs(result["value"] - 0.1) < 1e-9
+
+
+@pytest.mark.parametrize("times", [[0, 1, 2], [0, 0.1, 0.2, 0.3, 0.4], [0, 0.5, 2.0, 2.2]])
+def test_constant_acceleration_is_recovered(times):
+    """x = 3t + 2t^2 has acceleration 4. The old formula gave 2 for three frames."""
+    track = [[3 * t + 2 * t * t, 0] for t in times]
+    assert acceleration_from_track(track, times, 1.0, 1.0)["value"] == pytest.approx(4)
 
 
 def test_bare_number_only_when_allowed():

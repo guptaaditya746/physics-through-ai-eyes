@@ -5,3 +5,12 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Kedro needs conf/local to exist, but its content is private
+conf/local/*
+!conf/local/.gitkeep
+
+# Output of scripts/demo.py
+demo_output/

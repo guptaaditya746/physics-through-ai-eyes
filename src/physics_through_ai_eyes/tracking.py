@@ -64,8 +64,12 @@ def acceleration_from_track(positions_px, timestamps_s, reference_length, refere
             (positions[-1][1] - positions[-2][1]) / dt_last)
     change = (((last[0] - first[0]) ** 2 + (last[1] - first[1]) ** 2) ** 0.5) * scale
     elapsed = times[-1] - times[0]
+    # Each velocity belongs to the middle of its own step, so the time between the two
+    # velocities is shorter than the whole track. Dividing by `elapsed` made the result too
+    # small (by half for three frames).
+    between = elapsed - (dt_first + dt_last) / 2
     return {
-        "value": change / elapsed,
+        "value": change / between,
         "unit": f"{reference_unit}/s^2",
         "elapsed_seconds": elapsed,
         "assumption": "Fixed camera, constant scale, and endpoint finite-difference velocities.",

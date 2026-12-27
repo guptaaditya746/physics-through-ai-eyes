@@ -52,7 +52,10 @@ def make_scene(seed):
     zmin = max(zmin, FOCAL * cam_h / (0.42 * HEIGHT))  # keep the ground contact point inside the frame
     zmax = max(zmax, zmin * 1.5)
     z_plane = rng.uniform(zmin, zmax)
-    half_width_at = lambda z: 0.42 * WIDTH * z / FOCAL  # metres visible either side at depth z
+
+    def half_width_at(z):  # metres visible either side at depth z
+        return 0.42 * WIDTH * z / FOCAL
+
     lanes = rng.sample([-0.55, 0.0, 0.55], 3)
     for index, colour in enumerate(names):
         shape = rng.choice(["ball", "box"])

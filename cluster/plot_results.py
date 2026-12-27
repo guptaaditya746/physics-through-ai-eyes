@@ -19,7 +19,6 @@ identity is never colour alone (line style, markers and direct labels).
 """
 import argparse
 import json
-import math
 import pathlib
 import random
 import re
@@ -219,7 +218,7 @@ def fig_physics_sweep(plt, data, folder):
                columnspacing=1.6, handlelength=2.6)
     _header(fig, "QuantiPhy validation: base model across frames, resolution and prompt context",
             "Mean Relative Accuracy per category and the equal-weight average; shaded bands are 95% bootstrap "
-            "intervals over validation rows.",
+            f"intervals, resampling {data.get('band', 'validation rows')}.",
             f"Our own scorer on the 158-row public validation set, not the official evaluator. Model: "
             f"Code-as-World-VL-4B, greedy, bare numbers accepted. Run {data.get('run', '?')}.")
     _save(fig, folder / "physics-through-ai-eyes" / "quantiphy_sweep.png")

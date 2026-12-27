@@ -7,7 +7,6 @@ shuffle     MRA drop when the 16 sampled frames are shuffled, derivative order >
 derivative  family MRA, order 0 minus order >= 1 (differentiation amplifies error)
 conformal   80% split-conformal coverage, row-split calibration minus leave-family-out calibration
 """
-from collections import defaultdict
 
 import numpy as np
 

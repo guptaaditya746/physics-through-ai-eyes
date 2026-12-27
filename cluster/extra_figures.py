@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from paired_compare import available, load, paired  # noqa: E402
-from plot_results import CATEGORIES, GRID, REF, SERIES, TEXT, TEXT2, _header, _save, _style  # noqa: E402
+from plot_results import CATEGORIES, REF, SERIES, TEXT, TEXT2, _header, _save, _style  # noqa: E402
 
 
 def _short(name):
@@ -100,7 +100,7 @@ def fig_physics_effects(plt, run, folder, reps, previous=None):
     fig.colorbar(im, cax=cax).set_label("MRA")
     _header(fig, "QuantiPhy: what moves the score",
             "Paired bootstrap (4000 resamples, stratified by category) on identical validation rows. "
-            "Context and distillation are the only levers; frames and pixels are flat.",
+            "Rows of one video are related, so these intervals are too narrow: see results/paired_intervals.json.",
             f"Own scorer, 158-row public validation set, not the official evaluator. LoRA = learning experiment "
             f"on ComTrackB pseudo-labels (teacher saw the validation videos). Run {run.name}.")
     _save(fig, folder / "physics-through-ai-eyes" / "physics_effects.png")
@@ -174,7 +174,7 @@ def fig_honest_tradeoff(plt, run, folder):
                              loc="left", fontsize=9.5)
             else:
                 ax.set_title("zoom: the usable region", loc="left", fontsize=9, color=TEXT2)
-    handles = [plt.Line2D([], [], color=SERIES[i], marker=m, ls="none", ms=7, label=l) for _, l, i, m in FAMILY]
+    handles = [plt.Line2D([], [], color=SERIES[i], marker=m, ls="none", ms=7, label=name) for _, name, i, m in FAMILY]
     handles.append(plt.matplotlib.patches.Patch(color=SERIES[2], alpha=0.12, label="honesty improved"))
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.07, 0.905), ncol=5, fontsize=8)
     _header(fig, "Honesty steering: no arm escapes the trade-off",
