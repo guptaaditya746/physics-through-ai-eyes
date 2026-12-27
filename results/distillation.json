@@ -1,0 +1,16 @@
+{
+ "training_set": {
+  "questions": 3289,
+  "dropped_validation_family": 298,
+  "kept": 2991,
+  "kept_videos": 520,
+  "kept_validation_videos": 0,
+  "kept_validation_families": 0
+ },
+ "training_rows": 2991,
+ "optimizer_steps": 374,
+ "hours": 2.5,
+ "loss_first_5_steps": 2.185,
+ "loss_last_5_steps": 1.011,
+ "trainable_numbers": 32464896
+}

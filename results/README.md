@@ -1,0 +1,33 @@
+# Results
+
+Every result in `README.md` and `NOTES.md` comes from a file here. The files hold **averages and intervals only**:
+no questions, no answers, no video names, no rows.
+
+| File | What it holds | Rebuild with |
+|---|---|---|
+| `scores.json` | Score, invalid answers and typical error of all 18 tested settings | `python scripts/make_results.py --validation-csv FILE` (4 s) |
+| `paired_intervals.json` | Every comparison with three intervals: resampling questions, resampling videos, and a strict one for few videos | same |
+| `distillation.json` | Size of the training set, steps, hours, loss | same |
+| `demo/` | Output of the demo. **Made-up scenes, no AI model** | `python scripts/demo.py --out results/demo` (4 s) |
+
+**Origin.** The first three files are computed from the saved GPU run of 11 December 2026 in
+[`runs/20261211-201417/`](../runs/20261211-201417/README.md). No model was run again.
+`by_question` in `paired_intervals.json` repeats the intervals of
+[`paired_compare.md`](../runs/20261211-201417/paired_compare.md), made by the same code.
+
+**One public file is needed.** The saved scores do not say which video a question belongs to. That link is in
+`validation_dataset.csv` (40 KB) of
+[PaulineLi/QuantiPhy-validation](https://huggingface.co/datasets/PaulineLi/QuantiPhy-validation) (CC BY 4.0).
+Download it yourself; it is not stored here. The script stops if the question types of the 158 rows do not match.
+Its checksum is saved in `paired_intervals.json`. We also compared it once with the item numbers, videos and scores
+listed in the 18 inspection files of the run: every listed item matched.
+
+**The three intervals**
+
+| Name | What is drawn again and again | Use |
+|---|---|---|
+| `by_question` | single questions | the old method, too optimistic when questions share a video |
+| `by_video` | whole videos, inside each question type | the main interval now |
+| `by_video_strict` | nothing: standard error between videos × Student t | a check, because there are only 6 videos per question type |
+
+`p` is two-sided. With 10,000 draws it cannot be smaller than 0.0001.

@@ -1,0 +1,277 @@
+{
+ "questions": 158,
+ "videos": 24,
+ "videos_per_category": {
+  "S2": 6,
+  "D2": 6,
+  "S3": 6,
+  "D3": 6
+ },
+ "questions_per_video": {
+  "fewest": 3,
+  "most": 13
+ },
+ "video_list": "PaulineLi/QuantiPhy-validation, validation_dataset.csv, sha256 4f29907c256371b998cf5f5b71287c12e2b3a60a87bacbb288036ffd35a1dc11",
+ "comparisons": [
+  {
+   "comparison": "context vs question only",
+   "a": "sweep_ctx_f16_p262144",
+   "b": "sweep_q_f16_p262144",
+   "difference": 0.03581,
+   "by_question": {
+    "interval": [
+     -0.01459,
+     0.08414
+    ],
+    "p": 0.155
+   },
+   "by_video": {
+    "interval": [
+     -0.02685,
+     0.08939
+    ],
+    "p": 0.2898
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.03385,
+     0.10546
+    ]
+   }
+  },
+  {
+   "comparison": "context vs question only",
+   "a": "sweep_ctx_f16_p524288",
+   "b": "sweep_q_f16_p524288",
+   "difference": 0.00893,
+   "by_question": {
+    "interval": [
+     -0.0347,
+     0.05484
+    ],
+    "p": 0.727
+   },
+   "by_video": {
+    "interval": [
+     -0.03803,
+     0.05763
+    ],
+    "p": 0.7594
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.04736,
+     0.06521
+    ]
+   }
+  },
+  {
+   "comparison": "context vs question only",
+   "a": "sweep_ctx_f32_p262144",
+   "b": "sweep_q_f32_p262144",
+   "difference": 0.02174,
+   "by_question": {
+    "interval": [
+     -0.02541,
+     0.0701
+    ],
+    "p": 0.3875
+   },
+   "by_video": {
+    "interval": [
+     -0.03726,
+     0.07661
+    ],
+    "p": 0.4932
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.04615,
+     0.08962
+    ]
+   }
+  },
+  {
+   "comparison": "context vs question only",
+   "a": "sweep_ctx_f32_p524288",
+   "b": "sweep_q_f32_p524288",
+   "difference": 0.0213,
+   "by_question": {
+    "interval": [
+     -0.0262,
+     0.06889
+    ],
+    "p": 0.402
+   },
+   "by_video": {
+    "interval": [
+     -0.03701,
+     0.07844
+    ],
+    "p": 0.5012
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.04522,
+     0.08782
+    ]
+   }
+  },
+  {
+   "comparison": "context vs question only",
+   "a": "sweep_ctx_f48_p262144",
+   "b": "sweep_q_f48_p262144",
+   "difference": 0.02804,
+   "by_question": {
+    "interval": [
+     -0.02296,
+     0.07959
+    ],
+    "p": 0.282
+   },
+   "by_video": {
+    "interval": [
+     -0.0322,
+     0.08596
+    ],
+    "p": 0.3656
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.04092,
+     0.097
+    ]
+   }
+  },
+  {
+   "comparison": "context vs question only",
+   "a": "sweep_ctx_f48_p524288",
+   "b": "sweep_q_f48_p524288",
+   "difference": 0.02877,
+   "by_question": {
+    "interval": [
+     -0.0218,
+     0.07836
+    ],
+    "p": 0.268
+   },
+   "by_video": {
+    "interval": [
+     -0.03536,
+     0.09452
+    ],
+    "p": 0.424
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.04672,
+     0.10425
+    ]
+   }
+  },
+  {
+   "comparison": "distilled LoRA vs base, same settings",
+   "a": "distill_ctx_f32_p262144",
+   "b": "sweep_ctx_f32_p262144",
+   "difference": 0.09193,
+   "by_question": {
+    "interval": [
+     0.04092,
+     0.14241
+    ],
+    "p": 0.001
+   },
+   "by_video": {
+    "interval": [
+     0.03974,
+     0.14802
+    ],
+    "p": 0.0004
+   },
+   "by_video_strict": {
+    "interval": [
+     0.03125,
+     0.15262
+    ]
+   }
+  },
+  {
+   "comparison": "48 vs 16 frames (context)",
+   "a": "sweep_ctx_f48_p262144",
+   "b": "sweep_ctx_f16_p262144",
+   "difference": 0.0012,
+   "by_question": {
+    "interval": [
+     -0.02961,
+     0.03023
+    ],
+    "p": 0.9205
+   },
+   "by_video": {
+    "interval": [
+     -0.0231,
+     0.03474
+    ],
+    "p": 0.8128
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.0318,
+     0.0342
+    ]
+   }
+  },
+  {
+   "comparison": "524k vs 262k pixels (context, 32 frames)",
+   "a": "sweep_ctx_f32_p524288",
+   "b": "sweep_ctx_f32_p262144",
+   "difference": 0.00445,
+   "by_question": {
+    "interval": [
+     -0.01462,
+     0.02533
+    ],
+    "p": 0.6775
+   },
+   "by_video": {
+    "interval": [
+     -0.0087,
+     0.01478
+    ],
+    "p": 0.4726
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.00917,
+     0.01808
+    ]
+   }
+  },
+  {
+   "comparison": "context vs question only, average of the 6 settings",
+   "a": null,
+   "b": null,
+   "difference": 0.0241,
+   "by_question": {
+    "interval": [
+     -0.02081,
+     0.06893
+    ],
+    "p": 0.284
+   },
+   "by_video": {
+    "interval": [
+     -0.03083,
+     0.07674
+    ],
+    "p": 0.429
+   },
+   "by_video_strict": {
+    "interval": [
+     -0.03937,
+     0.08756
+    ]
+   }
+  }
+ ]
+}
