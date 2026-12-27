@@ -2,60 +2,125 @@
 
 <p align="center"><i>Can a 4B vision-language model measure size, speed and acceleration from video?</i></p>
 
-<p align="center"><img alt="NeurIPS 2026: QuantiPhy" src="https://img.shields.io/badge/NeurIPS%202026-QuantiPhy-4c6ef5"> <img alt="status: concluded" src="https://img.shields.io/badge/status-concluded-lightgrey"> <img alt="tests: 319 passed" src="https://img.shields.io/badge/tests-319%20passed-2ea44f"> <img alt="python: 3.10+" src="https://img.shields.io/badge/python-3.10+-3776ab"></p>
+<p align="center"><img alt="NeurIPS 2026: QuantiPhy" src="https://img.shields.io/badge/NeurIPS%202026-QuantiPhy-4c6ef5"> <img alt="status: concluded" src="https://img.shields.io/badge/status-concluded-lightgrey"> <a href="https://github.com/guptaaditya746/physics-through-ai-eyes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/guptaaditya746/physics-through-ai-eyes/actions/workflows/ci.yml/badge.svg"></a> <img alt="python: 3.10+" src="https://img.shields.io/badge/python-3.10+-3776ab"></p>
 
-<p align="center"><img src="docs/figures/physics_effects.png" alt="Forest plot of paired MRA effects and heatmap of MRA by setting and category" width="100%"></p>
+<p align="center"><img src="docs/figures/physics_effects.png" alt="Change of the score per comparison with 95% intervals, and score by setting and question type" width="100%"></p>
 
 <p align="center"><b>Four-repo study:</b> <a href="https://github.com/guptaaditya746/physics-through-ai-eyes">Physics</a> · <a href="https://github.com/guptaaditya746/math-reasoning-detective">Math</a> · <a href="https://github.com/guptaaditya746/honest-ai">Honesty</a> · <a href="https://github.com/guptaaditya746/ai-score-predictor">Score prediction</a> · <a href="https://github.com/guptaaditya746/physics-through-ai-eyes/blob/main/STUDY_CONCLUSION.md">Conclusion</a></p>
 
 
-**TL;DR.** On 158 validation questions, more frames, more pixels and extra context barely move the score
-(base model ≈ 0.44 MRA). The model under-estimates by 15–45%. The one significant gain, distillation
-(+0.092), comes from a teacher that saw every validation video, so it is an upper bound.
+**TL;DR.** On 158 questions about 24 videos, we found no clear gain from more frames, more pixels or extra context.
+The base model scores about 0.44 of 1. When the known scale is a size, its typical answer is 14% to 46% too small.
+The one clear gain, distillation (+0.092), used labels from a teacher that had trained on all 24 videos. It is not a clean result.
+
+**Preparing for an interview?** Read [NOTES.md](NOTES.md): every idea with a picture, results, failures, questions
+with answers.
 
 ## Results
 
-Run `20261211-201417`, 1× H100 NVL, Code-as-World-VL-4B, greedy decoding, equal-weight MRA.
+Run `20261211-201417`, one H100 GPU, Code-as-World-VL-4B, no random sampling. The score is MRA (0 to 1, higher is better).
 
-| Comparison (paired, same 158 rows) | Δ MRA | 95% CI | p |
-| :-- | --: | :-: | --: |
-| Distilled LoRA vs base | **+0.092** | [+0.041, +0.142] | 0.001 |
-| Prior + depth context vs none (6 settings) | +0.009 to +0.036 | all span 0 | 0.16–0.73 |
-| 48 vs 16 frames | +0.001 | [−0.030, +0.030] | 0.92 |
-| 524k vs 262k pixels | +0.004 | [−0.015, +0.025] | 0.68 |
+| Comparison, same 158 questions | Change | 95% interval, drawing questions (old) | 95% interval, drawing videos (new) | Strict check for few videos |
+| :-- | --: | :-: | :-: | :-: |
+| Distilled model instead of base | **+0.092** | [+0.041, +0.142] | **[+0.040, +0.148]** | [+0.031, +0.153] |
+| Context shown (average of 6 settings) | +0.024 | [−0.021, +0.069] | [−0.031, +0.077] | [−0.039, +0.088] |
+| 48 instead of 16 frames | +0.001 | [−0.030, +0.030] | [−0.023, +0.035] | [−0.032, +0.034] |
+| 524k instead of 262k pixels per frame | +0.004 | [−0.015, +0.025] | [−0.009, +0.015] | [−0.009, +0.018] |
 
-<p align="center"><img src="docs/figures/quantiphy_sweep.png" alt="MRA against frames per category with bootstrap bands" width="100%"></p>
+- **Why two kinds of interval?** Questions about the same video are related. Drawing single questions treats them as
+  independent. We now draw whole videos. The context intervals became wider, the pixel interval narrower. No conclusion changed.
+- **"No clear gain" is not "no effect".** A gain of up to about 0.035 from more frames, or 0.08 from context, would still fit the data.
+- **Scores:** 0.437–0.451 with context, 0.408–0.435 without, 0.538 for the distilled model.
+- **Distillation** is a real difference between two models on these questions. It is not proof of better physics on new
+  videos, see [the audit](docs/overlap-audit.md).
 
-<sub>MRA against frames, one panel per category, 95% bootstrap bands. The curves are flat.</sub>
+<p align="center"><img src="docs/figures/quantiphy_sweep.png" alt="MRA against frames per question type with intervals over videos" width="100%"></p>
 
-<p align="center"><img src="docs/figures/distill_training.png" alt="Distillation loss and learning-rate schedule" width="62%"></p>
+<sub>Score against frames. S = the known scale is a size, D = it is a speed or an acceleration; 2 and 3 = flat or 3D motion.
+Bands draw whole videos.</sub>
 
-<sub>Distillation training: 2,991 pseudo-labelled questions, 374 steps, 2.5 h.</sub>
+Saved numbers and how to rebuild them: [results/](results/README.md).
+
+## See it on one example
+
+A **made-up** scene: a red ball rolls and gets faster. We are told one thing: the green box is 0.60 m wide.
+How big is the ball, how fast is it, and what is its acceleration?
+
+```mermaid
+flowchart LR
+    A["30 frames"] --> B["Find ball and box<br/>in pixels"]
+    B --> C["Box: 61 pixels = 0.60 m<br/>1 pixel = 9.8 mm"]
+    C --> D["Size, speed,<br/>acceleration"]
+    D --> E["Compare with<br/>the truth: MRA"]
+```
+
+![Four of the 30 frames, the measured path, and the error of each answer](results/demo/scene.png)
+
+| Question | From the frames | Measured | Truth | Score |
+| :-- | :-- | --: | --: | --: |
+| Diameter | 31 pixels × 9.8 mm | 0.305 m | 0.300 m | 1.0 |
+| Average speed | 257.5 pixels in 2.9 s | 0.873 m/s | 0.880 m/s | 1.0 |
+| Acceleration | speed of last step minus first step | 0.404 m/s² | 0.400 m/s² | 1.0 |
+
+- **The ruler decides everything.** If we believe the box is 20% shorter, all three answers become about 20% too small
+  and the average score falls to 0.77, although we tracked the ball just as well.
+- **Two frames are not enough** for acceleration: we need two speeds, so three positions. That answer then scores 0.
+
+**What the score can tell:** how close the numbers are, in percent, so metres and centimetres count alike.
+**What it cannot tell:** why an answer is wrong (bad ruler, bad tracking or a guess), or whether it is too big or too small.
+And this scene is plain geometry on a simple drawing. **It says nothing about what the vision model can do.**
+
+## Try it in one minute
+
+No download, no GPU, no AI model. It takes about 4 seconds after the install.
+
+```bash
+pip install -e ".[plots]"
+python scripts/demo.py                    # the example above, then three checks
+python scripts/demo.py --frames 2         # the same scene in 2 frames
+python scripts/demo.py --scale-error -20  # the same scene with a wrong ruler
+```
+
+![Made-up checks: number of frames, wrong ruler, honest intervals](results/demo/checks.png)
+
+- **Left:** with blurry positions, more frames help only if the method uses all of them.
+- **Middle:** an error of the ruler goes straight into the score.
+- **Right:** two equally good settings, 24 made-up videos. A 95% interval should contain the truth 95 times out of 100.
+  Drawing questions reaches 76%, drawing videos 91%, the strict version 95%
+  ([saved output](results/demo/demo.json)).
 
 ## Approach
 
-- **Inference:** video sampled at 16–48 frames; strict answer parsing, with an opt-in mode that accepts a bare number.
-- **Scoring:** our own re-implementation of the benchmark's MRA metric, with paired bootstrap comparisons.
-- **Distillation:** LoRA on pseudo-labels from [ComTrackB](https://github.com/SuperCuteCC/ComTrackB),
-  validation video families removed. The [overlap audit](docs/overlap-audit.md) explains why this is still contaminated.
-- **Run 3 (built, not executed):** MuJoCo-rendered scenes with exact answers, scale calibration, 5-sample medians
+- **Inference:** the model sees 16–48 frames and one question, and answers with one number. Strict answer parsing, with an
+  opt-in mode that accepts a number without a unit.
+- **Scoring:** our own re-implementation of the benchmark's MRA metric, with paired intervals over whole videos.
+- **Distillation:** a LoRA adapter trained on 2,991 answers of another team's model
+  ([ComTrackB](https://github.com/SuperCuteCC/ComTrackB)). No video of the validation set, or variant of one, was in our
+  training set, but the teacher had trained on them ([loss curve](docs/figures/distill_training.png)).
+- **Run 3 (built, not executed):** rendered scenes with exact answers, scale calibration, 5-sample medians
   and a clean adapter. See [`cluster/NEXT_RUN_PLAN.md`](cluster/NEXT_RUN_PLAN.md).
 
 ## Quick start
 
 ```bash
-pip install -e .
-PYTHONPATH=src python -m pytest -q tests      # 319 tests, CPU only
-bash cluster/dry_run.sh                       # whole pipeline on CPU, tiny stand-ins
-bash cluster/run_all.sh                       # the real run (one GPU, 80 GB or more)
+pip install -e ".[dev]"
+ruff check . && pytest -q                 # 345 tests, CPU only; 2 are skipped
+kedro run --pipeline=tracking             # pixels to speed as a small Kedro pipeline
+python scripts/make_results.py --help     # rebuild the numbers and charts above
+bash cluster/dry_run.sh                   # whole pipeline on CPU, tiny stand-ins (needs a prepared environment)
+bash cluster/run_all.sh                   # the real run (one GPU, 80 GB or more)
 ```
 
 ## Layout
 
 ```
-src/physics_through_ai_eyes/   inference, MRA scoring, training, scene renderers
+NOTES.md                       interview notes: ideas, results, limits, questions
+src/physics_through_ai_eyes/   inference, MRA scoring, intervals, tracking, training, scene renderers
+scripts/                       demo, results and charts
+results/                       saved averages and intervals behind this page
+tests/                         also check that the tables above match results/
 cluster/                       run driver, paired comparisons, figure scripts
-runs/20261211-201417/          scores, logs and figure data of the executed run
+runs/20261211-201417/          scores, logs and figure data of the executed run (all four studies)
 docs/                          figures, ideas log, research notes, overlap audit
 ```
 
