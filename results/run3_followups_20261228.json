@@ -1,0 +1,27 @@
+{
+ "five_beats_three": {
+  "difference": 0.0035,
+  "interval_99": [
+   -0.0251,
+   0.0337
+  ],
+  "rule_met": false
+ },
+ "best_expected_score_beats_median": {
+  "difference": -0.0123,
+  "interval_99": [
+   -0.0411,
+   0.0145
+  ],
+  "rule_met": false
+ },
+ "family_scale_helps": {
+  "difference": -0.0349,
+  "interval_99": [
+   -0.1142,
+   0.0377
+  ],
+  "rule_met": false
+ },
+ "note": "Rules of cluster/NEXT_RUN_PLAN.md (R5): equal weight per video family, 99.29% intervals, computed by cluster/refinement.py"
+}

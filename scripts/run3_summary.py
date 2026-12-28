@@ -1,10 +1,11 @@
-"""Three planned tests, run on 28 December 2026: frame order, scale correction, leak audit. CPU, about a minute.
+"""Four planned tests, run on 28 December 2026: frame order, scale correction, leak audit, median of five answers. CPU, about a minute.
 
   python scripts/run3_summary.py --run FOLDER --labels validation_dataset.csv --synth-labels questions_test.csv
 
 FOLDER holds the raw answers (not in this repo):
   december/{f16,f32,distilled}.jsonl   saved answers of run 20261211-201417, 32 or 16 frames, context, 262k pixels
   ordered.jsonl, shuffled.jsonl        28 December, 16 frames, normal and shuffled order
+  samples5.jsonl                       28 December, five sampled answers per question, 16 frames
   synth_base.jsonl, synth_distilled.jsonl   base and distilled model on 600 rendered questions
 Writes averages and intervals to results/run3_20261228.json: no questions, answers or video names.
 The rules were fixed in cluster/NEXT_RUN_PLAN.md before any of these results existed.
@@ -81,6 +82,26 @@ def shuffle_rule(a, reference, shuffled, reps=20000):
             "interval": [round(float(low), 4), round(float(high), 4)], "rule_met": bool(low > 0)}
 
 
+def median_of_five(a, run):
+    """Median of several sampled answers against one normal answer (no random sampling)."""
+    journal = load_journal(run / "samples5.jsonl")
+    greedy = a.scores(run / "december" / "f16.jsonl")
+    again = a.scores(run / "ordered.jsonl")
+
+    def median_score(key, n):
+        values = [v for v in journal[key]["sample_values"][:n] if v is not None]
+        return mra(float(np.median(values)) if values else None, a.truth[key]["truth"])
+
+    scores = {n: np.array([median_score(k, n) for k in a.keys]) for n in (1, 3, 5)}
+    return {"questions": len(a.keys), "one_normal_answer": a.average(greedy),
+            "median_of": {str(n): a.average(s) for n, s in scores.items()},
+            "five_minus_normal": a.compare(scores[5], greedy), "five_minus_normal_repeat": a.compare(scores[5], again),
+            "one_sampled_minus_normal": a.compare(scores[1], greedy), "five_minus_one_sampled": a.compare(scores[5], scores[1]),
+            "five_minus_three": a.compare(scores[5], scores[3]),
+            "by_kind": a.by_group(scores[5], greedy, list(enumerate(KINDS)), a.kind),
+            "by_category": a.by_group(scores[5], greedy, [(c, c) for c in CATEGORIES], np.array(a.category))}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("--run", "--labels", "--synth-labels"):
@@ -98,6 +119,8 @@ def main(argv=None):
     result["scale_correction"] = {"rule": "corrected minus uncorrected on videos not used for fitting; interval above 0",
                                   **{n: calibrate(args.run / "december" / f"{n}.jsonl", args.labels)
                                      for n in ("f32", "f16", "distilled")}}
+    if (args.run / "samples5.jsonl").exists():
+        result["median_of_five"] = median_of_five(a, args.run)
     if (args.run / "synth_distilled.jsonl").exists():
         s = Answers(args.synth_labels)
         base, distilled = (s.scores(args.run / f"{n}.jsonl") for n in ("synth_base", "synth_distilled"))

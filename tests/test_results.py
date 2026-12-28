@@ -122,3 +122,13 @@ def test_copying_check_on_known_answers_and_pages():
         assert f"{100 * base['copied']:.0f}% of its answers" in text
         assert f"only {100 * saved['given_number_is_the_answer']:.0f}% of the questions" in text
         assert f"{distilled['rank_correlation']['speed']:.2f}" in text
+
+
+def test_median_of_five_on_the_pages():
+    five = json.loads((ROOT / "results" / "run3_20261228.json").read_text())["median_of_five"]
+    change = five["five_minus_normal"]
+    text = f"{change['difference']:+.3f} [{change['interval'][0]:+.3f}, {change['interval'][1]:+.3f}]"
+    for page in ("README.md", "NOTES.md", "STUDY_CONCLUSION.md"):
+        assert text in (ROOT / page).read_text(encoding="utf-8"), page
+    followups = json.loads((ROOT / "results" / "run3_followups_20261228.json").read_text())
+    assert not any(r["rule_met"] for r in followups.values() if isinstance(r, dict))

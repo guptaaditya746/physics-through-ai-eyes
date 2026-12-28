@@ -69,6 +69,7 @@ failed) and a Kaggle T4 smoke test (12 of 13 checks; the training check failed o
 | Experiment | Expected | Measured | Was the expectation right? |
 | --- | --- | --- | --- |
 | Scale calibration | +0.02 to +0.05 on S2/S3 | +0.002 [−0.003, +0.008] overall with one factor, −0.007 [−0.017, +0.001] with one per type | No |
+| Median of 5 samples vs one normal answer | 0 to +0.02 | +0.035 [+0.009, +0.069] | Better than expected, but the strict interval only just clears zero |
 | Distilled adapter on new scenes | Well below +0.092 | +0.065 [+0.041, +0.090] | Partly: smaller, but most of it stays |
 | Honest prompt on MASK (1.5B) | +9 to +12 points | 5.7 points fewer lies [1.3, 10.0] | Smaller, and mostly more avoiding |
 | Steering on MASK (1.5B) | +5 to +13 points, under 2 capability points lost | At 10% strength fewer lies, but 3 to 3.5 capability points lost | No |

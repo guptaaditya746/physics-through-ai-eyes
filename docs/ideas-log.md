@@ -153,5 +153,5 @@ Those are expectations, not results. No result in this repo was produced without
 
 ## Reopened (2026-12-28)
 
-Three run-3 tests were executed: shuffled frames, scale correction and the leak audit. Results: `results/run3_20261228.json` and
+Four run-3 tests were executed: shuffled frames, scale correction, the leak audit and the median of five answers. Results: `results/run3_20261228.json` and
 [NOTES.md, section 4](../NOTES.md#4-results-including-the-failures). The statement above that run 3 was never executed was true until then.

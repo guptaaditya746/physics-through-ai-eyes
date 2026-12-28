@@ -11,7 +11,7 @@
 
 **TL;DR.** On 158 questions about 24 videos, we found no clear gain from more frames, more pixels or extra context.
 The base model scores about 0.44 of 1. When the known scale is a size, its typical answer is 14% to 46% too small.
-The one clear gain is distillation: +0.092. Its teacher had trained on all 24 videos, so we tested the model again on 600 new
+Asking five times and taking the median gives a small gain, +0.035 [+0.009, +0.069]. The largest gain is distillation: +0.092. Its teacher had trained on all 24 videos, so we tested the model again on 600 new
 simulated scenes that nobody had seen. **There the gain is still +0.065 [+0.041, +0.090].**
 
 **Preparing for an interview?** Read [NOTES.md](NOTES.md): every idea with a picture, results, failures, questions
@@ -35,6 +35,7 @@ Run `20261211-201417`, one H100 GPU, Code-as-World-VL-4B, no random sampling. Th
 | Test | Change | 95% interval | Reading |
 | :-- | --: | :-: | :-- |
 | Distilled instead of base, 600 new simulated scenes | **+0.065** | [+0.041, +0.090] | More than the limit of +0.031, so the gain is not mostly leakage |
+| Median of 5 random answers instead of 1 normal answer | **+0.035** | [+0.009, +0.069] | Promising, but 5 times the cost, and the strict check only just clears zero |
 | Frames shuffled instead of in order | +0.006 | [−0.027, +0.047] | No sign that the model uses the order of the frames |
 | Answers multiplied by one learned factor | +0.002 | [−0.003, +0.008] | Rescaling does not repair the too small answers |
 
@@ -129,7 +130,7 @@ python scripts/demo.py --scale-error -20  # the same scene with a wrong ruler
 
 ```bash
 pip install -e ".[dev]"
-ruff check . && pytest -q                 # 347 tests, CPU only; 2 are skipped
+ruff check . && pytest -q                 # 348 tests, CPU only; 2 are skipped
 kedro run --pipeline=tracking             # pixels to speed as a small Kedro pipeline
 python scripts/make_results.py --help     # rebuild the numbers and charts above
 bash cluster/dry_run.sh                   # whole pipeline on CPU, tiny stand-ins (needs a prepared environment)

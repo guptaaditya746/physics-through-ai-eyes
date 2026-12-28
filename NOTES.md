@@ -166,6 +166,7 @@ flowchart LR
 ```
 
 - Checked on 28 December 2026: rescaling did not help, see [4](#4-results-including-the-failures).
+- Averaging helped a little: the median of five answers gives +0.035. This fits some noise on top of the bias, but one random answer alone was also a bit better, so it is not proof.
 - For S2 and S3 the typical (median) answer is 14% to 46% too small, depending on the setting. For D2 and D3 there is no such clear pattern: from 23% too small to 14% too large.
 
 ### 3j. Does it measure, or does it copy?
@@ -220,11 +221,20 @@ flowchart LR
 | Test | Before | After | Change | Rule |
 |---|--:|--:|:-:|---|
 | Distilled model on 600 new scenes | 0.402 | 0.467 | +0.065 [+0.041, +0.090] | above +0.031: **not mostly leakage** |
+| Median of 5 random answers | 0.445 | 0.480 | +0.035 [+0.009, +0.069] | no pass limit was fixed: **promising** |
 | Shuffled frames | 0.443 | 0.448 | +0.006 [−0.027, +0.047] | motion questions must lose more than size questions: **not met** |
 | Answers × one factor | 0.447 | 0.448 | +0.002 [−0.003, +0.008] | interval above zero: **not met** |
 | Answers × factor per question type | 0.447 | 0.439 | −0.007 [−0.017, +0.001] | same: **not met** |
 
 - **New scenes:** the gain shows in all four question types and for sizes, speeds and accelerations.
+- **Median of five** ([chart](docs/figures/samples.png) below): the model answers five times with some randomness, and I take the middle answer.
+  - It beats one normal answer. The strict check for few videos only just clears zero [+0.000, +0.070].
+  - One random answer alone already scores +0.021 [−0.017, +0.068], so I cannot say how much the averaging itself adds.
+  - Two planned follow-ups failed: five answers are not clearly better than three, and choosing the answer with the best expected score does not beat the median.
+  - My December code drops answers of 0 and gives +0.040. I report the stricter number.
+
+![Ask five times](docs/figures/samples.png)
+
 - **Shuffled frames:** I see no sign that the model uses the order of the frames. With 24 videos, a small effect could be missed.
 - **Rescaling:** the best single factor is about 1.01. The answers are too small for some types and not for others, and the factors learned on some videos do not fit the next ones.
 
@@ -378,6 +388,13 @@ For the base model, I often do not. In 21% of its answers it repeats the number 
 
 </details>
 
+**19. You ask the model five times. Why the median, and is it worth it?**
+<details><summary>Model answer</summary>
+
+One wrong unit or one wild guess can pull an average far away. The median ignores it. The score rises from 0.445 to 0.480. But it costs five times the computing, and with 24 videos the evidence is just enough. Also, one random answer alone was already a bit better than the normal answer, so part of the gain may not come from the median. I would use it when a wrong measurement is expensive, and I would test three answers first, because five were not clearly better than three.
+
+</details>
+
 ## 7. Interview kit
 
 ```mermaid
@@ -407,7 +424,7 @@ flowchart LR
 - Built a tested Python package with a one-command CPU demo that measures made-up scenes with known answers, and CI on two Python versions.
 
 **Be ready for these follow-ups**
-- *"So the project failed?"* No. Three of four ideas gave no clear gain, and the one that did survived a test that could have disproved it.
+- *"So the project failed?"* No. Most ideas gave no clear gain, and I can show which. The largest gain survived a test that could have disproved it.
 - *"What was your part?"* Say openly that you worked with an AI assistant and used a public recipe and public teacher answers. Then explain one decision and its reason.
 - *"Is +0.092 real?"* The size is not, the direction is. The teacher knew those videos. On 600 new simulated scenes the gain is +0.065. On new real videos it is not tested.
 
