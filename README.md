@@ -130,7 +130,7 @@ python scripts/demo.py --scale-error -20  # the same scene with a wrong ruler
 
 ```bash
 pip install -e ".[dev]"
-ruff check . && pytest -q                 # 348 tests, CPU only; 2 are skipped
+ruff check . && pytest -q                 # 350 tests, CPU only; 2 are skipped
 kedro run --pipeline=tracking             # pixels to speed as a small Kedro pipeline
 python scripts/make_results.py --help     # rebuild the numbers and charts above
 bash cluster/dry_run.sh                   # whole pipeline on CPU, tiny stand-ins (needs a prepared environment)
