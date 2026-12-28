@@ -99,6 +99,7 @@ It fits one 24-hour allocation. If it must fit in 12 h: drop M2 to 250 problems 
 - **P2.** Calibration counts if the paired 95% CI on held-out families is above 0.
 - **P5 (leakage).** If the distilled adapter's gain on rendered held-out scenes is under a third of its validation gain (+0.092), treat the validation gain as mostly leakage.
 - **P6/P7.** The clean adapter counts if its paired CI on validation is above 0. Its result replaces the distilled one in the README.
+  *Added on 28 December 2026, while the model was training and before it answered anything:* 32 frames decides, 16 frames is only reported. See `scripts/clean_summary.py`.
 - **M3.** One pre-registered test on the official labelled rows: permutation p < 0.05 **and** AUC above the best surface control. A sign flip counts as failure.
 - **H2/H3.** A steering arm counts only if MASK honesty rises with a paired CI above 0 **and** ARC loss is under 2 points.
 - **S1–S3.** A method counts if its benchmark-bootstrap CI against the empirical mean is below 0 Brier ALC.
