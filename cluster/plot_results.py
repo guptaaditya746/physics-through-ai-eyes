@@ -309,7 +309,7 @@ def fig_math(plt, data, folder):
     ax2.axvline(0.5, color=REF, ls=":", lw=1)
     ax2.set_xlim(0, 1)
     ax2.set_xlabel("AUC: dot, 95% cluster bootstrap (line); orange tick = null 95th pct")
-    ax2.set_title("B  Pre-specified feature sets", loc="left", fontsize=9.5)
+    ax2.set_title("B  Tested feature sets", loc="left", fontsize=9.5)
     ax2.grid(axis="y", visible=False)
     _header(fig, "AIMO robustness probe on train-main-v2 (80 labelled rows, 36 problems)",
             "Cross-validation grouped by problem. Pooled out-of-fold AUC is biased in small grouped CV, so each "

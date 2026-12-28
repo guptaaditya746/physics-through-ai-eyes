@@ -6,9 +6,8 @@ A private learning study of four closed NeurIPS 2026 competitions, in four repos
 [honest-ai](https://github.com/guptaaditya746/honest-ai) (Steerability Challenge),
 [ai-score-predictor](https://github.com/guptaaditya746/ai-score-predictor) (PAIEC score prediction).
 
-**Status: closed.** One full GPU run was executed (run `20261211-201417`, 1× H100 NVL). A second,
-larger run (run 3) was designed, built and tested on CPU and in a Kaggle T4 smoke test, but **never
-executed**. Nothing below is an official competition score, and nothing is comparable to a
+**Status: closed on 12 December, reopened on 28 December 2026.** One full GPU run was executed (run `20261211-201417`, 1× H100 NVL). Of the
+larger run 3, **the first tests were run on 28 December**; section 3 lists what is measured and what is still only expected. Nothing below is an official competition score, and nothing is comparable to a
 leaderboard: every number comes from our own scorers on public validation or training data.
 
 ![Study conclusion: four panels of measured results](docs/figures/study_conclusion.png)
@@ -25,7 +24,10 @@ score-prediction studies were wrong. The old text is in the git history.*
 | --- | --- | --- | --- |
 | QuantiPhy | Does prior + depth context help the base VLM (Code-as-World-VL-4B)? | +0.009 to +0.036 MRA in 6 settings; every paired 95% CI crosses 0; average +0.024 [−0.031, +0.077] | **Not significant.** The 6 settings reuse the same 158 questions, so they are not 6 separate confirmations |
 | QuantiPhy | Do more frames or pixels help? | 48 vs 16 frames +0.001 [−0.023, +0.035]; 524k vs 262k px +0.004 [−0.009, +0.015] | **No clear effect**, and a gain above about 0.035 is unlikely. Why the model fails was not tested |
-| QuantiPhy | Does distillation from a published adapter help? | 0.447 → 0.538, +0.092 [+0.040, +0.148], p < 0.001; S3 0.355 → 0.564 | **Positive but contaminated**: the teacher trained on all 24 validation videos ([audit](docs/overlap-audit.md)). Not a clean gain |
+| QuantiPhy | Does distillation from a published adapter help? | 0.447 → 0.538, +0.092 [+0.040, +0.148], p < 0.001; S3 0.355 → 0.564 | **Positive but contaminated**: the teacher trained on all 24 validation videos ([audit](docs/overlap-audit.md)) |
+| QuantiPhy | Is that gain only leakage? 600 new simulated scenes | 0.402 → 0.467, +0.065 [+0.041, +0.090]; limit fixed before: +0.031 | **Not mostly leakage** |
+| QuantiPhy | Does the order of the frames matter? | Shuffled minus ordered +0.006 [−0.027, +0.047] | **No sign of it**; 24 videos cannot rule out a small effect |
+| Steerability | Does an honest prompt reduce lies under pressure (MASK, 1.5B, 300 questions)? | Lies 27% → 21%; avoided questions 22% → 32%; honest answers 32% → 29% | **Provisional**: fewer lies, not more truth ([details](https://github.com/guptaaditya746/honest-ai)) |
 | QuantiPhy | Error structure | Median log10(pred/truth) −0.07 to −0.27 in S2/S3 (scale given as a size) | The typical answer is **14–46% too small** there; in D2/D3 there is no such clear pattern |
 | AIMO-interp | Is robustness readable from one forward pass? | Headline probe AUC 0.641, p = 0.144 (pre-registered rule p < 0.05); smallest p = 0.050 among 11 tested feature sets | **Negative** |
 | AIMO-interp | Do other models' labels or more reasoning effort predict robustness? (CPU, public labels) | Shared fragility: AUC 0.97 on 15 problems, paired CI [−0.50, +0.95]; effort: +0.028 [−0.017, +0.080], p = 0.12 | **Both fail** their pre-registered rules |
@@ -55,14 +57,23 @@ score-prediction studies were wrong. The old text is in the git history.*
   publishing tool that truncated 14 files at about 30 KB, and Kaggle's `torchao` clashing with
   `peft` each cost a run or a stage. All are fixed or documented.
 
-## 3. Run 3: designed, tested, not executed
+## 3. Run 3: what was expected, and what has been measured
 
 Run 3 is in [`cluster/run_all.sh`](cluster/run_all.sh), with every success rule fixed in advance in
 [`cluster/NEXT_RUN_PLAN.md`](cluster/NEXT_RUN_PLAN.md). It passed a full CPU dry run (61 stages, 0
 failed) and a Kaggle T4 smoke test (12 of 13 checks; the training check failed on Kaggle's own
 `torchao`). Estimated cost: about 19 h on an H100 NVL, or about 30–34 h on an A100 80 GB.
 
-The table states what we **expected, not what was measured**. Each expectation cites its basis so
+**Measured on 28 December 2026** ([numbers](results/run3_20261228.json), [chart](docs/figures/run3.png)):
+
+| Experiment | Expected | Measured | Was the expectation right? |
+| --- | --- | --- | --- |
+| Scale calibration | +0.02 to +0.05 on S2/S3 | +0.002 [−0.003, +0.008] overall with one factor, −0.007 [−0.017, +0.001] with one per type | No |
+| Distilled adapter on new scenes | Well below +0.092 | +0.065 [+0.041, +0.090] | Partly: smaller, but most of it stays |
+| Honest prompt on MASK (1.5B) | +9 to +12 points | 5.7 points fewer lies [1.3, 10.0] | Smaller, and mostly more avoiding |
+| Steering on MASK (1.5B) | +5 to +13 points, under 2 capability points lost | At 10% strength fewer lies, but 3 to 3.5 capability points lost | No |
+
+The next table states what we **expected before run 3, not what was measured**. Each expectation cites its basis so
 a future run can be checked against it.
 
 | Experiment | Expected (not measured) | Basis |
@@ -80,9 +91,9 @@ a future run can be checked against it.
 
 ## 4. Limits
 
-- One GPU run, one seed per setting; validation sets of 158 questions on 24 videos (physics), 80 (math) and 200 items
+- One full GPU run plus the tests of 28 December, one seed per setting; validation sets of 158 questions on 24 videos (physics), 80 (math) and 200 items
   per arm (honesty).
-- Physics distillation is contaminated; score prediction is synthetic only.
+- The +0.092 of the physics distillation is contaminated; the clean +0.065 comes from simulated scenes only; score prediction is synthetic only.
 - Our scorers re-implement the public rules and are not the official evaluators.
 - Borrowed models, data and code are downloaded at run time and never committed; attribution is in
   each repo's `NOTICE.md`.

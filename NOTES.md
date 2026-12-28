@@ -12,7 +12,7 @@ Every result comes from a file in [results/](results/README.md). Settings come f
 1. I tested whether a small vision-language model (4B) can measure size, speed and acceleration from a video.
 2. I ran it on 158 public questions about 24 videos, with 12 combinations of frames, pixels and context, and scored it with my own version of the benchmark metric.
 3. The base model scores about 0.44 of 1, and more frames, more pixels or extra context gave no clear gain.
-4. Training on another model's answers gave +0.092, but my audit showed that this teacher had trained on all 24 validation videos, so I do not count it as a clean gain.
+4. Training on another model's answers gave +0.092, but my audit showed that this teacher had trained on all 24 validation videos. On 600 new simulated scenes that nobody had seen, the gain was still +0.065.
 5. I later recomputed all intervals over whole videos, because questions about one video are not independent; no conclusion changed.
 
 ## 2. The pipeline in one picture
@@ -144,12 +144,17 @@ flowchart TB
     D --> E["Our student gains +0.092"]
     E --> F["But the labels come from a teacher<br/>that trained on the validation videos"]
     F --> G["Not a clean gain"]
+    G --> H["New test: 600 simulated scenes<br/>that nobody has seen"]
+    H --> I["Gain +0.065:<br/>mostly not leakage"]
 ```
 
 - **Families:** some videos exist in variants, such as a cut-out version of the same scene. I removed 298 questions by family, not only by exact name. Without this, variants of validation scenes would stay in the training set.
 - **What is clean:** the student never trained on a validation video or a variant.
-- **What is not clean:** the teacher did. Its knowledge can pass on through its answers. **How much of the +0.092 this explains is unknown.**
-- **What would settle it:** test both models on videos that nobody trained on. That test is built (run 3), but it was never run.
+- **What is not clean:** the teacher did. Its knowledge can pass on through its answers. The benchmark score alone cannot say how much of the +0.092 this explains.
+- **The clean test (28 December 2026):** both models answered 600 questions about 600 simulated scenes with exact answers. Base 0.402, distilled 0.467: **+0.065 [+0.041, +0.090]**.
+- **The rule was fixed two weeks before:** below a third of +0.092 (+0.031), I would have called the gain mostly leakage. The whole interval is above that limit.
+- **What it does not show:** the exact share of leakage. +0.065 and +0.092 come from different videos, so their difference is not "the leaked part".
+- **Remaining warning:** the 2,991 training questions are the benchmark's public test questions. Never score this adapter on that test set.
 - The teacher's labels were also model answers, so the audit does not say that it saw the correct answers.
 
 ### 3i. Bias or noise?
@@ -160,8 +165,8 @@ flowchart LR
     C["Answers are mostly<br/>too small"] --> D["Bias: averaging<br/>does not help,<br/>rescaling might"]
 ```
 
+- Checked on 28 December 2026: rescaling did not help, see [4](#4-results-including-the-failures).
 - For S2 and S3 the typical (median) answer is 14% to 46% too small, depending on the setting. For D2 and D3 there is no such clear pattern: from 23% too small to 14% too large.
-- The code to correct this, fitted on other video families, exists. It was not run on the real answers.
 
 ## 4. Results, including the failures
 
@@ -184,6 +189,21 @@ flowchart LR
 - **Accepting a number without a unit:** 0.271 to 0.425, and rejected answers fell from 65 to 6. The model knew an answer but did not write "m". This is a change of the measurement, not a better model.
 - **Stable numbers:** two number formats on the GPU give 0.425 and 0.424.
 
+**Follow-up tests of 28 December 2026** (rules fixed before the run, numbers in `results/run3_20261228.json`)
+
+![Follow-up tests](docs/figures/run3.png)
+
+| Test | Before | After | Change | Rule |
+|---|--:|--:|:-:|---|
+| Distilled model on 600 new scenes | 0.402 | 0.467 | +0.065 [+0.041, +0.090] | above +0.031: **not mostly leakage** |
+| Shuffled frames | 0.443 | 0.448 | +0.006 [−0.027, +0.047] | motion questions must lose more than size questions: **not met** |
+| Answers × one factor | 0.447 | 0.448 | +0.002 [−0.003, +0.008] | interval above zero: **not met** |
+| Answers × factor per question type | 0.447 | 0.439 | −0.007 [−0.017, +0.001] | same: **not met** |
+
+- **New scenes:** the gain shows in all four question types and for sizes, speeds and accelerations.
+- **Shuffled frames:** I see no sign that the model uses the order of the frames. With 24 videos, a small effect could be missed.
+- **Rescaling:** the best single factor is about 1.01. The answers are too small for some types and not for others, and the factors learned on some videos do not fit the next ones.
+
 **What did not work**
 - **Context:** better in all 6 settings, but every interval contains zero. The 6 settings share the same questions, so "6 of 6" is not strong evidence.
 - **More frames, more pixels:** flat.
@@ -199,7 +219,7 @@ flowchart LR
 - **Small data:** 158 questions, 24 videos, 6 per question type. Only large effects can be seen.
 - **One model, one prompt, one run per setting, one training seed.** The intervals cover the choice of videos, not a new training run.
 - **My own scorer**, not the official one. Do not compare the numbers with a leaderboard.
-- **The distillation gain is contaminated**, and its clean test was never run.
+- **The +0.092 is contaminated.** The clean number is +0.065, but it comes from simple simulated scenes, not from real videos.
 - **Nothing here explains why the model fails.** I saw what does not help.
 - **The demo is plain geometry** on simple drawings. It says nothing about the model.
 - **Not all is mine:** the training recipe and the teacher answers come from [ComTrackB](https://github.com/SuperCuteCC/ComTrackB), the metric and questions from QuantiPhy. See [NOTICE.md](NOTICE.md).
@@ -218,7 +238,7 @@ Vision-language models describe videos well. I wanted to know if a small one can
 **2. What did you find?**
 <details><summary>Model answer</summary>
 
-The base model scores about 0.44 out of 1. More frames, more pixels and extra context gave no clear gain. Training on another model's answers gave plus 0.092, but that teacher had trained on the validation videos. So I report it, and I do not call it a clean improvement.
+The base model scores about 0.44 out of 1. More frames, more pixels and extra context gave no clear gain. Training on another model's answers gave plus 0.092, but that teacher had trained on the validation videos. So I tested both models on 600 new simulated scenes. The gain there was plus 0.065, so most of it does not look like leakage.
 
 </details>
 
@@ -278,10 +298,10 @@ A published model scored 0.737 on my validation set, and the base only 0.425. I 
 
 </details>
 
-**11. How would you test the distilled model cleanly?**
+**11. How did you test the distilled model cleanly?**
 <details><summary>Model answer</summary>
 
-On videos that neither the teacher nor the student has seen. I built a renderer that makes scenes with exact answers. I fixed the rule before the run: if the gain there is less than a third of 0.092, I treat most of it as leakage. The run was planned, but I had no more GPU time, so there is no result.
+On videos that neither the teacher nor the student has seen. I built a renderer that makes scenes with exact answers. I fixed the rule before the run: if the gain there is less than a third of 0.092, I treat most of it as leakage. The result was plus 0.065, with an interval from 0.041 to 0.090, so the rule says it is not mostly leakage. The limit of this test: simulated scenes are simpler than real videos.
 
 </details>
 
@@ -295,7 +315,7 @@ LoRA keeps the big model frozen and trains small extra matrices next to its laye
 **13. Why did more frames not help?**
 <details><summary>Model answer</summary>
 
-I do not know, and I am careful here. For a smooth motion, a few frames can contain enough information; my geometry demo shows that three can be enough. Or the model does not use the extra frames. To separate the two, I would shuffle the frames. If the score stays the same, the model does not use their order. This test is built, but it was not run.
+I do not know, and I am careful here. For a smooth motion, a few frames can contain enough information; my geometry demo shows that three can be enough. Or the model does not use the extra frames. To separate the two, I would shuffle the frames. I ran this test: 0.448 shuffled, 0.443 in order. So I see no sign that the model uses the order. But with 24 videos the interval is wide, and I cannot rule out a small effect.
 
 </details>
 
@@ -335,7 +355,7 @@ flowchart LR
     B --> C["Result<br/>about 0.44,<br/>no clear lever"]
     C --> D["Surprise<br/>+0.092 from<br/>distillation"]
     D --> E["Audit<br/>teacher trained on<br/>the test videos"]
-    E --> F["Lesson<br/>check the data<br/>before celebrating"]
+    E --> F["Clean test<br/>+0.065 on 600<br/>new scenes"]
 ```
 
 **60-second pitch** (practise it, then use your own words)
@@ -343,21 +363,22 @@ flowchart LR
 > Vision-language models can describe a video, but can a small one measure it? I tested a four-billion-parameter model on 158 public questions about size, speed and
 > acceleration. I changed the number of frames, the resolution and the context, and I compared all settings on the same questions. Nothing gave a clear gain, and the
 > score stayed around 0.44 out of 1. Then I trained an adapter on the answers of a stronger public model, and the score rose by 0.09. That looked great, so I checked the
-> data. The stronger model had trained on all 24 validation videos. I had removed those videos from my own training, but the labels still came from that model. So I do
-> not claim the gain. I also found that my first intervals treated questions about the same video as independent, and I corrected that. The next step would be a test on
-> rendered videos that nobody has seen. The code for it is ready.
+> data. The stronger model had trained on all 24 validation videos. I had removed those videos from my own training, but the labels still came from that model. So I did
+> not claim the gain. Instead I simulated 600 new scenes with exact answers, and I fixed a rule before the test: below 0.031, I would call it leakage. The gain was 0.065.
+> So the model really learned something, but less clearly than the first number suggested. I also found that my first intervals treated questions about the same video as
+> independent, and I corrected that.
 
 **CV bullet points** (use only what you can explain)
 
 - Evaluated a 4B vision-language model on 158 video questions about size, speed and acceleration in 12 settings of frames, resolution and context, with paired 95% intervals over whole videos.
-- Fine-tuned the model with LoRA on 2,991 teacher answers (+0.092 on the validation score) and reported it as contaminated after an audit found all 24 validation videos in the teacher's training pool.
+- Fine-tuned the model with LoRA on 2,991 teacher answers (+0.092 on the validation score), found in an audit that the teacher had trained on all 24 validation videos, and confirmed a gain of +0.065 [+0.041, +0.090] on 600 new simulated scenes.
 - Replaced question-level intervals by video-level ones and showed in a simulation that they contain the truth 91% of the time instead of 76% (goal 95%).
 - Built a tested Python package with a one-command CPU demo that measures made-up scenes with known answers, and CI on two Python versions.
 
 **Be ready for these follow-ups**
-- *"So the project failed?"* The model did not get better in a way I can prove. The evaluation did its job: it stopped a wrong claim.
+- *"So the project failed?"* No. Three of four ideas gave no clear gain, and the one that did survived a test that could have disproved it.
 - *"What was your part?"* Say openly that you worked with an AI assistant and used a public recipe and public teacher answers. Then explain one decision and its reason.
-- *"Is +0.092 real?"* The difference on these 158 questions is clear. If it holds on new videos is unknown.
+- *"Is +0.092 real?"* The size is not, the direction is. The teacher knew those videos. On 600 new simulated scenes the gain is +0.065. On new real videos it is not tested.
 
 ## 8. Functions to explain line by line
 

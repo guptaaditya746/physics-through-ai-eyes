@@ -8,12 +8,15 @@ no questions, no answers, no video names, no rows.
 | `scores.json` | Score, invalid answers and typical error of all 18 tested settings | `python scripts/make_results.py --validation-csv FILE` (4 s) |
 | `paired_intervals.json` | Every comparison with three intervals: resampling questions, resampling videos, and a strict one for few videos | same |
 | `distillation.json` | Size of the training set, steps, hours, loss | same |
+| `run3_20261228.json` | New simulated scenes, shuffled frames, rescaled answers | `python scripts/run3_summary.py --help` (needs the saved answers); chart: `python scripts/plot_run3.py` |
 | `demo/` | Output of the demo. **Made-up scenes, no AI model** | `python scripts/demo.py --out results/demo` (4 s) |
 
 **Origin.** The first three files are computed from the saved GPU run of 11 December 2026 in
 [`runs/20261211-201417/`](../runs/20261211-201417/README.md). No model was run again.
 `by_question` in `paired_intervals.json` repeats the intervals of
 [`paired_compare.md`](../runs/20261211-201417/paired_compare.md), made by the same code.
+
+`run3_20261228.json` comes from new GPU runs on 28 December 2026 (one 20 GB slice of an A100).
 
 **One public file is needed.** The saved scores do not say which video a question belongs to. That link is in
 `validation_dataset.csv` (40 KB) of

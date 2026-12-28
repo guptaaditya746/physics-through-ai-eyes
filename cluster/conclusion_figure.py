@@ -91,7 +91,7 @@ def panel_math(ax, results):
     ax.set_xlim(0.15, 1.0)
     ax.set_xlabel("probe AUC, 80 labelled rows (95% CI)  |  grey tick = null 95th percentile")
     ax.grid(axis="y", visible=False)
-    ax.set_title("B  Math (AIMO-interp): no probe beats its null", loc="left", fontweight="bold")
+    ax.set_title("B  Math (AIMO-interp): the planned probe does not beat its null", loc="left", fontweight="bold")
 
 
 def panel_honest(ax, honest):

@@ -90,3 +90,18 @@ def test_kedro_runs_from_a_fresh_clone_without_editing_files(pipeline):
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
     assert (ROOT / "pyproject.toml").read_bytes() == before
+
+
+def test_run3_numbers_on_the_pages_match_the_file():
+    run3 = json.loads((ROOT / "results" / "run3_20261228.json").read_text())
+    audit, order = run3["leak_audit"], run3["frame_order"]
+    assert audit["questions"] == 600 and not audit["mostly_leakage"]
+    change = audit["distilled_minus_base"]
+    gain = f"{change['difference']:+.3f} [{change['interval'][0]:+.3f}, {change['interval'][1]:+.3f}]"
+    shuffled = f"{order['shuffled_minus_ordered']['difference']:+.3f}"
+    for page in ("README.md", "NOTES.md", "STUDY_CONCLUSION.md"):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        assert gain in text.replace("** | [", " ["), page
+        assert shuffled in text, page
+    assert f"{audit['base']:.3f} | {audit['distilled']:.3f}" in (ROOT / "NOTES.md").read_text(encoding="utf-8")
+    assert not order["rule_result"]["rule_met"]

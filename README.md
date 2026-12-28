@@ -11,7 +11,8 @@
 
 **TL;DR.** On 158 questions about 24 videos, we found no clear gain from more frames, more pixels or extra context.
 The base model scores about 0.44 of 1. When the known scale is a size, its typical answer is 14% to 46% too small.
-The one clear gain, distillation (+0.092), used labels from a teacher that had trained on all 24 videos. It is not a clean result.
+The one clear gain is distillation: +0.092. Its teacher had trained on all 24 videos, so we tested the model again on 600 new
+simulated scenes that nobody had seen. **There the gain is still +0.065 [+0.041, +0.090].**
 
 **Preparing for an interview?** Read [NOTES.md](NOTES.md): every idea with a picture, results, failures, questions
 with answers.
@@ -27,8 +28,19 @@ Run `20261211-201417`, one H100 GPU, Code-as-World-VL-4B, no random sampling. Th
 | 48 instead of 16 frames | +0.001 | [−0.030, +0.030] | [−0.023, +0.035] | [−0.032, +0.034] |
 | 524k instead of 262k pixels per frame | +0.004 | [−0.015, +0.025] | [−0.009, +0.015] | [−0.009, +0.018] |
 
+**Follow-up tests with rules fixed in advance (28 December 2026)**
+
+![Follow-up tests](docs/figures/run3.png)
+
+| Test | Change | 95% interval | Reading |
+| :-- | --: | :-: | :-- |
+| Distilled instead of base, 600 new simulated scenes | **+0.065** | [+0.041, +0.090] | More than the limit of +0.031, so the gain is not mostly leakage |
+| Frames shuffled instead of in order | +0.006 | [−0.027, +0.047] | No sign that the model uses the order of the frames |
+| Answers multiplied by one learned factor | +0.002 | [−0.003, +0.008] | Rescaling does not repair the too small answers |
+
 - **Why two kinds of interval?** Questions about the same video are related. Drawing single questions treats them as
   independent. We now draw whole videos. The context intervals became wider, the pixel interval narrower. No conclusion changed.
+- **One setting each.** Frames were compared with context and 262k pixels, pixels with context and 32 frames.
 - **"No clear gain" is not "no effect".** A gain of up to about 0.035 from more frames, or 0.08 from context, would still fit the data.
 - **Scores:** 0.437–0.451 with context, 0.408–0.435 without, 0.538 for the distilled model.
 - **Distillation** is a real difference between two models on these questions. It is not proof of better physics on new
@@ -97,14 +109,15 @@ python scripts/demo.py --scale-error -20  # the same scene with a wrong ruler
 - **Distillation:** a LoRA adapter trained on 2,991 answers of another team's model
   ([ComTrackB](https://github.com/SuperCuteCC/ComTrackB)). No video of the validation set, or variant of one, was in our
   training set, but the teacher had trained on them ([loss curve](docs/figures/distill_training.png)).
-- **Run 3 (built, not executed):** rendered scenes with exact answers, scale calibration, 5-sample medians
-  and a clean adapter. See [`cluster/NEXT_RUN_PLAN.md`](cluster/NEXT_RUN_PLAN.md).
+  The questions are the benchmark's public test questions, labelled by the teacher. So this adapter must never be scored on that test set.
+- **Follow-up tests (28 December 2026):** new simulated scenes with exact answers, shuffled frames and rescaled answers, with rules
+  fixed in advance in [`cluster/NEXT_RUN_PLAN.md`](cluster/NEXT_RUN_PLAN.md). Parts of that plan are still open.
 
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"
-ruff check . && pytest -q                 # 345 tests, CPU only; 2 are skipped
+ruff check . && pytest -q                 # 346 tests, CPU only; 2 are skipped
 kedro run --pipeline=tracking             # pixels to speed as a small Kedro pipeline
 python scripts/make_results.py --help     # rebuild the numbers and charts above
 bash cluster/dry_run.sh                   # whole pipeline on CPU, tiny stand-ins (needs a prepared environment)

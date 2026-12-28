@@ -1,0 +1,441 @@
+{
+ "frame_order": {
+  "questions": 158,
+  "videos": 24,
+  "ordered": 0.4426,
+  "shuffled": 0.4483,
+  "shuffled_minus_ordered": {
+   "difference": 0.0056,
+   "interval": [
+    -0.0274,
+    0.0465
+   ],
+   "strict": [
+    -0.0365,
+    0.0478
+   ],
+   "p": 0.6764
+  },
+  "repeat_minus_december": {
+   "difference": -0.0021,
+   "interval": [
+    -0.0095,
+    0.0059
+   ],
+   "strict": [
+    -0.0111,
+    0.0069
+   ],
+   "p": 0.6514
+  },
+  "by_kind": {
+   "length": {
+    "questions": 99,
+    "old": 0.5071,
+    "new": 0.5091
+   },
+   "speed": {
+    "questions": 47,
+    "old": 0.3809,
+    "new": 0.3681
+   },
+   "acceleration": {
+    "questions": 12,
+    "old": 0.2333,
+    "new": 0.3
+   }
+  },
+  "rule": "loss on speed/acceleration minus loss on length, December answers as reference; interval above 0",
+  "rule_result": {
+   "families": 17,
+   "difference": -0.0174,
+   "interval": [
+    -0.124,
+    0.0915
+   ],
+   "rule_met": false
+  }
+ },
+ "scale_correction": {
+  "rule": "corrected minus uncorrected on videos not used for fitting; interval above 0",
+  "f32": {
+   "n": 158,
+   "families": 24,
+   "identity_mra": 0.4465,
+   "variants": {
+    "global": {
+     "cv_mra": 0.4482,
+     "vs_identity": {
+      "delta": 0.0017,
+      "ci95": [
+       -0.0034,
+       0.008
+      ]
+     },
+     "factors_per_fold": [
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.073,
+       "D2": 1.073,
+       "S3": 1.073,
+       "D3": 1.073
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      }
+     ],
+     "shrink_per_fold": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "per_category": {
+     "cv_mra": 0.4391,
+     "vs_identity": {
+      "delta": -0.0074,
+      "ci95": [
+       -0.0169,
+       0.0006
+      ]
+     },
+     "factors_per_fold": [
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.073,
+       "D2": 1.073,
+       "S3": 1.073,
+       "D3": 1.073
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.105,
+       "D2": 1.015,
+       "S3": 0.909,
+       "D3": 0.985
+      },
+      {
+       "S2": 0.811,
+       "D2": 1.03,
+       "S3": 0.819,
+       "D3": 1.02
+      }
+     ],
+     "shrink_per_fold": [
+      0.0,
+      0.0,
+      0.0,
+      0.5,
+      1.0
+     ]
+    }
+   },
+   "global_factor_all_rows": 1.01
+  },
+  "f16": {
+   "n": 158,
+   "families": 24,
+   "identity_mra": 0.4447,
+   "variants": {
+    "global": {
+     "cv_mra": 0.4457,
+     "vs_identity": {
+      "delta": 0.001,
+      "ci95": [
+       -0.0021,
+       0.0043
+      ]
+     },
+     "factors_per_fold": [
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.02,
+       "D2": 1.02,
+       "S3": 1.02,
+       "D3": 1.02
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      }
+     ],
+     "shrink_per_fold": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "per_category": {
+     "cv_mra": 0.4457,
+     "vs_identity": {
+      "delta": 0.001,
+      "ci95": [
+       -0.0021,
+       0.0043
+      ]
+     },
+     "factors_per_fold": [
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.02,
+       "D2": 1.02,
+       "S3": 1.02,
+       "D3": 1.02
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      },
+      {
+       "S2": 1.01,
+       "D2": 1.01,
+       "S3": 1.01,
+       "D3": 1.01
+      }
+     ],
+     "shrink_per_fold": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "global_factor_all_rows": 1.01
+  },
+  "distilled": {
+   "n": 158,
+   "families": 24,
+   "identity_mra": 0.5385,
+   "variants": {
+    "global": {
+     "cv_mra": 0.5436,
+     "vs_identity": {
+      "delta": 0.0052,
+      "ci95": [
+       -0.0055,
+       0.0165
+      ]
+     },
+     "factors_per_fold": [
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      },
+      {
+       "S2": 1.041,
+       "D2": 1.041,
+       "S3": 1.041,
+       "D3": 1.041
+      },
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      },
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      },
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      }
+     ],
+     "shrink_per_fold": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "per_category": {
+     "cv_mra": 0.5436,
+     "vs_identity": {
+      "delta": 0.0052,
+      "ci95": [
+       -0.0055,
+       0.0165
+      ]
+     },
+     "factors_per_fold": [
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      },
+      {
+       "S2": 1.041,
+       "D2": 1.041,
+       "S3": 1.041,
+       "D3": 1.041
+      },
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      },
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      },
+      {
+       "S2": 1.03,
+       "D2": 1.03,
+       "S3": 1.03,
+       "D3": 1.03
+      }
+     ],
+     "shrink_per_fold": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "global_factor_all_rows": 1.03
+  }
+ },
+ "leak_audit": {
+  "questions": 600,
+  "videos": 600,
+  "base": 0.4022,
+  "distilled": 0.4672,
+  "distilled_minus_base": {
+   "difference": 0.065,
+   "interval": [
+    0.0409,
+    0.0898
+   ],
+   "strict": [
+    0.0404,
+    0.0897
+   ],
+   "p": 0.0001
+  },
+  "validation_gain": 0.092,
+  "by_category": {
+   "S2": {
+    "questions": 166,
+    "old": 0.4072,
+    "new": 0.4578
+   },
+   "D2": {
+    "questions": 150,
+    "old": 0.448,
+    "new": 0.4893
+   },
+   "S3": {
+    "questions": 137,
+    "old": 0.365,
+    "new": 0.4482
+   },
+   "D3": {
+    "questions": 147,
+    "old": 0.3884,
+    "new": 0.4735
+   }
+  },
+  "by_kind": {
+   "length": {
+    "questions": 271,
+    "old": 0.4653,
+    "new": 0.5004
+   },
+   "speed": {
+    "questions": 276,
+    "old": 0.3732,
+    "new": 0.4623
+   },
+   "acceleration": {
+    "questions": 53,
+    "old": 0.2415,
+    "new": 0.3245
+   }
+  },
+  "rule": "gain under a third of the validation gain: treat the validation gain as mostly leakage",
+  "limit": 0.0307,
+  "mostly_leakage": false
+ }
+}

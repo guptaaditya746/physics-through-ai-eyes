@@ -150,3 +150,8 @@ Those are expectations, not results. No result in this repo was produced without
 - **Bug fixed:** `acceleration_from_track` divided by the whole track time instead of the time between the two velocities.
   With three frames the result was half of the truth. No published number used it.
 - **Bug fixed:** `kedro run` failed on a fresh clone, because the empty folder `conf/local` was missing.
+
+## Reopened (2026-12-28)
+
+Three run-3 tests were executed: shuffled frames, scale correction and the leak audit. Results: `results/run3_20261228.json` and
+[NOTES.md, section 4](../NOTES.md#4-results-including-the-failures). The statement above that run 3 was never executed was true until then.
