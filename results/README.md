@@ -12,6 +12,7 @@ no questions, no answers, no video names, no rows.
 | `run3_followups_20261228.json` | Three follow-ups with rules fixed in December; none met its rule | `python cluster/refinement.py NAME OUT ...` (needs the saved answers) |
 | `shortcut_20261228.json` | How often each model repeats the given number, and rank correlation with the truth | `python scripts/shortcut_summary.py --help` (needs the saved answers); chart: `python scripts/plot_shortcut.py` |
 | `number_test_20261228.json` | The same 300 scenes asked with the real and with 1.7 times larger numbers: copying, other reactions, score | `python scripts/number_test.py --help` (needs the saved answers); chart: `python scripts/plot_number_test.py` |
+| `clean_20261228.json` | The model trained only on our own simulated scenes, against base and distilled, on the benchmark and on 600 new simulated scenes | `python scripts/clean_summary.py --help` (needs the saved answers); chart: `python scripts/plot_clean.py`; dashboard: `python scripts/log_wandb.py` |
 | `demo/` | Output of the demo. **Made-up scenes, no AI model** | `python scripts/demo.py --out results/demo` (4 s) |
 
 **Origin.** The first three files are computed from the saved GPU run of 11 December 2026 in

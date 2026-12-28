@@ -1,0 +1,208 @@
+{
+ "training_scenes": 2576,
+ "benchmark_videos_32_frames": {
+  "questions": 158,
+  "videos": 24,
+  "score": {
+   "base": 0.4465,
+   "distilled": 0.5385,
+   "clean": 0.4962
+  },
+  "clean_minus_base": {
+   "difference": 0.0497,
+   "interval": [
+    -0.021,
+    0.1167
+   ],
+   "strict": [
+    -0.031,
+    0.1303
+   ],
+   "p": 0.1812
+  },
+  "by_kind": {
+   "length": {
+    "questions": 99,
+    "old": 0.5141,
+    "new": 0.5162
+   },
+   "speed": {
+    "questions": 47,
+    "old": 0.3872,
+    "new": 0.4511
+   },
+   "acceleration": {
+    "questions": 12,
+    "old": 0.2,
+    "new": 0.4333
+   }
+  },
+  "by_category": {
+   "S2": {
+    "questions": 32,
+    "old": 0.425,
+    "new": 0.5688
+   },
+   "D2": {
+    "questions": 37,
+    "old": 0.4297,
+    "new": 0.5297
+   },
+   "S3": {
+    "questions": 42,
+    "old": 0.3548,
+    "new": 0.3905
+   },
+   "D3": {
+    "questions": 47,
+    "old": 0.5766,
+    "new": 0.4957
+   }
+  },
+  "clean_minus_distilled": {
+   "difference": -0.0423,
+   "interval": [
+    -0.1119,
+    0.0252
+   ],
+   "strict": [
+    -0.123,
+    0.0385
+   ],
+   "p": 0.2108
+  }
+ },
+ "benchmark_videos_16_frames": {
+  "questions": 158,
+  "videos": 24,
+  "score": {
+   "base": 0.4426,
+   "clean": 0.4623
+  },
+  "clean_minus_base": {
+   "difference": 0.0197,
+   "interval": [
+    -0.0362,
+    0.0769
+   ],
+   "strict": [
+    -0.0473,
+    0.0867
+   ],
+   "p": 0.4498
+  },
+  "by_kind": {
+   "length": {
+    "questions": 99,
+    "old": 0.5071,
+    "new": 0.497
+   },
+   "speed": {
+    "questions": 47,
+    "old": 0.3809,
+    "new": 0.4191
+   },
+   "acceleration": {
+    "questions": 12,
+    "old": 0.2333,
+    "new": 0.3333
+   }
+  },
+  "by_category": {
+   "S2": {
+    "questions": 32,
+    "old": 0.4062,
+    "new": 0.475
+   },
+   "D2": {
+    "questions": 37,
+    "old": 0.4432,
+    "new": 0.4919
+   },
+   "S3": {
+    "questions": 42,
+    "old": 0.3571,
+    "new": 0.3952
+   },
+   "D3": {
+    "questions": 47,
+    "old": 0.5638,
+    "new": 0.4872
+   }
+  }
+ },
+ "simulated_scenes": {
+  "questions": 600,
+  "videos": 600,
+  "score": {
+   "base": 0.4022,
+   "distilled": 0.4672,
+   "clean": 0.6965
+  },
+  "clean_minus_base": {
+   "difference": 0.2944,
+   "interval": [
+    0.2689,
+    0.3198
+   ],
+   "strict": [
+    0.2686,
+    0.3201
+   ],
+   "p": 0.0001
+  },
+  "by_kind": {
+   "length": {
+    "questions": 271,
+    "old": 0.4653,
+    "new": 0.7266
+   },
+   "speed": {
+    "questions": 276,
+    "old": 0.3732,
+    "new": 0.7014
+   },
+   "acceleration": {
+    "questions": 53,
+    "old": 0.2415,
+    "new": 0.5226
+   }
+  },
+  "by_category": {
+   "S2": {
+    "questions": 166,
+    "old": 0.4072,
+    "new": 0.7102
+   },
+   "D2": {
+    "questions": 150,
+    "old": 0.448,
+    "new": 0.6847
+   },
+   "S3": {
+    "questions": 137,
+    "old": 0.365,
+    "new": 0.6898
+   },
+   "D3": {
+    "questions": 147,
+    "old": 0.3884,
+    "new": 0.7014
+   }
+  },
+  "clean_minus_distilled": {
+   "difference": 0.2293,
+   "interval": [
+    0.2038,
+    0.2547
+   ],
+   "strict": [
+    0.2037,
+    0.255
+   ],
+   "p": 0.0001
+  }
+ },
+ "rule": "32 frames, clean minus base on the validation videos: 95% interval above 0",
+ "rule_met": false
+}

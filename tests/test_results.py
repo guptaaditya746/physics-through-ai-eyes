@@ -147,3 +147,24 @@ def test_changed_number_test_on_the_pages():
         assert f"from {m['mra']['real']:.3f} to {m['mra']['scaled']:.3f}" in notes
         low, high = (100 * v for v in m["copy"]["interval"])
         assert f"{100 * m['copy']['mean']:.0f}% [{low:.0f}, {high:.0f}]" in notes
+
+
+def test_clean_model_on_the_pages():
+    saved = json.loads((ROOT / "results" / "clean_20261228.json").read_text())
+    assert saved["rule_met"] is False
+    for test in ("simulated_scenes", "benchmark_videos_32_frames", "benchmark_videos_16_frames"):
+        gain = saved[test]["clean_minus_base"]
+        low, high = gain["interval"]
+        text = f"{gain['difference']:+.3f} [{low:+.3f}, {high:+.3f}]".replace("-", "−")
+        assert text in (ROOT / "NOTES.md").read_text(encoding="utf-8")
+        if "16" not in test:
+            assert text in (ROOT / "README.md").read_text(encoding="utf-8")
+            assert text in (ROOT / "STUDY_CONCLUSION.md").read_text(encoding="utf-8")
+
+
+def test_dashboard_gets_only_numbers():
+    import log_wandb
+
+    saved = json.loads((ROOT / "results" / "clean_20261228.json").read_text())
+    assert set(log_wandb.scores(saved)) == {"base", "distilled", "clean"}
+    assert log_wandb.curve("  step   10/322  loss 1.0000  grad   3.500  lr 2.0e-06   23.8s/step") == [(10, 1.0, 3.5, 2e-06)]

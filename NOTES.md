@@ -12,7 +12,7 @@ Every result comes from a file in [results/](results/README.md). Settings come f
 1. I tested whether a small vision-language model (4B) can measure size, speed and acceleration from a video.
 2. I ran it on 158 public questions about 24 videos, with 12 combinations of frames, pixels and context, and scored it with my own version of the benchmark metric.
 3. The base model scores about 0.44 of 1, and more frames, more pixels or extra context gave no clear gain.
-4. Training on another model's answers gave +0.092, but my audit showed that this teacher had trained on all 24 validation videos. On 600 new simulated scenes that nobody had seen, the gain was still +0.065.
+4. Training on another model's answers gave +0.092, but my audit showed that this teacher had trained on all 24 validation videos. On 600 new simulated scenes that nobody had seen, the gain was still +0.065. A model trained only on my own simulated scenes gained a lot there, but not provably on the benchmark.
 5. I later recomputed all intervals over whole videos, because questions about one video are not independent; no conclusion changed.
 
 ## 2. The pipeline in one picture
@@ -222,6 +222,33 @@ A video has no scale of its own: a small near scene and a big far scene look the
 - **The score shows it too:** with the changed numbers it falls from 0.400 to 0.334 (base) and from 0.453 to 0.382 (distilled).
 - **Careful:** the two rules cover only copying. The "stays the same" part is a description, on simulated scenes, with a tolerance of 15%.
 
+### 3k. Learning from simulated scenes alone
+
+```mermaid
+flowchart LR
+    A["2,576 simulated scenes<br/>with exact answers"] --> B["LoRA adapter<br/>322 steps, 2 hours"]
+    B --> C["New scenes of<br/>the same kind"]
+    B --> D["24 benchmark<br/>videos"]
+    C --> E["+0.294:<br/>learned"]
+    D --> F["+0.050, interval<br/>contains zero:<br/>not proven"]
+```
+
+![The clean model on simulated scenes and on the benchmark](docs/figures/clean.png)
+
+| Clean model minus base | Base | Clean | Change |
+|---|--:|--:|:-:|
+| 600 new simulated scenes | 0.402 | 0.697 | +0.294 [+0.269, +0.320] |
+| **Benchmark, 32 frames (this one decides)** | 0.447 | 0.496 | **+0.050 [−0.021, +0.117]** |
+| Benchmark, 16 frames | 0.443 | 0.462 | +0.020 [−0.036, +0.077] |
+
+- **Why "clean"?** No teacher and no benchmark video in the training. A gain could not come from leaked answers.
+- **The rule was fixed first:** the 95% interval on the benchmark must be above zero. **Not met.**
+- **Sim-to-real gap:** the model learns what my renderer draws. The benchmark has other objects, backgrounds and cameras. 9 of its 24 videos are simulations too, but richer ones than mine.
+- **Against the distilled model** on the benchmark: −0.042 [−0.112, +0.025]. I cannot say which one is better there.
+- **Leak check:** I compared the video files. No scene was used for both training and testing.
+- **Time set the size:** I planned 3,000 scenes and used 2,576, because that fitted into the job. I decided this from the speed, not from a score.
+- **On W&B:** the [dashboard](https://wandb.ai/aditya_wandb/physics-through-ai-eyes) (private) has the training curve. The loss was flat after about 30 steps, while the test on simulated scenes shows a big gain. So judge by the test, not by the loss.
+
 ## 4. Results, including the failures
 
 ![What changes the score](docs/figures/physics_effects.png)
@@ -282,7 +309,7 @@ A video has no scale of its own: a small near scene and a big far scene look the
 - **Small data:** 158 questions, 24 videos, 6 per question type. Only large effects can be seen.
 - **One model, one prompt, one run per setting, one training seed.** The intervals cover the choice of videos, not a new training run.
 - **My own scorer**, not the official one. Do not compare the numbers with a leaderboard.
-- **The +0.092 is contaminated.** The clean number is +0.065, but it comes from simple simulated scenes, not from real videos.
+- **The +0.092 is contaminated.** The clean number is +0.065, but it comes from simple simulated scenes. The model trained only on such scenes has no proven gain on the benchmark videos.
 - **Nothing here explains why the model fails.** I saw what does not help.
 - **The demo is plain geometry** on simple drawings. It says nothing about the model.
 - **Not all is mine:** the training recipe and the teacher answers come from [ComTrackB](https://github.com/SuperCuteCC/ComTrackB), the metric and questions from QuantiPhy. See [NOTICE.md](NOTICE.md).
@@ -385,7 +412,7 @@ I do not know, and I am careful here. For a smooth motion, a few frames can cont
 **14. What would you try next?**
 <details><summary>Model answer</summary>
 
-First the clean test on rendered scenes. Then a correction of the scale, fitted on some video families and tested on others, because the errors go in one direction. Then a pipeline that measures explicitly: detect the objects, track them, apply the known scale. There the code does the arithmetic and the model only has to find the objects.
+I already tried three ideas from my first list. The test on new simulated scenes worked. Correcting the scale did not help. Training only on my own simulated scenes gave no proven gain on the benchmark. Next I would make the scenes more varied: textures, lighting, cameras, real backgrounds. I would also train on pairs where only the given scale differs. And I would build a pipeline that measures explicitly: detect the objects, track them, apply the known scale. There the code does the arithmetic and the model only has to find the objects.
 
 </details>
 
@@ -421,6 +448,13 @@ For the base model, I often do not. In 21% of its answers it repeats the number 
 <details><summary>Model answer</summary>
 
 One wrong unit or one wild guess can pull an average far away. The median ignores it. The score rises from 0.445 to 0.480. But it costs five times the computing, and with 24 videos the evidence is just enough. Also, one random answer alone was already a bit better than the normal answer, so part of the gain may not come from the median. I would use it when a wrong measurement is expensive, and I would test three answers first, because five were not clearly better than three.
+
+</details>
+
+**20. Your model gained 0.29 on simulated scenes. Why don't you call it a success?**
+<details><summary>Model answer</summary>
+
+Because the rule was about the benchmark, and there the gain is 0.05 with an interval from −0.02 to +0.12. That contains zero. The simulated test scenes come from the same renderer as the training scenes, so the model has a home advantage. It learned my small world: simple shapes and a few kinds of motion. That does not carry over clearly. This is the sim-to-real gap. It is also not proof that the training is useless, because 24 videos can only show large effects. The next step is more varied scenes and more test videos.
 
 </details>
 
@@ -467,4 +501,5 @@ flowchart LR
 | `speed_from_track`, `acceleration_from_track` | `tracking.py` | Pixels times scale divided by time; two speeds and the time between them |
 | `parse_answer` | `answer_contract.py` | One number, right unit, nothing else |
 | `video_family`, `build_rows` | `distill_set.py` | Join by id, drop every variant of a validation video, stop if one is left |
+| `study` | `scripts/clean_summary.py` (other folder) | The clean model against base and distilled, on the same questions |
 | `_encode_target_row` | `training.py` | Bonus question: only the answer tokens get a label, all others are -100 |

@@ -13,6 +13,7 @@
 The base model scores about 0.44 of 1. When the known scale is a size, its typical answer is 14% to 46% too small.
 Asking five times and taking the median gives a small gain, +0.035 [+0.009, +0.069]. The largest gain is distillation: +0.092. Its teacher had trained on all 24 videos, so we tested the model again on 600 new
 simulated scenes that nobody had seen. **There the gain is still +0.065 [+0.041, +0.090].**
+Training only on our own simulated scenes gives +0.294 on new scenes of the same kind, but no proven gain on the benchmark: +0.050 [−0.021, +0.117].
 
 **Preparing for an interview?** Read [NOTES.md](NOTES.md): every idea with a picture, results, failures, questions
 with answers.
@@ -60,6 +61,22 @@ but the right answer is 1.7 times larger. We asked 300 new scenes both ways.
 - **Confirmed: the distilled model copies less,** −5 points [−9, −1].
 - **But it also ignores the new scale more often.** Its answer stays the same in 55% of the scenes, against 37% for the base model.
   So distillation gives better scores, but not a model that truly measures with the given scale. (This part had no rule: it is a description.)
+
+### Can it learn from simulated scenes alone?
+
+The distilled model learned from a teacher that knew the test videos. So we trained a "clean" model without any teacher: only 2,576 of our own
+simulated scenes, with exact answers.
+
+![The clean model on simulated scenes and on the benchmark](docs/figures/clean.png)
+
+- **It failed its rule.** On the 24 benchmark videos the gain is +0.050 [−0.021, +0.117]. The interval had to be above zero.
+- **It did learn its own world:** 0.402 to 0.697 on 600 new simulated scenes, +0.294 [+0.269, +0.320]. No test scene was used for training.
+- **This is a sim-to-real gap:** our scenes are simple shapes, and a gain there says little about richer videos. 9 of the 24 benchmark videos are simulations too, but not ours.
+- **It is not proof of "no effect".** With 24 videos, anything from −0.02 to +0.12 fits the data.
+
+Training curve and scores are also on a [Weights & Biases dashboard](https://wandb.ai/aditya_wandb/physics-through-ai-eyes) (private, needs the owner's login).
+
+### Notes on the first table
 
 - **Why two kinds of interval?** Questions about the same video are related. Drawing single questions treats them as
   independent. We now draw whole videos. The context intervals became wider, the pixel interval narrower. No conclusion changed.
@@ -140,7 +157,7 @@ python scripts/demo.py --scale-error -20  # the same scene with a wrong ruler
 
 ```bash
 pip install -e ".[dev]"
-ruff check . && pytest -q                 # 350 tests, CPU only; 2 are skipped
+ruff check . && pytest -q                 # 353 tests, CPU only; 2 are skipped
 kedro run --pipeline=tracking             # pixels to speed as a small Kedro pipeline
 python scripts/make_results.py --help     # rebuild the numbers and charts above
 bash cluster/dry_run.sh                   # whole pipeline on CPU, tiny stand-ins (needs a prepared environment)

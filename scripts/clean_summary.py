@@ -1,4 +1,4 @@
-"""Does training on simulated scenes alone help on real videos? The "clean" model of 28 December 2026. CPU, seconds.
+"""Does training on simulated scenes alone help on the benchmark videos? The "clean" model of 28 December 2026. CPU, seconds.
 
   python scripts/clean_summary.py --run FOLDER --labels validation_dataset.csv --synth-labels questions_test.csv --training train_used.json
 
@@ -37,13 +37,13 @@ def study(a, paths):
 def summarise(run, labels, synth_labels):
     real, simulated = Answers(labels), Answers(synth_labels)
     result = {
-        "real_videos_32_frames": study(real, {"base": run / "december" / "f32.jsonl", "distilled": run / "december" / "distilled.jsonl",
+        "benchmark_videos_32_frames": study(real, {"base": run / "december" / "f32.jsonl", "distilled": run / "december" / "distilled.jsonl",
                                               "clean": run / "clean_f32.jsonl"}),
-        "real_videos_16_frames": study(real, {"base": run / "ordered.jsonl", "clean": run / "clean_f16.jsonl"}),
+        "benchmark_videos_16_frames": study(real, {"base": run / "ordered.jsonl", "clean": run / "clean_f16.jsonl"}),
         "simulated_scenes": study(simulated, {"base": run / "synth_base.jsonl", "distilled": run / "synth_distilled.jsonl",
                                               "clean": run / "synth_clean.jsonl"})}
     result["rule"] = "32 frames, clean minus base on the validation videos: 95% interval above 0"
-    result["rule_met"] = result["real_videos_32_frames"]["clean_minus_base"]["interval"][0] > 0
+    result["rule_met"] = result["benchmark_videos_32_frames"]["clean_minus_base"]["interval"][0] > 0
     return result
 
 
