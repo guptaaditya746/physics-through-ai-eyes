@@ -38,6 +38,18 @@ Run `20261211-201417`, one H100 GPU, Code-as-World-VL-4B, no random sampling. Th
 | Frames shuffled instead of in order | +0.006 | [−0.027, +0.047] | No sign that the model uses the order of the frames |
 | Answers multiplied by one learned factor | +0.002 | [−0.003, +0.008] | Rescaling does not repair the too small answers |
 
+### Does it measure, or does it copy?
+
+![One scene: the base model repeats the given number](docs/figures/one_scene.gif)
+
+*One simulated scene, picked because it shows the problem clearly. The base model repeats the given number. The distilled model answers exactly twice that number: closer, but a rough ratio, not a precise measurement.*
+
+![How often the model repeats the given number](docs/figures/shortcut.png)
+
+- **The base model repeats the given number in 21% of its answers** [18%, 25%]. That number is right in only 4% of the questions.
+- **After distillation it copies less:** −5 points [−8, −2]. Its speed answers follow the true speeds better: rank correlation 0.85 instead of 0.55.
+- This check was made after seeing the answers, so it is a lead to test, not a confirmed result.
+
 - **Why two kinds of interval?** Questions about the same video are related. Drawing single questions treats them as
   independent. We now draw whole videos. The context intervals became wider, the pixel interval narrower. No conclusion changed.
 - **One setting each.** Frames were compared with context and 262k pixels, pixels with context and 32 frames.
@@ -117,7 +129,7 @@ python scripts/demo.py --scale-error -20  # the same scene with a wrong ruler
 
 ```bash
 pip install -e ".[dev]"
-ruff check . && pytest -q                 # 346 tests, CPU only; 2 are skipped
+ruff check . && pytest -q                 # 347 tests, CPU only; 2 are skipped
 kedro run --pipeline=tracking             # pixels to speed as a small Kedro pipeline
 python scripts/make_results.py --help     # rebuild the numbers and charts above
 bash cluster/dry_run.sh                   # whole pipeline on CPU, tiny stand-ins (needs a prepared environment)

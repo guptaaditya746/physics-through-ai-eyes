@@ -9,6 +9,7 @@ no questions, no answers, no video names, no rows.
 | `paired_intervals.json` | Every comparison with three intervals: resampling questions, resampling videos, and a strict one for few videos | same |
 | `distillation.json` | Size of the training set, steps, hours, loss | same |
 | `run3_20261228.json` | New simulated scenes, shuffled frames, rescaled answers | `python scripts/run3_summary.py --help` (needs the saved answers); chart: `python scripts/plot_run3.py` |
+| `shortcut_20261228.json` | How often each model repeats the given number, and rank correlation with the truth | `python scripts/shortcut_summary.py --help` (needs the saved answers); chart: `python scripts/plot_shortcut.py` |
 | `demo/` | Output of the demo. **Made-up scenes, no AI model** | `python scripts/demo.py --out results/demo` (4 s) |
 
 **Origin.** The first three files are computed from the saved GPU run of 11 December 2026 in

@@ -105,3 +105,20 @@ def test_run3_numbers_on_the_pages_match_the_file():
         assert shuffled in text, page
     assert f"{audit['base']:.3f} | {audit['distilled']:.3f}" in (ROOT / "NOTES.md").read_text(encoding="utf-8")
     assert not order["rule_result"]["rule_met"]
+
+
+def test_copying_check_on_known_answers_and_pages():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from shortcut_summary import given_number, is_copy
+
+    row = {"ground_truth_prior": "diameter of the red ball = 0.5 m", "question": "What is the height of the box in cm?"}
+    assert is_copy(50.0, given_number(row)) and is_copy(0.5, given_number(row)) and not is_copy(40.0, given_number(row))
+    saved = json.loads((ROOT / "results" / "shortcut_20261228.json").read_text())
+    base, distilled = saved["models"]["base"], saved["models"]["distilled"]
+    for page in ("README.md", "NOTES.md"):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        assert f"{100 * base['copied']:.0f}% of its answers" in text
+        assert f"only {100 * saved['given_number_is_the_answer']:.0f}% of the questions" in text
+        assert f"{distilled['rank_correlation']['speed']:.2f}" in text

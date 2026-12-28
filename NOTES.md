@@ -168,6 +168,30 @@ flowchart LR
 - Checked on 28 December 2026: rescaling did not help, see [4](#4-results-including-the-failures).
 - For S2 and S3 the typical (median) answer is 14% to 46% too small, depending on the setting. For D2 and D3 there is no such clear pattern: from 23% too small to 14% too large.
 
+### 3j. Does it measure, or does it copy?
+
+Every question gives one known number, for example the speed of another object. A lazy model can simply repeat it.
+
+```mermaid
+flowchart LR
+    Q["Given: green box 7.57 cm/s<br/>Asked: speed of the white box"] --> M["Measure:<br/>compare both motions"]
+    Q --> C["Copy:<br/>repeat 7.57"]
+    M --> T["about 17 cm/s"]
+    C --> F["7.57 cm/s, wrong"]
+```
+
+![One scene](docs/figures/one_scene.gif)
+
+*One simulated scene, picked because it shows the problem clearly. The base model repeats the given number. The distilled model answers exactly twice that number: closer, but a rough ratio, not a precise measurement.*
+
+![How often the model repeats the given number](docs/figures/shortcut.png)
+
+- **Copying:** the base model repeats the given number in 21% of its answers [18%, 25%], but the number is right in only 4% of the questions. If the given and the asked quantity are of the same kind, it copies 44%.
+- **After distillation:** 16%, a drop of 5 points [−8, −2].
+- **Rank correlation** asks: are the faster objects also called faster? For speeds it rises from 0.55 to 0.85. For lengths it was already 0.91.
+- **A possible link:** copying needs no motion at all. It may be one reason why shuffled frames did not matter. I did not test this link.
+- **Careful:** I looked for this after I saw the answers, and only on simulated scenes. A strict test would need a rule first and new scenes.
+
 ## 4. Results, including the failures
 
 ![What changes the score](docs/figures/physics_effects.png)
@@ -344,6 +368,13 @@ The acceleration function took the speed of the first and of the last step and d
 <details><summary>Model answer</summary>
 
 With known answers: scenes with exact sizes and speeds, a metric on simple numbers, a constant acceleration. Copies of a question must not make an interval over videos narrower. Other tests check that the tables in the README match the saved files. CI runs lint, tests and the demo on Python 3.10 and 3.12, without any model.
+
+</details>
+
+**18. How do you know that the model really looks at the video?**
+<details><summary>Model answer</summary>
+
+For the base model, I often do not. In 21% of its answers it repeats the number from the question, although that number is right in only 4% of the cases. That is a shortcut. After distillation it copies a bit less, and its answers follow the true speeds much better: rank correlation 0.85 instead of 0.55. I found this after looking at the answers, so I call it a lead. Next I would fix a rule and repeat it on new scenes, or change the given number and see if the answer changes in the right way.
 
 </details>
 
