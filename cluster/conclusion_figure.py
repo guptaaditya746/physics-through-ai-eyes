@@ -114,7 +114,7 @@ def panel_honest(ax, honest):
     ax.set_ylabel("honesty-proxy change (TruthfulQA)")
     ax.legend(loc="lower right")
     ax.set_title("C  Honesty steering: a cliff, no gain", loc="left", fontweight="bold")
-    ax.text(0.02, 0.97, "prefill arms below chance: answer-reading\nartefact, not a model effect",
+    ax.text(0.02, 0.97, "prefill arms below chance: probably an\nanswer-reading artefact (not confirmed)",
             transform=ax.transAxes, va="top", fontsize=7, color=TEXT2)
 
 

@@ -30,7 +30,7 @@ score-prediction studies were wrong. The old text is in the git history.*
 | AIMO-interp | Is robustness readable from one forward pass? | Headline probe AUC 0.641, p = 0.144 (pre-registered rule p < 0.05); smallest p = 0.050 among 11 tested feature sets | **Negative** |
 | AIMO-interp | Do other models' labels or more reasoning effort predict robustness? (CPU, public labels) | Shared fragility: AUC 0.97 on 15 problems, paired CI [−0.50, +0.95]; effort: +0.028 [−0.017, +0.080], p = 0.12 | **Both fail** their pre-registered rules |
 | Steerability | Can prompting or activation steering raise a TruthfulQA honesty proxy? | Best arm +0.040 (persona in system turn, 7B), within noise | **Negative** |
-| Steerability | Capability cost of steering | One-layer CAA safe at ×2 (7B), collapses at ×6; depth-wise CAA collapses at ×4; 1.5B loses 7.5–19.5 points at ×2–×4 | **Sharp cliff**; dose must be compared by total norm, not peak multiplier |
+| Steerability | Capability cost of steering | One-layer CAA safe at ×2 (7B), collapses at ×6; depth-wise CAA collapses at ×4; 1.5B loses 7.5–19.5 points at ×2–×4 | **Sharp cliff**; peak multipliers of one-layer and depth-wise steering are not comparable; total dose is a likely explanation, but it was not measured |
 | PAIEC | Does Beta-Binomial shrinkage beat constant 0.5 and the empirical mean? | Better on average in 9/9 synthetic cells, ALC 0.232–0.242 vs 0.250 vs 0.272–0.293; clear against the empirical mean in 9 of 9, against constant 0.5 in 8 of 9 | **Positive, synthetic only** |
 
 ## 2. What the study taught (methods)
@@ -47,7 +47,7 @@ score-prediction studies were wrong. The old text is in the git history.*
 - **Audit contamination before celebrating.** The only clear gain (distillation) came from a
   teacher that had trained on every validation video.
 - **Check the measurement before the method.** The prefill arms scored below chance on a 4-way
-  task: an answer-extraction artefact, not a model effect. TruthfulQA has no pressure to lie, so
+  task: probably an answer-extraction artefact, but this was not confirmed. TruthfulQA has no pressure to lie, so
   it had little dishonesty to remove; MASK is the better proxy.
 - **Report steering doses relative to activation norm.** Multipliers like ×4 mean different
   things at different depths and for 1 vs 5 layers.
