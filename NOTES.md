@@ -191,7 +191,36 @@ flowchart LR
 - **After distillation:** 16%, a drop of 5 points [−8, −2].
 - **Rank correlation** asks: are the faster objects also called faster? For speeds it rises from 0.55 to 0.85. For lengths it was already 0.91.
 - **A possible link:** copying needs no motion at all. It may be one reason why shuffled frames did not matter. I did not test this link.
-- **Careful:** I looked for this after I saw the answers, and only on simulated scenes. A strict test would need a rule first and new scenes.
+- **Careful:** I looked for this after I saw the answers. So I wrote a rule first, and then ran the next test on new scenes.
+
+**The strict test: same video, other number**
+
+```mermaid
+flowchart LR
+    V["Same video"] --> A["Given: box is 10 cm<br/>Truth: ball is 20 cm"]
+    V --> B["Given: box is 17 cm<br/>Truth: ball is 34 cm"]
+    B --> M["34 cm: measures"]
+    B --> C["17 cm: copies"]
+    B --> I["20 cm again:<br/>ignores the scale"]
+```
+
+*Made-up numbers, to show the idea.*
+
+A video has no scale of its own: a small near scene and a big far scene look the same. Only the given number sets the scale. So if the number grows 1.7 times, the right answer must also grow 1.7 times.
+
+![What happens when the given number changes](docs/figures/number_test.png)
+
+| 266 of 300 new scenes (copying would be wrong there) | Base | Distilled |
+| :-- | :-: | :-: |
+| Lands on the changed number | 15% [11, 19] | 10% [6, 14] |
+| Lands on wrong numbers close by | under 1% | under 1% |
+| Grows about 1.7 times without copying | 15% | 12% |
+| Stays the same | 37% | 55% |
+
+- **Rule 1, passed:** the base model copies. **Rule 2, passed:** the distilled model copies less, −5 points [−9, −1].
+- **The surprise:** more than half of the distilled answers do not react to the scale at all. It seems to give a usual size or speed for such a scene. That gives good scores when the scene is usual.
+- **The score shows it too:** with the changed numbers it falls from 0.400 to 0.334 (base) and from 0.453 to 0.382 (distilled).
+- **Careful:** the two rules cover only copying. The "stays the same" part is a description, on simulated scenes, with a tolerance of 15%.
 
 ## 4. Results, including the failures
 
@@ -384,7 +413,7 @@ With known answers: scenes with exact sizes and speeds, a metric on simple numbe
 **18. How do you know that the model really looks at the video?**
 <details><summary>Model answer</summary>
 
-For the base model, I often do not. In 21% of its answers it repeats the number from the question, although that number is right in only 4% of the cases. That is a shortcut. After distillation it copies a bit less, and its answers follow the true speeds much better: rank correlation 0.85 instead of 0.55. I found this after looking at the answers, so I call it a lead. Next I would fix a rule and repeat it on new scenes, or change the given number and see if the answer changes in the right way.
+For the base model, I often do not. In 21% of its answers it repeats the number from the question, although that number is right in only 4% of the cases. That is a shortcut. After distillation it copies a bit less, and its answers follow the true speeds much better: rank correlation 0.85 instead of 0.55. I found this after looking at the answers, so I fixed a rule and tested it on new scenes. I kept the video and made every length 1.7 times larger, so the right answer also grows 1.7 times. The base model landed on the changed number in 15% of the scenes, the distilled one in 10%. But the distilled answer did not change at all in 55% of the scenes, against 37% for the base model. So a better score did not mean better measuring. Next I would train on pairs like this, where only the given scale tells the two answers apart.
 
 </details>
 

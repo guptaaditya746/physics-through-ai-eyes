@@ -1,0 +1,86 @@
+{
+ "factor": 1.7,
+ "scenes": 300,
+ "used_scenes": 266,
+ "models": {
+  "base": {
+   "copy": {
+    "mean": 0.1466,
+    "interval": [
+     0.1053,
+     0.1881
+    ]
+   },
+   "near": 0.0066,
+   "copy_minus_near": {
+    "mean": 0.14,
+    "interval": [
+     0.0977,
+     0.1833
+    ]
+   },
+   "answers": {
+    "copies": 38,
+    "grows_without_copying": 39,
+    "stays_the_same": 98,
+    "something_else": 85,
+    "no_answer": 6
+   },
+   "mra": {
+    "real": 0.4,
+    "scaled": 0.334,
+    "scaled_minus_real": {
+     "mean": -0.066,
+     "interval": [
+      -0.0933,
+      -0.0383
+     ]
+    }
+   }
+  },
+  "distilled": {
+   "copy": {
+    "mean": 0.0977,
+    "interval": [
+     0.0639,
+     0.1353
+    ]
+   },
+   "near": 0.0066,
+   "copy_minus_near": {
+    "mean": 0.0912,
+    "interval": [
+     0.0573,
+     0.1288
+    ]
+   },
+   "answers": {
+    "copies": 26,
+    "grows_without_copying": 33,
+    "stays_the_same": 147,
+    "something_else": 60,
+    "no_answer": 0
+   },
+   "mra": {
+    "real": 0.4533,
+    "scaled": 0.382,
+    "scaled_minus_real": {
+     "mean": -0.0713,
+     "interval": [
+      -0.101,
+      -0.04
+     ]
+    }
+   }
+  }
+ },
+ "distilled_minus_base": {
+  "mean": -0.0489,
+  "interval": [
+   -0.0865,
+   -0.0113
+  ]
+ },
+ "base_copies_confirmed": true,
+ "distilled_copies_less_confirmed": true
+}

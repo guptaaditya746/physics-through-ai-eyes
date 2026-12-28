@@ -49,7 +49,17 @@ Run `20261211-201417`, one H100 GPU, Code-as-World-VL-4B, no random sampling. Th
 
 - **The base model repeats the given number in 21% of its answers** [18%, 25%]. That number is right in only 4% of the questions.
 - **After distillation it copies less:** −5 points [−8, −2]. Its speed answers follow the true speeds better: rank correlation 0.85 instead of 0.55.
-- This check was made after seeing the answers, so it is a lead to test, not a confirmed result.
+- This check was made after seeing the answers, so it was only a lead. The next test had its rule fixed first.
+
+**The strict test: same video, other number.** If every length in a scene is 1.7 times larger, the video looks the same,
+but the right answer is 1.7 times larger. We asked 300 new scenes both ways.
+
+![What happens when the given number changes](docs/figures/number_test.png)
+
+- **Confirmed: the base model copies.** It lands on the changed number in 15% of the scenes [11%, 19%]. It hits wrong numbers close by in under 1%.
+- **Confirmed: the distilled model copies less,** −5 points [−9, −1].
+- **But it also ignores the new scale more often.** Its answer stays the same in 55% of the scenes, against 37% for the base model.
+  So distillation gives better scores, but not a model that truly measures with the given scale. (This part had no rule: it is a description.)
 
 - **Why two kinds of interval?** Questions about the same video are related. Drawing single questions treats them as
   independent. We now draw whole videos. The context intervals became wider, the pixel interval narrower. No conclusion changed.

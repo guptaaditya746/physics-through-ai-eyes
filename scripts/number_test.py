@@ -13,6 +13,7 @@ RULE, fixed before any answer existed:
   1. "The base model copies" is confirmed if copy - near is above zero (95% interval over scenes) and copy is at least 10%.
   2. "The distilled model copies less" is confirmed if its copy share is lower, with a 95% interval below zero.
   3. Reported without a rule: how many answers grow by about 1.7 without copying, stay the same, or do something else.
+Added after the answers, also without a rule: the score (MRA) of both versions over all scenes.
 """
 import argparse
 import csv
@@ -27,6 +28,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
+from physics_through_ai_eyes.run3_analysis import mra  # noqa: E402
 from shortcut_summary import given_number, load  # noqa: E402
 
 FACTOR, SCENES = 1.7, 300
@@ -90,6 +92,11 @@ def score(real, big, answers):
         excess = mean_interval(copies[model] - np.array(near))
         result["models"][model] = {"copy": mean_interval(copy), "near": round(float(np.mean(near)), 4), "copy_minus_near": excess, "answers": groups}
     base = result["models"]["base"]
+    for model, versions in answers.items():
+        old, new = (np.array([mra(versions[v].get(r[""]), float(r["ground_truth_posterior"])) for r in table])
+                    for v, table in (("real", real), ("scaled", big)))
+        result["models"][model]["mra"] = {"real": round(float(old.mean()), 4), "scaled": round(float(new.mean()), 4),
+                                          "scaled_minus_real": mean_interval(new - old)}
     less = mean_interval(copies["distilled"] - copies["base"])
     result["distilled_minus_base"] = less
     result["base_copies_confirmed"] = bool(base["copy_minus_near"]["interval"][0] > 0 and base["copy"]["mean"] >= 0.1)

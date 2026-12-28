@@ -132,3 +132,18 @@ def test_median_of_five_on_the_pages():
         assert text in (ROOT / page).read_text(encoding="utf-8"), page
     followups = json.loads((ROOT / "results" / "run3_followups_20261228.json").read_text())
     assert not any(r["rule_met"] for r in followups.values() if isinstance(r, dict))
+
+
+def test_changed_number_test_on_the_pages():
+    saved = json.loads((ROOT / "results" / "number_test_20261228.json").read_text())
+    base, distilled = saved["models"]["base"], saved["models"]["distilled"]
+    assert saved["base_copies_confirmed"] and saved["distilled_copies_less_confirmed"]
+    same = [f"{100 * m['answers']['stays_the_same'] / saved['used_scenes']:.0f}%" for m in (base, distilled)]
+    for page in ("README.md", "NOTES.md"):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        assert f"{100 * base['copy']['mean']:.0f}%" in text and all(s in text for s in same), page
+    notes = (ROOT / "NOTES.md").read_text(encoding="utf-8")
+    for m in (base, distilled):
+        assert f"from {m['mra']['real']:.3f} to {m['mra']['scaled']:.3f}" in notes
+        low, high = (100 * v for v in m["copy"]["interval"])
+        assert f"{100 * m['copy']['mean']:.0f}% [{low:.0f}, {high:.0f}]" in notes
