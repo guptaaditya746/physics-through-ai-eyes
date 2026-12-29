@@ -1,5 +1,33 @@
 # Ideas log (QuantiPhy)
 
+## To try
+
+These proposed follow-ups build on [the completed runs](../NOTES.md). The simulator-trained model gained 0.294 on similar scenes and 0.050 on the benchmark with an interval spanning zero. Use fresh video families for confirmation.
+
+### 1. Which simulation changes transfer to real video?
+
+Train equal-budget adapters on the original simulator, varied camera geometry, varied rendering and both changes together. Match physical trajectories across training conditions. Hold out entire camera setups, object families and a separately recorded real-video set with measured ground truth.
+
+**Decision.** Compare average MRA with the base and original adapter using paired video-level intervals. Require improvement on real clips and report size, speed, acceleration and invalid answers separately.
+
+### 2. Can explicit tracking rescue motion estimates?
+
+Build a hybrid that tracks the object, converts pixels to distance from a reference and fits motion using actual timestamps. Route low-confidence tracks to the vision model. Compare with tracking alone and the five-answer median. Use hand-marked tracks on a diagnostic subset to isolate tracking errors.
+
+**Decision.** Freeze routing on development videos. Require higher MRA on unseen videos at matched inference cost. Count missing tracks and report the gap to hand-marked trajectories.
+
+### 3. Does the model respond to changes in the underlying physics?
+
+Render matched pairs where only speed, acceleration or reference scale changes. Add nuisance pairs varying texture or viewpoint at fixed physics. Train a consistency loss on one scene family and compare with ordinary supervised training at equal sample count.
+
+**Decision.** On unseen families measure predicted versus true ratios for nonzero quantities, absolute errors near zero and sensitivity to nuisance edits. Require better physical response without worse nuisance sensitivity or real-video MRA.
+
+After each run, record the date, revision, split, compute used, paired scores, uncertainty and artifact link. Move the idea to the matching section below. Keep inconclusive results labelled as such.
+
+## Earlier study
+
+The entries below follow the original timeline. Later results supersede earlier plans.
+
 Three buckets: **To try**, **Tried: worked**, **Tried: did not work (and why)**.
 Every number is from our own scorer on the 158-row public validation set unless said
 otherwise. None is an official score.
@@ -30,7 +58,7 @@ otherwise. None is an official score.
 ## Figures
 - `cluster/plot_results.py` draws the README figures for all four repos from a results folder: QuantiPhy sweep (MRA vs frames, per category, 95% bootstrap bands), distillation loss, math probe per layer, honesty dose-response, score sweep. The run embeds `plot_data.json` in `SUMMARY.md`, so pasting the summary back is enough to redraw and commit them.
 
-## To try
+## Earlier proposals
 - **Next run:** context x frames x pixels sweep; inspect lost points; video-disjoint distillation
   (teacher = ComTrackB predictions, a learning experiment), compared with base + context at equal settings.
 - Clean pseudo-label distillation that we run ourselves (own teacher, own LoRA), evaluated
