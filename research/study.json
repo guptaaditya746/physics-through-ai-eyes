@@ -1,0 +1,15 @@
+{
+  "project": "physics-through-ai-eyes",
+  "title": "Simulation transfer",
+  "parameter": "camera variation probability",
+  "grid": [
+    0.25,
+    0.5,
+    1
+  ],
+  "metric": "mean relative accuracy",
+  "direction": "max",
+  "group": "video family",
+  "baseline": "original simulator adapter",
+  "candidate": "camera-randomised adapter"
+}
