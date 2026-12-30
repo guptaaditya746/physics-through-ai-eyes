@@ -6,7 +6,7 @@ Independent evaluation study. Distillation improved the score on the original vi
 
 From the repository root, run `python -m pytest -q tests/test_core.py` with the project installed and pytest available. These CPU checks exercise the scoring logic. See the runs below for experiment requirements.
 
-[Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
+[Scoring tests](tests/test_core.py) · [Experiment notes](NOTES.md) · [Remote runs](research/REMOTE.md)
 
 <p align="center"><i>Can a 4B vision-language model measure size, speed and acceleration from video?</i></p>
 
@@ -21,9 +21,6 @@ The base model scores about 0.44 of 1. When the known scale is a size, its typic
 Asking five times and taking the median gives a small gain, +0.035 [+0.009, +0.069]. The largest gain is distillation: +0.092. Its teacher had trained on all 24 videos, so we tested the model again on 600 new
 simulated scenes that nobody had seen. **There the gain is still +0.065 [+0.041, +0.090].**
 Training only on our own simulated scenes gives +0.294 on new scenes of the same kind, but no proven gain on the benchmark: +0.050 [−0.021, +0.117].
-
-**Preparing for an interview?** Read [NOTES.md](NOTES.md): every idea with a picture, results, failures, questions
-with answers.
 
 ## Results
 
@@ -174,7 +171,7 @@ bash cluster/run_all.sh                   # the real run (one GPU, 80 GB or more
 ## Layout
 
 ```
-NOTES.md                       interview notes: ideas, results, limits, questions
+NOTES.md                       method notes: ideas, results, limits, questions
 src/physics_through_ai_eyes/   inference, MRA scoring, intervals, tracking, training, scene renderers
 scripts/                       demo, results and charts
 results/                       saved averages and intervals behind this page
