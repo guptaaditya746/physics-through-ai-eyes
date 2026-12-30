@@ -1,10 +1,15 @@
-<h1 align="center">Physics Through AI's Eyes</h1>
+# Does video measurement transfer to new scenes?
+
+Independent evaluation study. Distillation improved the score on the original videos, but the teacher had seen them during training. Newly simulated scenes break that direct overlap. Both results belong in the comparison.
+
+**Read the intervals by sampling unit.** Questions about the same video share a camera angle and scale reference. Resampling videos keeps those errors together. For a transfer decision, inspect the reverse direction too. Training on simulations produced a benchmark interval spanning zero. A useful simulator can still miss the cues needed on camera footage.
+
+From the repository root, run `python -m pytest -q tests/test_core.py` with the project installed and pytest available. These CPU checks exercise the scoring logic. See the runs below for experiment requirements.
 
 [Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
 
 <p align="center"><i>Can a 4B vision-language model measure size, speed and acceleration from video?</i></p>
 
-<p align="center"><img alt="NeurIPS 2026: QuantiPhy" src="https://img.shields.io/badge/NeurIPS%202026-QuantiPhy-4c6ef5"> <img alt="status: concluded" src="https://img.shields.io/badge/status-concluded-lightgrey"> <a href="https://github.com/guptaaditya746/physics-through-ai-eyes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/guptaaditya746/physics-through-ai-eyes/actions/workflows/ci.yml/badge.svg"></a> <img alt="python: 3.10+" src="https://img.shields.io/badge/python-3.10+-3776ab"></p>
 
 <p align="center"><img src="docs/figures/physics_effects.png" alt="Change of the score per comparison with 95% intervals, and score by setting and question type" width="100%"></p>
 
